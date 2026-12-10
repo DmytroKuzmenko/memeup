@@ -22,6 +22,8 @@ test('the session survives a reload (refresh token rotation)', async ({ page }) 
 
 test('the interface switches language at runtime', async ({ page }) => {
   await page.goto('/');
+  // The switcher must show the language actually in use (not just its first option).
+  await expect(page.getByTestId('language-switcher')).toHaveValue('en');
 
   await page.getByTestId('language-switcher').selectOption('de');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Deutsch lernen mit echten Memes');
