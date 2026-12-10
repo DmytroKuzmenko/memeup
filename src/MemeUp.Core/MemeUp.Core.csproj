@@ -7,4 +7,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MemeUp.AI\MemeUp.AI.csproj" />
+  </ItemGroup>
 </Project>

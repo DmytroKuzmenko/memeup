@@ -1,11 +1,29 @@
 namespace MemeUp.AI.Routing;
 
-/// <summary>Thrown when a feature is used but no model is configured for it.</summary>
+public enum AiUnavailableReason
+{
+    /// <summary>No model is configured for the feature.</summary>
+    NotConfigured,
+
+    /// <summary>The global kill switch (AI:Budget:Enabled) is off.</summary>
+    Disabled,
+
+    /// <summary>The feature's or the total daily budget is spent.</summary>
+    BudgetExhausted,
+}
+
+/// <summary>
+/// The feature cannot be used right now. Callers degrade gracefully; the API turns this into a 503 problem
+/// with type <c>ai-unavailable</c>, so the UI can say "try again later" instead of failing.
+/// </summary>
 public sealed class AiFeatureUnavailableException : InvalidOperationException
 {
-    public AiFeatureUnavailableException(AiFeature feature)
-        : base($"No model is configured for AI feature '{feature}'. Set AI:Features:{feature}:Provider and :Model.") =>
+    public AiFeatureUnavailableException(AiFeature feature, AiUnavailableReason reason = AiUnavailableReason.NotConfigured)
+        : base(MessageFor(feature, reason))
+    {
         Feature = feature;
+        Reason = reason;
+    }
 
     public AiFeatureUnavailableException()
     {
@@ -22,4 +40,13 @@ public sealed class AiFeatureUnavailableException : InvalidOperationException
     }
 
     public AiFeature? Feature { get; }
+
+    public AiUnavailableReason Reason { get; }
+
+    private static string MessageFor(AiFeature feature, AiUnavailableReason reason) => reason switch
+    {
+        AiUnavailableReason.Disabled => $"AI is switched off (AI:Budget:Enabled=false); '{feature}' is unavailable.",
+        AiUnavailableReason.BudgetExhausted => $"Today's AI budget for '{feature}' is spent.",
+        _ => $"No model is configured for AI feature '{feature}'. Set AI:Features:{feature}:Provider and :Model.",
+    };
 }

@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using MemeUp.AI.Budget;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
 namespace MemeUp.Core.Persistence;
@@ -26,6 +28,9 @@ public static class DatabaseRegistration
             .AddInterceptors(sp.GetRequiredService<TimestampInterceptor>()));
 
         builder.EnrichNpgsqlDbContext<MemeUpDbContext>();
+
+        // AI spend is stored next to everything else, so budgets survive restarts and feed AI Insights.
+        builder.Services.Replace(ServiceDescriptor.Scoped<IAiUsageStore, Ai.EfAiUsageStore>());
         return builder;
     }
 }
