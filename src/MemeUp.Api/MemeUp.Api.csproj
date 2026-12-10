@@ -4,13 +4,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Npgsql" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\MemeUp.ServiceDefaults\MemeUp.ServiceDefaults.csproj" />
     <ProjectReference Include="..\MemeUp.AI\MemeUp.AI.csproj" />
+    <ProjectReference Include="..\MemeUp.Core\MemeUp.Core.csproj" />
   </ItemGroup>
 
 </Project>

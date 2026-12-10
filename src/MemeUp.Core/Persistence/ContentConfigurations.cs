@@ -1,0 +1,49 @@
+using MemeUp.Core.Content;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace MemeUp.Core.Persistence;
+
+internal sealed class ThemeConfiguration : IEntityTypeConfiguration<Theme>
+{
+    public void Configure(EntityTypeBuilder<Theme> b)
+    {
+        b.Property(t => t.Name).HasMaxLength(200);
+        b.Property(t => t.ImageUrl).HasMaxLength(1024);
+        b.HasMany(t => t.Levels).WithOne(l => l.Theme).HasForeignKey(l => l.ThemeId).OnDelete(DeleteBehavior.Cascade);
+        b.HasIndex(t => new { t.Status, t.OrderIndex });
+    }
+}
+
+internal sealed class LevelConfiguration : IEntityTypeConfiguration<Level>
+{
+    public void Configure(EntityTypeBuilder<Level> b)
+    {
+        b.Property(l => l.Name).HasMaxLength(200);
+        b.Property(l => l.ImageUrl).HasMaxLength(1024);
+        b.Property(l => l.HeaderText).HasMaxLength(2000);
+        b.HasMany(l => l.Tasks).WithOne(t => t.Level).HasForeignKey(t => t.LevelId).OnDelete(DeleteBehavior.Cascade);
+        b.HasIndex(l => new { l.ThemeId, l.Status, l.OrderIndex });
+    }
+}
+
+internal sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
+{
+    public void Configure(EntityTypeBuilder<TaskItem> b)
+    {
+        b.ToTable("Tasks");
+        b.Property(t => t.HeaderText).HasMaxLength(2000);
+        b.Property(t => t.ImageUrl).HasMaxLength(1024);
+        b.Property(t => t.ImageSourceUrl).HasMaxLength(1024);
+        b.Property(t => t.ExplanationText).HasMaxLength(4000);
+        b.HasIndex(t => new { t.LevelId, t.Status, t.OrderIndex });
+
+        // Options only exist as part of their Task, so they live in a jsonb column next to it.
+        b.OwnsMany(t => t.Options, o =>
+        {
+            o.ToJson();
+            o.Property(x => x.Label).HasMaxLength(1024);
+            o.Property(x => x.CorrectAnswer).HasMaxLength(1024);
+        });
+    }
+}

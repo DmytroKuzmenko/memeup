@@ -18,3 +18,8 @@ dotnet_sort_system_directives_first = true
 # Test method names read as sentences (Method_does_thing).
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
+
+# EF Core migrations are generated code.
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none

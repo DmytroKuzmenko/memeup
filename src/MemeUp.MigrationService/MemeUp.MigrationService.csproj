@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <UserSecretsId>dotnet-MemeUp.MigrationService-6d3d07e9-2256-46e9-8d56-cdbe3de50f6c</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MemeUp.Core\MemeUp.Core.csproj" />
+    <ProjectReference Include="..\MemeUp.ServiceDefaults\MemeUp.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

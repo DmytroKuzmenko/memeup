@@ -1,9 +1,10 @@
+using MemeUp.Core.Persistence;
 using MemeUp.Worker;
 
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.AddServiceDefaults();
-builder.AddNpgsqlDataSource("memeup");
+builder.AddMemeUpDatabase();
 
 builder.Services.AddHostedService<PipelineWorker>();
 
