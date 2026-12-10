@@ -9,6 +9,7 @@
     <Project Path="src/MemeUp.Worker/MemeUp.Worker.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/MemeUp.AI.Tests/MemeUp.AI.Tests.csproj" />
     <Project Path="tests/MemeUp.Api.Tests/MemeUp.Api.Tests.csproj" />
     <Project Path="tests/MemeUp.Core.Tests/MemeUp.Core.Tests.csproj" />
   </Folder>

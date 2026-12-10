@@ -26,6 +26,20 @@ aspire run
 
 This starts PostgreSQL (with pgvector), the API, the Pipeline Worker and the Angular app. The Aspire dashboard link shows logs, traces and metrics for all of them.
 
+### AI models
+
+Each AI feature (`MemeAnalysis`, `CardGeneration`, `TaskGeneration`, `Critic`, `Tutor`, `AnswerGrading`) is routed to its own provider and model ([ADR-0005](docs/adr/0005-provider-agnostic-model-routing.md)). Any OpenAI-compatible endpoint works. Without configuration the app still runs; an unconfigured feature only fails when it is used.
+
+```bash
+cd src/MemeUp.Api   # same keys for src/MemeUp.Worker
+dotnet user-secrets set "AI:Providers:deepseek:Endpoint" "https://api.deepseek.com/v1"
+dotnet user-secrets set "AI:Providers:deepseek:ApiKey"   "<key>"
+dotnet user-secrets set "AI:Features:TaskGeneration:Provider" "deepseek"
+dotnet user-secrets set "AI:Features:TaskGeneration:Model"    "deepseek-chat"
+```
+
+In production the same settings come from environment variables (`AI__Providers__deepseek__ApiKey`, …). Every call emits an OpenTelemetry `gen_ai` span (model, tokens, latency, no message content).
+
 ## Repository layout
 
 ```
