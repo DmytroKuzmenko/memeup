@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <UserSecretsId>dotnet-MemeUp.Worker-4047063a-c600-4411-9f6c-b2e11d6df266</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Npgsql" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MemeUp.ServiceDefaults\MemeUp.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\MemeUp.AI\MemeUp.AI.csproj" />
+  </ItemGroup>
+</Project>

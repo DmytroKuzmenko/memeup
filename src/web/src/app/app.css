@@ -1,0 +1,15 @@
+.shell {
+  max-width: 40rem;
+  margin: 4rem auto;
+  padding: 0 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+.tagline {
+  font-size: 1.25rem;
+}
+
+.status {
+  color: #666;
+  font-size: 0.875rem;
+}

@@ -14,6 +14,35 @@ MemeUp takes real German memes, film and cartoon moments and everyday absurditie
 - **Prompts as code** with a Golden Set and **Eval Runs in CI**
 - **Observability** with OpenTelemetry `gen_ai.*` traces and a public AI Insights page
 
+## Run locally
+
+Prerequisites: [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js 24](https://nodejs.org), Docker, and the Aspire CLI (`dotnet tool install -g Aspire.Cli`).
+
+```bash
+git clone https://github.com/DmytroKuzmenko/memeup.git
+cd memeup
+aspire run
+```
+
+This starts PostgreSQL (with pgvector), the API, the Pipeline Worker and the Angular app. The Aspire dashboard link shows logs, traces and metrics for all of them.
+
+## Repository layout
+
+```
+src/
+  MemeUp.AppHost/          Aspire orchestration
+  MemeUp.ServiceDefaults/  OpenTelemetry, health checks, resilience
+  MemeUp.Api/              ASP.NET Core API (vertical slices)
+  MemeUp.Worker/           Pipeline worker
+  MemeUp.AI/               Model routing, caching, guardrails
+  web/                     Angular PWA
+prompts/                   Versioned prompts
+evals/                     Golden Set and eval harness
+tests/                     .NET tests
+deploy/                    Production compose files
+docs/                      PRD and ADRs
+```
+
 ## Docs
 
 - [Product requirements](docs/PRD.md)

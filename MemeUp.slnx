@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MemeUp.AI/MemeUp.AI.csproj" />
+    <Project Path="src/MemeUp.Api/MemeUp.Api.csproj" />
+    <Project Path="src/MemeUp.AppHost/MemeUp.AppHost.csproj" />
+    <Project Path="src/MemeUp.ServiceDefaults/MemeUp.ServiceDefaults.csproj" />
+    <Project Path="src/MemeUp.Worker/MemeUp.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MemeUp.Api.Tests/MemeUp.Api.Tests.csproj" />
+  </Folder>
+</Solution>
