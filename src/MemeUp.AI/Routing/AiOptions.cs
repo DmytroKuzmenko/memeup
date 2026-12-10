@@ -7,7 +7,8 @@ namespace MemeUp.AI.Routing;
 /// <code>
 /// "AI": {
 ///   "Providers": { "deepseek": { "Endpoint": "https://api.deepseek.com/v1", "ApiKey": "…" } },
-///   "Features":  { "TaskGeneration": { "Provider": "deepseek", "Model": "deepseek-chat" } }
+///   "Features":  { "TaskGeneration": { "Provider": "deepseek", "Model": "deepseek-chat",
+///                                      "Fallback": { "Provider": "openrouter", "Model": "…" } } }
 /// }
 /// </code>
 /// Any OpenAI-compatible endpoint works (DeepSeek, OpenRouter, a local server). API keys come from
@@ -30,11 +31,18 @@ public sealed class AiProviderOptions
     public string? ApiKey { get; set; }
 }
 
-public sealed class AiRoute
+/// <summary>A provider and model.</summary>
+public class AiTarget
 {
     [Required]
     public string Provider { get; set; } = string.Empty;
 
     [Required]
     public string Model { get; set; } = string.Empty;
+}
+
+/// <summary>A feature's primary target and an optional fallback used when the primary keeps failing.</summary>
+public sealed class AiRoute : AiTarget
+{
+    public AiTarget? Fallback { get; set; }
 }

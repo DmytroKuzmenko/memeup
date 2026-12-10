@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using MemeUp.AI.Routing;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
@@ -103,20 +102,16 @@ public sealed class ModelRoutingTests
     [Fact]
     public async Task Calls_emit_gen_ai_spans_without_message_content()
     {
-        var spans = new List<Activity>();
-        using var listener = new ActivityListener
-        {
-            ShouldListenTo = s => s.Name == AiTelemetry.SourceName,
-            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
-            ActivityStopped = spans.Add,
-        };
-        ActivitySource.AddActivityListener(listener);
-
+        using var collector = new SpanCollector();
         var (host, _) = Build(TwoProviders);
         using var _h = host;
         await host.Services.GetRequiredKeyedService<IChatClient>(AiFeature.TaskGeneration).GetResponseAsync("secret learner text");
+        var spans = collector.Spans;
 
-        var span = Assert.Single(spans);
+        var feature = Assert.Single(spans, s => s.GetTagItem("memeup.ai.feature") is not null);
+        var span = Assert.Single(spans, s => s.GetTagItem("gen_ai.request.model") is not null);
+        Assert.Equal("TaskGeneration", feature.GetTagItem("memeup.ai.feature"));
+        Assert.Equal(feature.SpanId, span.ParentSpanId); // model attempts group under the feature span
         Assert.Equal("deepseek-chat", span.GetTagItem("gen_ai.request.model"));
         Assert.Equal(12, span.GetTagItem("gen_ai.usage.input_tokens"));
         Assert.DoesNotContain(span.Tags, t => t.Value?.Contains("secret learner text", StringComparison.Ordinal) == true);

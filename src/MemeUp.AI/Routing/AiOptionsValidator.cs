@@ -28,6 +28,19 @@ internal sealed class AiOptionsValidator : IValidateOptions<AiOptions>
             {
                 failures.Add($"AI:Features:{feature}:Provider '{route.Provider}' is not configured under AI:Providers.");
             }
+
+            if (route.Fallback is { } fallback)
+            {
+                if (!options.Providers.ContainsKey(fallback.Provider))
+                {
+                    failures.Add($"AI:Features:{feature}:Fallback:Provider '{fallback.Provider}' is not configured under AI:Providers.");
+                }
+
+                if (string.IsNullOrWhiteSpace(fallback.Model))
+                {
+                    failures.Add($"AI:Features:{feature}:Fallback:Model is required.");
+                }
+            }
         }
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
