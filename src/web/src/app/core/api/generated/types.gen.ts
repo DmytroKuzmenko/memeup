@@ -37,6 +37,7 @@ export type GameTask = {
   imageUrl: null | string;
   imageSourceUrl: null | string;
   options: Array<GameTaskOption>;
+  matchTargets: null | Array<string>;
   orderIndex: number;
   timeLimitSec: null | number;
   attemptNumber: number;
@@ -87,6 +88,7 @@ export type LevelDto = {
 
 export type LevelIntro = {
   levelId: string;
+  themeId: string;
   name: string;
   headerText: null | string;
   orderIndex: number;

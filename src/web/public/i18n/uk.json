@@ -1,10 +1,13 @@
 {
-  "common": { "loading": "Завантаження…" },
+  "common": {
+    "loading": "Завантаження…"
+  },
   "shell": {
     "language": "Мова",
     "themes": "Теми",
     "saveProgress": "Зберегти прогрес",
-    "signOut": "Вийти"
+    "signOut": "Вийти",
+    "leaderboard": "Рейтинг"
   },
   "welcome": {
     "badge": "Німецький гумор із поясненнями",
@@ -47,11 +50,66 @@
     "invalid-refresh-token": "Сесія завершилася. Увійди ще раз.",
     "network": "Сервер недоступний. Перевір з'єднання.",
     "unexpected": "Щось пішло не так. Спробуй ще раз.",
-    "http-500": "У нас щось пішло не так. Спробуй ще раз."
+    "http-500": "У нас щось пішло не так. Спробуй ще раз.",
+    "level-locked": "Цей рівень ще заблоковано.",
+    "replay-cooldown": "Пройти рівень знову можна буде за мить.",
+    "level-empty": "У цьому рівні ще немає завдань.",
+    "level-not-completed": "Спочатку пройди рівень.",
+    "attempt-finalized": "Цю відповідь уже надіслано. Завантажуємо наступне завдання…",
+    "attempt-not-found": "Завдання застаріло. Онови сторінку.",
+    "attempt-mismatch": "Завдання застаріло. Онови сторінку.",
+    "invalid-answer": "Заверши відповідь.",
+    "http-404": "Не знайдено."
   },
   "validation": {
     "InvalidEmail": "Введи правильну електронну адресу.",
     "PasswordTooShort": "Пароль закороткий.",
     "DisplayNameTooLong": "Ім'я задовге."
+  },
+  "game": {
+    "backToThemes": "Усі теми",
+    "backToLevels": "До рівнів",
+    "introStats": "{{ tasks }} завдань · до {{ points }} балів",
+    "locked": "Пройди попередній рівень, щоб відкрити цей.",
+    "alreadyCompleted": "Ти пройшов цей рівень.",
+    "replay": "Зіграти ще раз",
+    "replayIn": "Зіграти ще раз через {{ s }} с",
+    "start": "Почати",
+    "continue": "Продовжити",
+    "attempt": "Спроба {{ n }}",
+    "source": "Джерело",
+    "check": "Перевірити",
+    "points": "+{{ n }} балів",
+    "attemptsLeft": "Залишилось спроб: {{ n }}",
+    "explanation": "Чому",
+    "finish": "Завершити рівень",
+    "next": "Далі",
+    "tryAgain": "Спробувати ще",
+    "completedTitle": "Рівень пройдено!",
+    "score": "{{ score }} з {{ max }} балів",
+    "noLevels": "Рівнів поки немає.",
+    "gap": "Пропуск {{ n }}",
+    "anagramAnswer": "Твоє слово",
+    "anagramHint": "Натискай літери в правильному порядку",
+    "matchFor": "Пара до {{ item }}",
+    "choose": "Обрати…",
+    "outcome": {
+      "Correct": "Richtig! Правильно!",
+      "Incorrect": "Не зовсім.",
+      "Timeout": "Час вийшов."
+    },
+    "status": {
+      "NotStarted": "Не почато",
+      "InProgress": "Триває",
+      "Completed": "Пройдено",
+      "Locked": "Заблоковано"
+    }
+  },
+  "leaderboard": {
+    "AllTime": "За весь час",
+    "ThisMonth": "Цього місяця",
+    "ThisWeek": "Цього тижня",
+    "you": "ти",
+    "empty": "Балів поки немає. Будь першим!"
   }
 }

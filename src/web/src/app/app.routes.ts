@@ -21,7 +21,22 @@ export const routes: Routes = [
   {
     path: 'themes',
     canActivate: [sessionGuard],
-    loadComponent: () => import('./features/themes/themes.page').then((m) => m.ThemesPage),
+    loadComponent: () => import('./features/game/themes.page').then((m) => m.ThemesPage),
+  },
+  {
+    path: 'themes/:themeId',
+    canActivate: [sessionGuard],
+    loadComponent: () => import('./features/game/levels.page').then((m) => m.LevelsPage),
+  },
+  {
+    path: 'levels/:levelId',
+    canActivate: [sessionGuard],
+    loadComponent: () => import('./features/game/level-player.page').then((m) => m.LevelPlayerPage),
+  },
+  {
+    path: 'leaderboard',
+    canActivate: [sessionGuard],
+    loadComponent: () => import('./features/game/leaderboard.page').then((m) => m.LeaderboardPage),
   },
   { path: '**', redirectTo: '' },
 ];

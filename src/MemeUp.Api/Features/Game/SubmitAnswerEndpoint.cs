@@ -6,6 +6,7 @@ using MemeUp.Core.Progress;
 using MemeUp.Core.Rules;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace MemeUp.Api.Features.Game;
 
@@ -23,6 +24,7 @@ internal static class SubmitAnswerEndpoint
         MemeUpDbContext db,
         LevelRunner runner,
         TimeProvider clock,
+        IOptions<GameOptions> options,
         CancellationToken ct)
     {
         var learnerId = user.GetLearnerId();
@@ -55,14 +57,16 @@ internal static class SubmitAnswerEndpoint
         }
 
         var now = clock.GetUtcNow();
+        var answer = ToAnswer(request);
         AttemptOutcome outcome;
-        if (attempt.IsExpiredAt(now))
+        if (attempt.IsExpiredAt(now) || (IsEmpty(answer) && IsAtDeadline(attempt, now, options.Value.TimerGrace)))
         {
+            // Past the grace period, or the client's timer ran out before anything was entered.
             outcome = AttemptOutcome.Timeout;
         }
         else
         {
-            var check = AnswerChecker.Check(task, ToAnswer(request));
+            var check = AnswerChecker.Check(task, answer);
             if (!check.IsValid)
             {
                 return GameProblems.InvalidAnswer(check.Error!);
@@ -140,6 +144,13 @@ internal static class SubmitAnswerEndpoint
     private static Answer ToAnswer(SubmitAnswerRequest request) => new(
         request.SelectedOptionIds ?? [],
         [.. (request.TextAnswers ?? []).Select(a => new TextAnswer(a.OptionId, a.Text))]);
+
+    private static bool IsEmpty(Answer answer) =>
+        answer.SelectedOptionIds.Count == 0 && answer.TextAnswers.All(a => string.IsNullOrWhiteSpace(a.Text));
+
+    /// <summary>The visible time limit is over (the grace period only absorbs network latency).</summary>
+    private static bool IsAtDeadline(TaskAttempt attempt, DateTimeOffset now, TimeSpan grace) =>
+        attempt.ExpiresAt is { } expires && now >= expires - grace;
 
     private static string? Truncate(string value, int max) =>
         string.IsNullOrEmpty(value) ? null : value.Length <= max ? value : value[..max];

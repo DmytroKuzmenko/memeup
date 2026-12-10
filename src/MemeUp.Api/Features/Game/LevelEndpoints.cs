@@ -24,7 +24,7 @@ internal static class LevelEndpoints
         var progress = await runner.FindProgressAsync(levelId, learnerId, ct);
 
         return TypedResults.Ok(new LevelIntro(
-            level.Id, level.Name, level.HeaderText, level.OrderIndex,
+            level.Id, level.ThemeId, level.Name, level.HeaderText, level.OrderIndex,
             tasks.Count, Scoring.MaxScore(tasks), status, progress?.ReplayAvailableAt));
     }
 

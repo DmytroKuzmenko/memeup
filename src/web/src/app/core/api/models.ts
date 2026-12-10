@@ -4,10 +4,22 @@
  */
 export type {
   AccountDto,
+  AttemptOutcome,
   AuthResponse,
+  GameTask,
+  GameTaskOption,
   HttpValidationProblemDetails,
   LeaderboardEntry,
+  LeaderboardPeriod,
+  LevelIntro,
+  LevelRunProgress,
+  LevelStatus,
   LevelSummary,
   PasswordRequirements,
+  SubmitAnswerRequest,
+  SubmitAnswerResponse,
+  TaskDelivery,
+  TaskType,
+  TextAnswerDto,
   ThemeSummary,
 } from './generated';
