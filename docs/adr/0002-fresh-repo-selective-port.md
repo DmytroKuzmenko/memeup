@@ -1,0 +1,3 @@
+# Fresh repository with a selective port from the prototype
+
+We start a new repository instead of importing the prototype's history. Only the parts that still fit are ported: the domain (Theme/Level/Task), auth (Identity, JWT, refresh tokens, Guests), game logic and level locking. They are then refactored into vertical slices. The survey feature (specific to the Fast Track demo) and the old migration chain are dropped in favour of a new initial migration, and all production content is replaced. A rewrite from scratch would cost 1–2 of the 6 weeks on CRUD. Importing as-is would carry noisy history and the risk of committed secrets.

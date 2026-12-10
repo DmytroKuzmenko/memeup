@@ -1,0 +1,13 @@
+bin/
+obj/
+node_modules/
+dist/
+.angular/
+*.user
+.vs/
+.idea/
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+*.binlog
