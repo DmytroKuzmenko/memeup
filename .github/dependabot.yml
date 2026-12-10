@@ -1,0 +1,33 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      aspire:
+        patterns: ['Aspire.*']
+      microsoft:
+        patterns: ['Microsoft.*', 'System.*']
+      opentelemetry:
+        patterns: ['OpenTelemetry.*']
+      test:
+        patterns: ['xunit*', 'coverlet.*', 'Testcontainers*', 'Microsoft.NET.Test.Sdk']
+
+  - package-ecosystem: npm
+    directory: /src/web
+    schedule:
+      interval: weekly
+    groups:
+      angular:
+        patterns: ['@angular/*', '@angular-devkit/*']
+
+  - package-ecosystem: npm
+    directory: /tests/e2e
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

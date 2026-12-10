@@ -4,9 +4,15 @@
 
   <p class="status">
     @switch (info()) {
-      @case (undefined) { Connecting to API… }
-      @case (null) { API unavailable }
-      @default { API {{ info()!.version }} · {{ info()!.environment }} }
+      @case (undefined) {
+        Connecting to API…
+      }
+      @case (null) {
+        API unavailable
+      }
+      @default {
+        API {{ info()!.version }} · {{ info()!.environment }}
+      }
     }
   </p>
 </main>
