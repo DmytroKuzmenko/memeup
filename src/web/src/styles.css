@@ -3,6 +3,7 @@
 /*
  * Design tokens. Colours come in light/dark pairs; components use only these names.
  * Accent is the gold of the German flag, used sparingly; ink and paper carry the UI.
+ * Dark mode is slate blue rather than black, so the gold never sits on pure black.
  */
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -21,22 +22,22 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-paper: #121214;
-    --color-surface: #1c1c20;
-    --color-ink: #f2f1ee;
-    --color-muted: #a3a3ad;
-    --color-line: #2c2c33;
+    --color-paper: #111827;
+    --color-surface: #1a2333;
+    --color-ink: #f1f5f9;
+    --color-muted: #a3adbd;
+    --color-line: #2a3547;
     --color-success: #4cc27f;
     --color-danger: #ff6b6b;
   }
 }
 
 :root[data-theme='dark'] {
-  --color-paper: #121214;
-  --color-surface: #1c1c20;
-  --color-ink: #f2f1ee;
-  --color-muted: #a3a3ad;
-  --color-line: #2c2c33;
+  --color-paper: #111827;
+  --color-surface: #1a2333;
+  --color-ink: #f1f5f9;
+  --color-muted: #a3adbd;
+  --color-line: #2a3547;
   --color-success: #4cc27f;
   --color-danger: #ff6b6b;
 }

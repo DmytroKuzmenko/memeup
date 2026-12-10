@@ -3,17 +3,16 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '../core/auth/auth.service';
 import { LanguageSwitcher } from './language-switcher';
+import { Logo } from './logo';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoDirective, LanguageSwitcher],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoDirective, LanguageSwitcher, Logo],
   template: `
     <div *transloco="let t" class="flex min-h-dvh flex-col">
       <header class="sticky top-0 z-10 border-b border-line bg-paper/90 backdrop-blur">
         <nav class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
-          <a routerLink="/" class="font-display text-xl font-extrabold tracking-tight">
-            Meme<span class="rounded bg-accent px-1 text-accent-ink">Up</span>
-          </a>
+          <a routerLink="/" aria-label="MemeUp"><app-logo /></a>
 
           @if (auth.isSignedIn()) {
             <a routerLink="/themes" routerLinkActive="text-ink" class="text-muted hover:text-ink">{{
