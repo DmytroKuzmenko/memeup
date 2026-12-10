@@ -18,6 +18,7 @@ updates:
         patterns: ['Aspire.*']
       microsoft:
         patterns: ['Microsoft.*', 'System.*']
+        exclude-patterns: ['Microsoft.NET.Test.Sdk'] # belongs to the test group
       opentelemetry:
         patterns: ['OpenTelemetry.*']
       test:
