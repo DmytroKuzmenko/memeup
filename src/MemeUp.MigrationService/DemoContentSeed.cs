@@ -5,10 +5,10 @@ using Microsoft.EntityFrameworkCore;
 namespace MemeUp.MigrationService;
 
 /// <summary>
-/// Small, text-only content so the game is playable locally. Real content comes from the Pipeline;
-/// this never runs outside Development.
+/// Small, text-only demo content so the game is playable before real Memes exist.
+/// Runs in Development, and in production only while Seed:DemoContent is true. Idempotent: skips if any Theme exists.
 /// </summary>
-internal static class DevelopmentSeed
+internal static class DemoContentSeed
 {
     public static async Task<bool> SeedAsync(MemeUpDbContext db, CancellationToken ct)
     {

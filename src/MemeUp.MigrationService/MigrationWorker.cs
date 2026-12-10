@@ -34,9 +34,10 @@ public sealed partial class MigrationWorker(
             var curatorSeeded = await CuratorSeed.SeedAsync(scope.ServiceProvider, configuration, clock).ConfigureAwait(false);
             LogCurator(logger, curatorSeeded);
 
-            if (environment.IsDevelopment())
+            // Demo content: always in Development; in production only until real content exists (Seed:DemoContent).
+            if (environment.IsDevelopment() || configuration.GetValue("Seed:DemoContent", false))
             {
-                var seeded = await DevelopmentSeed.SeedAsync(db, stoppingToken).ConfigureAwait(false);
+                var seeded = await DemoContentSeed.SeedAsync(db, stoppingToken).ConfigureAwait(false);
                 LogSeeded(logger, seeded);
             }
         }
@@ -55,6 +56,6 @@ public sealed partial class MigrationWorker(
     [LoggerMessage(Level = LogLevel.Information, Message = "Curator account configured: {Configured}")]
     private static partial void LogCurator(ILogger logger, bool configured);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Development seed applied: {Seeded}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Demo content seeded: {Seeded}")]
     private static partial void LogSeeded(ILogger logger, bool seeded);
 }

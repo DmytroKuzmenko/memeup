@@ -57,7 +57,7 @@ public static class AuthRegistration
         services.AddRateLimiter(o =>
         {
             o.AddPolicy(AuthEndpoints.RateLimitPolicy, http => RateLimitPartition.GetFixedWindowLimiter(
-                http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                ClientIp.For(http),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = permitPerMinute, Window = TimeSpan.FromMinutes(1) }));
 
             o.OnRejected = async (context, ct) =>
