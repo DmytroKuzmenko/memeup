@@ -3,12 +3,14 @@ using MemeUp.Api.Features.Auth;
 using MemeUp.Api.Features.Curator;
 using MemeUp.Api.Features.Game;
 using MemeUp.Api.Features.System;
+using MemeUp.AI.Routing;
 using MemeUp.Core.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddMemeUpDatabase();
+builder.AddMemeUpAI();
 
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
