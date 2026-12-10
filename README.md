@@ -38,6 +38,8 @@ dotnet user-secrets set "AI:Features:TaskGeneration:Provider" "deepseek"
 dotnet user-secrets set "AI:Features:TaskGeneration:Model"    "deepseek-chat"
 ```
 
+A feature can name a fallback (`AI:Features:TaskGeneration:Fallback:Provider` / `:Model`). Calls are retried on transient errors, protected by a circuit breaker per model, and fail over to the fallback when the primary is down ([ADR-0010](docs/adr/0010-ai-resilience-per-model-target.md)).
+
 In production the same settings come from environment variables (`AI__Providers__deepseek__ApiKey`, …). Every call emits an OpenTelemetry `gen_ai` span (model, tokens, latency, no message content).
 
 ## Repository layout

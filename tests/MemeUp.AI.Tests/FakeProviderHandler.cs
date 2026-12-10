@@ -4,15 +4,55 @@ using System.Text.Json.Nodes;
 
 namespace MemeUp.AI.Tests;
 
-/// <summary>Answers like an OpenAI-compatible endpoint and records what was sent.</summary>
+/// <summary>
+/// Answers like an OpenAI-compatible endpoint and records what was sent. <see cref="Script"/> can make the n-th
+/// request (0-based) fail with a status code; <see cref="Delay"/> simulates a slow model.
+/// </summary>
 public sealed class FakeProviderHandler(string reply = "Hallo") : HttpMessageHandler
 {
     public List<(Uri Uri, string? Authorization, JsonNode Body)> Requests { get; } = [];
 
+    /// <summary>Status to return for a given request index; null means a normal answer.</summary>
+    public Func<int, HttpStatusCode?> Script { get; set; } = _ => null;
+
+    public TimeSpan Delay { get; set; } = TimeSpan.Zero;
+
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(cancellationToken))!;
+        var index = Requests.Count;
         Requests.Add((request.RequestUri!, request.Headers.Authorization?.ToString(), body));
+
+        if (Delay > TimeSpan.Zero)
+        {
+            await Task.Delay(Delay, cancellationToken);
+        }
+
+        if (Script(index) is { } status)
+        {
+            return new HttpResponseMessage(status) { Content = new StringContent("{\"error\":{\"message\":\"scripted\"}}", Encoding.UTF8, "application/json") };
+        }
+
+        if (body["stream"]?.GetValue<bool>() == true)
+        {
+            var chunk = new JsonObject
+            {
+                ["id"] = "chatcmpl-1",
+                ["object"] = "chat.completion.chunk",
+                ["created"] = 1_700_000_000,
+                ["model"] = body["model"]!.GetValue<string>(),
+                ["choices"] = new JsonArray(new JsonObject
+                {
+                    ["index"] = 0,
+                    ["delta"] = new JsonObject { ["role"] = "assistant", ["content"] = reply },
+                    ["finish_reason"] = "stop",
+                }),
+            };
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent($"data: {chunk.ToJsonString()}\n\ndata: [DONE]\n\n", Encoding.UTF8, "text/event-stream"),
+            };
+        }
 
         var response = new JsonObject
         {
