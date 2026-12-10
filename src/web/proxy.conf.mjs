@@ -6,4 +6,5 @@ const target =
 
 export default {
   '/api': { target, secure: false, changeOrigin: true },
+  '/media': { target, secure: false, changeOrigin: true },
 };

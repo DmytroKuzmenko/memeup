@@ -1,0 +1,74 @@
+using MemeUp.Api.Features.Auth;
+using MemeUp.Api.Infrastructure;
+using MemeUp.Core.Storage;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Options;
+using Microsoft.Net.Http.Headers;
+
+namespace MemeUp.Api.Features.Curator;
+
+public static class CuratorEndpoints
+{
+    public static IServiceCollection AddCurator(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<MediaOptions>().Bind(configuration.GetSection(MediaOptions.SectionName));
+        services.AddSingleton<LocalMediaStorage>();
+        services.AddSingleton<IMediaStorage>(sp => sp.GetRequiredService<LocalMediaStorage>());
+        return services;
+    }
+
+    public static RouteGroupBuilder MapCuratorEndpoints(this RouteGroupBuilder api)
+    {
+        ArgumentNullException.ThrowIfNull(api);
+
+        var curator = api.MapGroup("/curator")
+            .RequireAuthorization(AuthRegistration.CuratorPolicy)
+            .AddEndpointFilter<NoStoreFilter>()
+            .WithTags("Curator");
+
+        curator.MapGet("/themes", CuratorThemeEndpoints.List);
+        curator.MapPost("/themes", CuratorThemeEndpoints.Create);
+        curator.MapPut("/themes/order", CuratorThemeEndpoints.Reorder);
+        curator.MapPut("/themes/{themeId:guid}", CuratorThemeEndpoints.Update);
+        curator.MapDelete("/themes/{themeId:guid}", CuratorThemeEndpoints.Delete);
+
+        curator.MapGet("/themes/{themeId:guid}/levels", CuratorLevelEndpoints.List);
+        curator.MapPost("/themes/{themeId:guid}/levels", CuratorLevelEndpoints.Create);
+        curator.MapPut("/themes/{themeId:guid}/levels/order", CuratorLevelEndpoints.Reorder);
+        curator.MapPut("/levels/{levelId:guid}", CuratorLevelEndpoints.Update);
+        curator.MapDelete("/levels/{levelId:guid}", CuratorLevelEndpoints.Delete);
+
+        curator.MapGet("/levels/{levelId:guid}/tasks", CuratorTaskEndpoints.List);
+        curator.MapPost("/levels/{levelId:guid}/tasks", CuratorTaskEndpoints.Create);
+        curator.MapPut("/levels/{levelId:guid}/tasks/order", CuratorTaskEndpoints.Reorder);
+        curator.MapGet("/tasks/{taskId:guid}", CuratorTaskEndpoints.Get);
+        curator.MapPut("/tasks/{taskId:guid}", CuratorTaskEndpoints.Update);
+        curator.MapDelete("/tasks/{taskId:guid}", CuratorTaskEndpoints.Delete);
+
+        // Bearer-token API: no cookies, so antiforgery tokens add nothing here.
+        curator.MapPost("/media", CuratorMediaEndpoints.Upload).DisableAntiforgery();
+
+        return api;
+    }
+
+    /// <summary>Serves stored media. File names are content hashes, so responses are immutable.</summary>
+    public static IApplicationBuilder UseMedia(this IApplicationBuilder app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+
+        var storage = app.ApplicationServices.GetRequiredService<LocalMediaStorage>();
+        var options = app.ApplicationServices.GetRequiredService<IOptions<MediaOptions>>().Value;
+        Directory.CreateDirectory(storage.RootPath);
+
+        return app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(storage.RootPath),
+            RequestPath = options.PublicPath,
+            OnPrepareResponse = ctx =>
+            {
+                ctx.Context.Response.Headers[HeaderNames.CacheControl] = "public, max-age=31536000, immutable";
+                ctx.Context.Response.Headers[HeaderNames.XContentTypeOptions] = "nosniff";
+            },
+        });
+    }
+}
