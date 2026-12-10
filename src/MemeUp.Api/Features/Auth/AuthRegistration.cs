@@ -56,6 +56,8 @@ public static class AuthRegistration
         var permitPerMinute = configuration.GetValue("RateLimiting:AuthPermitPerMinute", 10);
         services.AddRateLimiter(o =>
         {
+            o.AddAiPolicies(configuration);
+
             o.AddPolicy(AuthEndpoints.RateLimitPolicy, http => RateLimitPartition.GetFixedWindowLimiter(
                 ClientIp.For(http),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = permitPerMinute, Window = TimeSpan.FromMinutes(1) }));

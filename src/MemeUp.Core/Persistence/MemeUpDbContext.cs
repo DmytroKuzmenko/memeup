@@ -1,4 +1,5 @@
 using MemeUp.Core.Accounts;
+using MemeUp.Core.Ai;
 using MemeUp.Core.Content;
 using MemeUp.Core.Progress;
 using Microsoft.AspNetCore.Identity;
@@ -18,6 +19,7 @@ public sealed class MemeUpDbContext(DbContextOptions<MemeUpDbContext> options)
     public DbSet<TaskProgress> TaskProgress => Set<TaskProgress>();
     public DbSet<TaskAttempt> TaskAttempts => Set<TaskAttempt>();
     public DbSet<AttemptLog> AttemptLogs => Set<AttemptLog>();
+    public DbSet<AiUsageEntry> AiUsage => Set<AiUsageEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http.Resilience;
+using MemeUp.AI.Budget;
 using MemeUp.AI.Resilience;
 using Microsoft.Extensions.Options;
 using OpenAI;
@@ -21,8 +22,8 @@ public static class AiRegistration
     /// Registers one keyed <see cref="IChatClient"/> per <see cref="AiFeature"/>:
     /// <c>[FromKeyedServices(AiFeature.Tutor)] IChatClient tutor</c>. Per feature, outer to inner:
     /// <code>
-    /// logging → feature span → failover(primary, fallback?) → per target: resilience (retry, breaker, timeout)
-    ///                                                           → gen_ai span → OpenAI-compatible client
+    /// logging → feature span → budget guard → failover(primary, fallback?)
+    ///   → per target: resilience (retry, breaker, timeout) → gen_ai span → OpenAI-compatible client
     /// </code>
     /// Unconfigured features resolve to a client that fails on use, so the app runs without keys.
     /// </summary>
@@ -39,6 +40,9 @@ public static class AiRegistration
         services.AddOptions<AiResilienceOptions>().Bind(builder.Configuration.GetSection(AiResilienceOptions.SectionName));
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<AiResiliencePipelines>();
+        services.AddOptions<AiBudgetOptions>().Bind(builder.Configuration.GetSection(AiBudgetOptions.SectionName));
+        services.AddOptions<AiPricingOptions>().Bind(builder.Configuration.GetSection(AiPricingOptions.SectionName));
+        services.TryAddSingleton<IAiUsageStore, InMemoryAiUsageStore>(); // the app registers a PostgreSQL store
 
         // One HttpClient per provider. Model calls take far longer than the 10 s attempt timeout of the
         // standard resilience handler that ServiceDefaults adds to every client, so it is removed here;
@@ -54,9 +58,11 @@ public static class AiRegistration
 
         foreach (var feature in Enum.GetValues<AiFeature>())
         {
+            // ChatClientBuilder: the first Use is the outermost layer.
             services.AddKeyedChatClient(feature, sp => CreateClient(sp, feature))
+                .UseLogging()
                 .Use(inner => new FeatureActivityChatClient(inner, feature))
-                .UseLogging();
+                .Use((inner, sp) => ActivatorUtilities.CreateInstance<BudgetGuardChatClient>(sp, inner, feature));
         }
 
         return builder;
