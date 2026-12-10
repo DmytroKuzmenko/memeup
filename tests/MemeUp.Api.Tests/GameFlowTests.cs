@@ -12,9 +12,7 @@ namespace MemeUp.Api.Tests;
 [Collection(ApiTestGroup.Name)]
 public sealed class GameFlowTests(ApiFactory api)
 {
-    private readonly Guid _learner = Guid.NewGuid();
-
-    private GameClient Client() => new(api.CreateLearnerClient(_learner));
+    private async Task<GameClient> NewLearnerAsync() => (await api.SignInAsGuestAsync()).Game;
 
     [Fact]
     public async Task Game_endpoints_require_authentication()
@@ -31,7 +29,7 @@ public sealed class GameFlowTests(ApiFactory api)
         var gap = GapFill();
         var level = Level(choice, gap);
         await api.SeedAsync(db => db.Themes.Add(Theme(level)));
-        var game = Client();
+        var game = await NewLearnerAsync();
 
         var first = await game.StartOkAsync(level.Id);
         Assert.Equal(DeliveryStatus.TaskReady, first.Status);
@@ -56,7 +54,7 @@ public sealed class GameFlowTests(ApiFactory api)
         var choice = Choice(p1: 10, p2: 5, p3: 0); // two attempts
         var level = Level(choice, GapFill());
         await api.SeedAsync(db => db.Themes.Add(Theme(level)));
-        var game = Client();
+        var game = await NewLearnerAsync();
 
         var first = await game.StartOkAsync(level.Id);
         var miss1 = await game.SubmitOkAsync(choice.Id, GameClient.WrongChoice(first.Task!, choice));
@@ -80,7 +78,7 @@ public sealed class GameFlowTests(ApiFactory api)
         var choice = Choice(p1: 10, p2: 5);
         var level = Level(choice);
         await api.SeedAsync(db => db.Themes.Add(Theme(level)));
-        var game = Client();
+        var game = await NewLearnerAsync();
 
         var first = await game.StartOkAsync(level.Id);
         await game.SubmitOkAsync(choice.Id, GameClient.WrongChoice(first.Task!, choice));
@@ -96,7 +94,7 @@ public sealed class GameFlowTests(ApiFactory api)
         var choice = Choice(p1: 10, p2: 0);
         var level = Level(timeLimitSec: 30, choice);
         await api.SeedAsync(db => db.Themes.Add(Theme(level)));
-        var game = Client();
+        var game = await NewLearnerAsync();
 
         var delivery = await game.StartOkAsync(level.Id);
         api.Clock.Advance(TimeSpan.FromSeconds(30) + TimeSpan.FromSeconds(6)); // limit + grace + 1s
@@ -111,7 +109,7 @@ public sealed class GameFlowTests(ApiFactory api)
         var choice = Choice();
         var level = Level(choice, GapFill());
         await api.SeedAsync(db => db.Themes.Add(Theme(level)));
-        var game = Client();
+        var game = await NewLearnerAsync();
 
         var delivery = await game.StartOkAsync(level.Id);
         var request = GameClient.CorrectAnswer(delivery.Task!, choice);
@@ -130,8 +128,8 @@ public sealed class GameFlowTests(ApiFactory api)
         var level = Level(choice);
         await api.SeedAsync(db => db.Themes.Add(Theme(level)));
 
-        var delivery = await Client().StartOkAsync(level.Id);
-        var intruder = new GameClient(api.CreateLearnerClient(Guid.NewGuid()));
+        var delivery = await (await NewLearnerAsync()).StartOkAsync(level.Id);
+        var intruder = await NewLearnerAsync();
         var response = await intruder.SubmitAsync(choice.Id, GameClient.CorrectAnswer(delivery.Task!, choice));
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -143,7 +141,7 @@ public sealed class GameFlowTests(ApiFactory api)
         var choice = Choice();
         var level = Level(choice);
         await api.SeedAsync(db => db.Themes.Add(Theme(level)));
-        var game = Client();
+        var game = await NewLearnerAsync();
 
         var delivery = await game.StartOkAsync(level.Id);
         var response = await game.SubmitAsync(choice.Id, new SubmitAnswerRequest(delivery.Task!.AttemptToken, [], null));
@@ -161,7 +159,7 @@ public sealed class GameFlowTests(ApiFactory api)
         var second = Level(Choice());
         var theme = Theme(first, second);
         await api.SeedAsync(db => db.Themes.Add(theme));
-        var game = Client();
+        var game = await NewLearnerAsync();
 
         var locked = await game.StartAsync(second.Id);
         Assert.Equal(HttpStatusCode.Forbidden, locked.StatusCode);
@@ -180,7 +178,8 @@ public sealed class GameFlowTests(ApiFactory api)
         var choice = Choice(p1: 10, p2: 5);
         var level = Level(choice);
         await api.SeedAsync(db => db.Themes.Add(Theme(level)));
-        var game = Client();
+        var (game, auth) = await api.SignInAsGuestAsync();
+        var learnerId = auth.Account.Id;
 
         var run1 = await game.StartOkAsync(level.Id);
         await game.AnswerCorrectlyAsync(run1.Task!, choice);
@@ -197,7 +196,7 @@ public sealed class GameFlowTests(ApiFactory api)
         var retry = await GameClient.ReadAsync<TaskDelivery>(await game.NextAsync(level.Id));
         await game.AnswerCorrectlyAsync(retry.Task!, choice);
 
-        var progress = await api.QueryAsync(db => db.LevelProgress.SingleAsync(p => p.LevelId == level.Id && p.LearnerId == _learner));
+        var progress = await api.QueryAsync(db => db.LevelProgress.SingleAsync(p => p.LevelId == level.Id && p.LearnerId == learnerId));
         Assert.Equal((2, 5, 10), (progress.RunsCount, progress.RunScore, progress.BestScore));
     }
 
@@ -208,7 +207,7 @@ public sealed class GameFlowTests(ApiFactory api)
         var gap = GapFill();
         var level = Level(choice, gap);
         await api.SeedAsync(db => db.Themes.Add(Theme(level)));
-        var game = Client();
+        var game = await NewLearnerAsync();
 
         var d1 = await game.StartOkAsync(level.Id);
         await game.AnswerCorrectlyAsync(d1.Task!, choice);
@@ -230,7 +229,7 @@ public sealed class GameFlowTests(ApiFactory api)
         var task = Choice(p1: 10);
         var theme = Theme(Level(task), Level(Choice(p1: 7)));
         await api.SeedAsync(db => db.Themes.Add(theme));
-        var game = Client();
+        var game = await NewLearnerAsync();
 
         var delivery = await game.StartOkAsync(theme.Levels[0].Id);
         await game.AnswerCorrectlyAsync(delivery.Task!, task);

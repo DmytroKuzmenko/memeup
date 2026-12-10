@@ -30,6 +30,8 @@ public static class GameEndpoints
 
         game.MapPost("/tasks/{taskId:guid}/submit", SubmitAnswerEndpoint.Submit).WithName("SubmitAnswer");
 
+        game.MapGet("/leaderboard", Leaderboard.Get).WithName("GetLeaderboard");
+
         return api;
     }
 }

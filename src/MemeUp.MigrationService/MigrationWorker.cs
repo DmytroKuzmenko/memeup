@@ -10,6 +10,8 @@ namespace MemeUp.MigrationService;
 /// </summary>
 public sealed partial class MigrationWorker(
     IServiceProvider services,
+    IConfiguration configuration,
+    TimeProvider clock,
     IHostEnvironment environment,
     IHostApplicationLifetime lifetime,
     ILogger<MigrationWorker> logger) : BackgroundService
@@ -29,6 +31,9 @@ public sealed partial class MigrationWorker(
                 .ExecuteAsync(() => db.Database.MigrateAsync(stoppingToken)).ConfigureAwait(false);
             LogMigrated(logger);
 
+            var curatorSeeded = await CuratorSeed.SeedAsync(scope.ServiceProvider, configuration, clock).ConfigureAwait(false);
+            LogCurator(logger, curatorSeeded);
+
             if (environment.IsDevelopment())
             {
                 var seeded = await DevelopmentSeed.SeedAsync(db, stoppingToken).ConfigureAwait(false);
@@ -46,6 +51,9 @@ public sealed partial class MigrationWorker(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Database migrations applied")]
     private static partial void LogMigrated(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Curator account configured: {Configured}")]
+    private static partial void LogCurator(ILogger logger, bool configured);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Development seed applied: {Seeded}")]
     private static partial void LogSeeded(ILogger logger, bool seeded);

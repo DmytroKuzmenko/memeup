@@ -1,11 +1,16 @@
+using MemeUp.Core.Accounts;
 using MemeUp.Core.Content;
 using MemeUp.Core.Progress;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace MemeUp.Core.Persistence;
 
-public sealed class MemeUpDbContext(DbContextOptions<MemeUpDbContext> options) : DbContext(options)
+public sealed class MemeUpDbContext(DbContextOptions<MemeUpDbContext> options)
+    : IdentityDbContext<Account, IdentityRole<Guid>, Guid>(options)
 {
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<Theme> Themes => Set<Theme>();
     public DbSet<Level> Levels => Set<Level>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
@@ -14,10 +19,11 @@ public sealed class MemeUpDbContext(DbContextOptions<MemeUpDbContext> options) :
     public DbSet<TaskAttempt> TaskAttempts => Set<TaskAttempt>();
     public DbSet<AttemptLog> AttemptLogs => Set<AttemptLog>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        ArgumentNullException.ThrowIfNull(modelBuilder);
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(MemeUpDbContext).Assembly);
+        ArgumentNullException.ThrowIfNull(builder);
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(typeof(MemeUpDbContext).Assembly);
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

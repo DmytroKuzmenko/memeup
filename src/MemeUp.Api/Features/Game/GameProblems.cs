@@ -1,13 +1,11 @@
 using System.Globalization;
+using MemeUp.Api.Infrastructure;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace MemeUp.Api.Features.Game;
 
-/// <summary>RFC 9457 problem responses with stable <c>type</c> values the web client can switch on.</summary>
 internal static class GameProblems
 {
-    private const string TypePrefix = "https://memeup.de/problems/";
-
     public static ProblemHttpResult LevelLocked() =>
         Problem(StatusCodes.Status403Forbidden, "level-locked", "Level is locked", "Complete the previous levels first.");
 
@@ -36,5 +34,5 @@ internal static class GameProblems
         Problem(StatusCodes.Status422UnprocessableEntity, "invalid-answer", "Invalid answer", detail);
 
     private static ProblemHttpResult Problem(int status, string type, string title, string detail) =>
-        TypedResults.Problem(detail: detail, statusCode: status, title: title, type: TypePrefix + type);
+        Problems.Create(status, type, title, detail);
 }

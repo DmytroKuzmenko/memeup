@@ -1,5 +1,6 @@
+using System.Net.Http.Headers;
+using MemeUp.Api.Features.Auth;
 using MemeUp.Core.Persistence;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -12,14 +13,15 @@ using Testcontainers.PostgreSql;
 namespace MemeUp.Api.Tests.Infrastructure;
 
 /// <summary>
-/// Runs the real API against a throwaway PostgreSQL (same image as production) with a controllable clock
-/// and a header-based test authentication scheme.
+/// Runs the real API, including real JWT authentication, against a throwaway PostgreSQL
+/// (same image as production) with a controllable clock.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("pgvector/pgvector:pg17").Build();
 
-    public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 1, 15, 9, 0, 0, TimeSpan.Zero));
+    /// <summary>Starts at the real time; tests only move it forward.</summary>
+    public FakeTimeProvider Clock { get; } = new(DateTimeOffset.UtcNow);
 
     public async Task InitializeAsync()
     {
@@ -35,11 +37,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await _postgres.DisposeAsync();
     }
 
-    /// <summary>A client authenticated as the given Learner.</summary>
-    public HttpClient CreateLearnerClient(Guid learnerId)
+    /// <summary>Creates a Guest through the API and returns a client carrying its access token.</summary>
+    public async Task<(GameClient Game, AuthResponse Auth)> SignInAsGuestAsync()
+    {
+        var auth = await GameClient.ReadAsync<AuthResponse>(await CreateClient().PostAsync("/api/auth/guest", null));
+        return (new GameClient(CreateBearerClient(auth.AccessToken)), auth);
+    }
+
+    public HttpClient CreateBearerClient(string accessToken)
     {
         var client = CreateClient();
-        client.DefaultRequestHeaders.Add(TestAuthHandler.LearnerHeader, learnerId.ToString());
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         return client;
     }
 
@@ -61,14 +69,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting($"ConnectionStrings:{DatabaseRegistration.ConnectionName}", _postgres.GetConnectionString());
+        builder.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-0123456789abcdef");
+        builder.UseSetting("RateLimiting:AuthPermitPerMinute", "100000");
 
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
-
-            services.AddAuthentication(TestAuthHandler.SchemeName)
-                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
         });
     }
 }
