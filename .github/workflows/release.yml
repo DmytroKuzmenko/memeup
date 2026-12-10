@@ -1,6 +1,7 @@
 name: Release
 
-# Every green CI run on main ships: images go to GHCR tagged with the commit SHA, then the server pulls them.
+# Every green CI run on main ships: images go to GHCR tagged with the commit SHA and :main.
+# The server pulls new :main images by itself (deploy/deploy.sh auto, every 2 minutes); CI never connects to it.
 on:
   workflow_run:
     workflows: [CI]
@@ -62,27 +63,3 @@ jobs:
             org.opencontainers.image.revision=${{ env.SHA }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
-
-  deploy:
-    name: Deploy · memeup.de
-    needs: images
-    runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: https://memeup.de
-    permissions:
-      contents: read
-      packages: read # the server pulls with this job's short-lived token
-    steps:
-      - name: Deploy over SSH (key is restricted to deploy.sh on the server)
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          printf '%s' "$REGISTRY_TOKEN" | ssh -i ~/.ssh/deploy -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" "deploy $SHA"
