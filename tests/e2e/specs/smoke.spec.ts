@@ -4,7 +4,7 @@ test('home page loads and reaches the API through the web proxy', async ({ page 
   await page.goto('/');
 
   await expect(page.getByRole('heading', { name: 'MemeUp' })).toBeVisible();
-  await expect(page.getByText(/^API \S+ · \w+/)).toBeVisible();
+  await expect(page.getByTestId('api-status')).toHaveText(/API \S+ · \w+/);
 });
 
 test('a guest can sign in and see the seeded themes', async ({ request }) => {
