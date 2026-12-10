@@ -1,26 +1,19 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { HttpClient } from '@angular/common/http';
-import { RouterOutlet } from '@angular/router';
-import { catchError, of } from 'rxjs';
-
-interface AppInfo {
-  name: string;
-  version: string;
-  environment: string;
-}
+import { Shell } from './layout/shell';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  imports: [Shell],
+  template: '<app-shell />',
 })
 export class App {
-  private readonly http = inject(HttpClient);
-
-  protected readonly info = toSignal(
-    this.http.get<AppInfo>('/api/info').pipe(catchError(() => of(null))),
-    { initialValue: undefined },
-  );
+  constructor() {
+    const document = inject(DOCUMENT);
+    const language = toSignal(inject(TranslocoService).langChanges$);
+    // Keep <html lang> in sync for screen readers and hyphenation.
+    effect(() => (document.documentElement.lang = language() ?? 'en'));
+  }
 }

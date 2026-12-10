@@ -1,22 +1,37 @@
 import { expect, test } from '@playwright/test';
 
-test('home page loads and reaches the API through the web proxy', async ({ page }) => {
+test('a visitor starts as a guest and sees the seeded themes', async ({ page }) => {
   await page.goto('/');
+  await page.getByTestId('continue-as-guest').click();
 
-  await expect(page.getByRole('heading', { name: 'MemeUp' })).toBeVisible();
-  await expect(page.getByTestId('api-status')).toHaveText(/API \S+ · \w+/);
+  await expect(page).toHaveURL(/\/themes$/);
+  await expect(page.getByTestId('themes')).toContainText('Deutsche Bahn');
+  await expect(page.getByTestId('save-progress')).toBeVisible();
 });
 
-test('a guest can sign in and see the seeded themes', async ({ request }) => {
-  const guest = await request.post('/api/auth/guest');
-  expect(guest.ok()).toBeTruthy();
-  const { accessToken } = await guest.json();
+test('the session survives a reload (refresh token rotation)', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('continue-as-guest').click();
+  await expect(page.getByTestId('themes')).toBeVisible();
 
-  const themes = await request.get('/api/game/themes', {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
+  await page.reload();
 
-  expect(themes.ok()).toBeTruthy();
-  const names = (await themes.json()).map((t: { name: string }) => t.name);
-  expect(names).toContain('Deutsche Bahn');
+  await expect(page).toHaveURL(/\/themes$/);
+  await expect(page.getByTestId('themes')).toContainText('Deutsche Bahn');
+});
+
+test('the interface switches language at runtime', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByTestId('language-switcher').selectOption('de');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Deutsch lernen mit echten Memes');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+
+  await page.getByTestId('language-switcher').selectOption('uk');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Вивчай німецьку через справжні меми');
+});
+
+test('the API rejects anonymous game requests', async ({ request }) => {
+  const response = await request.get('/api/game/themes');
+  expect(response.status()).toBe(401);
 });
