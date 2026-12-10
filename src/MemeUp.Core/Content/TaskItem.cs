@@ -3,7 +3,7 @@ namespace MemeUp.Core.Content;
 /// <summary>
 /// A Task (see CONTEXT.md). Named TaskItem to avoid clashing with <see cref="System.Threading.Tasks.Task"/>.
 /// </summary>
-public sealed class TaskItem : ITimestamped
+public sealed class TaskItem : ITimestamped, IOrdered
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
     public Guid LevelId { get; set; }
@@ -27,6 +27,9 @@ public sealed class TaskItem : ITimestamped
     public PublishStatus Status { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
+
+    /// <summary>Optimistic concurrency token (PostgreSQL xmin); Curator edits must send the version they read.</summary>
+    public uint Version { get; set; }
 
     public List<TaskOption> Options { get; } = [];
 }

@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using MemeUp.Api.Features.Auth;
+using MemeUp.Api.Features.Curator;
 using MemeUp.Api.Features.Game;
 using MemeUp.Api.Features.System;
 using MemeUp.Core.Persistence;
@@ -15,6 +16,7 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Ad
 
 builder.Services.AddAuth(builder.Configuration);
 builder.Services.AddGame(builder.Configuration);
+builder.Services.AddCurator(builder.Configuration);
 
 var app = builder.Build();
 
@@ -26,6 +28,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseMedia();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -34,6 +37,7 @@ var api = app.MapGroup("/api");
 api.MapSystemEndpoints();
 api.MapAuthEndpoints();
 api.MapGameEndpoints();
+api.MapCuratorEndpoints();
 
 app.MapDefaultEndpoints();
 

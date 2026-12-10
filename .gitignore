@@ -11,3 +11,6 @@ dist/
 !.env.example
 appsettings.*.local.json
 *.binlog
+
+# Uploaded media (content-addressed, never committed; ADR-0003)
+media/

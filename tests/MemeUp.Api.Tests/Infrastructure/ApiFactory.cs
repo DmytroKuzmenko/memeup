@@ -1,6 +1,9 @@
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using MemeUp.Api.Features.Auth;
+using MemeUp.Core.Accounts;
 using MemeUp.Core.Persistence;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -23,6 +26,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Starts at the real time; tests only move it forward.</summary>
     public FakeTimeProvider Clock { get; } = new(DateTimeOffset.UtcNow);
 
+    /// <summary>A per-run temp directory for uploaded media.</summary>
+    public string MediaRoot { get; } = Path.Combine(Path.GetTempPath(), "memeup-tests-media", Guid.NewGuid().ToString("N"));
+
     public async Task InitializeAsync()
     {
         await _postgres.StartAsync();
@@ -35,6 +41,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await base.DisposeAsync();
         await _postgres.DisposeAsync();
+        if (Directory.Exists(MediaRoot))
+        {
+            Directory.Delete(MediaRoot, recursive: true);
+        }
     }
 
     /// <summary>Creates a Guest through the API and returns a client carrying its access token.</summary>
@@ -42,6 +52,32 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         var auth = await GameClient.ReadAsync<AuthResponse>(await CreateClient().PostAsync("/api/auth/guest", null));
         return (new GameClient(CreateBearerClient(auth.AccessToken)), auth);
+    }
+
+    /// <summary>Creates an Account with the Curator role and returns a client signed in as it.</summary>
+    public async Task<HttpClient> SignInAsCuratorAsync()
+    {
+        const string password = "curator test password";
+        var email = $"curator-{Guid.NewGuid():N}@memeup.test";
+
+        await using (var scope = Services.CreateAsyncScope())
+        {
+            var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+            if (!await roles.RoleExistsAsync(Roles.Curator))
+            {
+                await roles.CreateAsync(new IdentityRole<Guid>(Roles.Curator));
+            }
+
+            var accounts = scope.ServiceProvider.GetRequiredService<UserManager<Account>>();
+            var curator = new Account { Email = email, CreatedAt = Clock.GetUtcNow() };
+            curator.UserName = $"curator-{curator.Id:N}";
+            await accounts.CreateAsync(curator, password);
+            await accounts.AddToRoleAsync(curator, Roles.Curator);
+        }
+
+        var login = await CreateClient().PostAsJsonAsync("/api/auth/login", new LoginRequest(email, password));
+        var auth = await GameClient.ReadAsync<AuthResponse>(login);
+        return CreateBearerClient(auth.AccessToken);
     }
 
     public HttpClient CreateBearerClient(string accessToken)
@@ -71,6 +107,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting($"ConnectionStrings:{DatabaseRegistration.ConnectionName}", _postgres.GetConnectionString());
         builder.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-0123456789abcdef");
         builder.UseSetting("RateLimiting:AuthPermitPerMinute", "100000");
+        builder.UseSetting("Media:RootPath", MediaRoot);
 
         builder.ConfigureTestServices(services =>
         {

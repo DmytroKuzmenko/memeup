@@ -12,6 +12,7 @@ internal sealed class ThemeConfiguration : IEntityTypeConfiguration<Theme>
         b.Property(t => t.ImageUrl).HasMaxLength(1024);
         b.HasMany(t => t.Levels).WithOne(l => l.Theme).HasForeignKey(l => l.ThemeId).OnDelete(DeleteBehavior.Cascade);
         b.HasIndex(t => new { t.Status, t.OrderIndex });
+        b.Property(t => t.Version).IsRowVersion();
     }
 }
 
@@ -24,6 +25,7 @@ internal sealed class LevelConfiguration : IEntityTypeConfiguration<Level>
         b.Property(l => l.HeaderText).HasMaxLength(2000);
         b.HasMany(l => l.Tasks).WithOne(t => t.Level).HasForeignKey(t => t.LevelId).OnDelete(DeleteBehavior.Cascade);
         b.HasIndex(l => new { l.ThemeId, l.Status, l.OrderIndex });
+        b.Property(l => l.Version).IsRowVersion();
     }
 }
 
@@ -37,6 +39,7 @@ internal sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
         b.Property(t => t.ImageSourceUrl).HasMaxLength(1024);
         b.Property(t => t.ExplanationText).HasMaxLength(4000);
         b.HasIndex(t => new { t.LevelId, t.Status, t.OrderIndex });
+        b.Property(t => t.Version).IsRowVersion();
 
         // Options only exist as part of their Task, so they live in a jsonb column next to it.
         b.OwnsMany(t => t.Options, o =>
