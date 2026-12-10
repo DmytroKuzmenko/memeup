@@ -1,0 +1,55 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import {
+  LeaderboardEntry,
+  LeaderboardPeriod,
+  LevelIntro,
+  LevelSummary,
+  SubmitAnswerRequest,
+  SubmitAnswerResponse,
+  TaskDelivery,
+  ThemeSummary,
+} from '../api/models';
+
+/** Typed access to /api/game. Paths mirror the API; shapes come from the generated contract. */
+@Injectable({ providedIn: 'root' })
+export class GameApi {
+  private readonly http = inject(HttpClient);
+
+  themes(): Observable<ThemeSummary[]> {
+    return this.http.get<ThemeSummary[]>('/api/game/themes');
+  }
+
+  levels(themeId: string): Observable<LevelSummary[]> {
+    return this.http.get<LevelSummary[]>(`/api/game/themes/${themeId}/levels`);
+  }
+
+  intro(levelId: string): Observable<LevelIntro> {
+    return this.http.get<LevelIntro>(`/api/game/levels/${levelId}/intro`);
+  }
+
+  start(levelId: string): Observable<TaskDelivery> {
+    return this.http.post<TaskDelivery>(`/api/game/levels/${levelId}/start`, null);
+  }
+
+  next(levelId: string): Observable<TaskDelivery> {
+    return this.http.get<TaskDelivery>(`/api/game/levels/${levelId}/next`);
+  }
+
+  replay(levelId: string): Observable<TaskDelivery> {
+    return this.http.post<TaskDelivery>(`/api/game/levels/${levelId}/replay`, null);
+  }
+
+  submit(taskId: string, request: SubmitAnswerRequest): Observable<SubmitAnswerResponse> {
+    return this.http.post<SubmitAnswerResponse>(`/api/game/tasks/${taskId}/submit`, request);
+  }
+
+  leaderboard(period: LeaderboardPeriod, themeId?: string): Observable<LeaderboardEntry[]> {
+    let params = new HttpParams().set('period', period);
+    if (themeId) {
+      params = params.set('themeId', themeId);
+    }
+    return this.http.get<LeaderboardEntry[]>('/api/game/leaderboard', { params });
+  }
+}

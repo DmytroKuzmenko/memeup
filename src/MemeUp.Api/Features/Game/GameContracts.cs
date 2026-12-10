@@ -12,7 +12,7 @@ public sealed record LevelSummary(
     LevelStatus Status, int Score, int MaxScore);
 
 public sealed record LevelIntro(
-    Guid LevelId, string Name, string? HeaderText, int OrderIndex,
+    Guid LevelId, Guid ThemeId, string Name, string? HeaderText, int OrderIndex,
     int TasksCount, int MaxScore, LevelStatus Status, DateTimeOffset? ReplayAvailableAt);
 
 public enum DeliveryStatus
@@ -23,9 +23,14 @@ public enum DeliveryStatus
 
 public sealed record TaskDelivery(Guid LevelId, DeliveryStatus Status, GameTask? Task, LevelRunProgress Progress);
 
+/// <param name="MatchTargets">
+/// Matching only: the right-hand values, shuffled and de-duplicated, so the Learner can pair them with
+/// <paramref name="Options"/> without the response revealing which belongs to which.
+/// </param>
 public sealed record GameTask(
     Guid Id, TaskType Type, string? HeaderText, string? ImageUrl, string? ImageSourceUrl,
-    IReadOnlyList<GameTaskOption> Options, int OrderIndex, int? TimeLimitSec, int AttemptNumber, Guid AttemptToken);
+    IReadOnlyList<GameTaskOption> Options, IReadOnlyList<string>? MatchTargets,
+    int OrderIndex, int? TimeLimitSec, int AttemptNumber, Guid AttemptToken);
 
 public sealed record GameTaskOption(Guid Id, string Label, string? ImageUrl);
 

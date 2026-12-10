@@ -59,4 +59,17 @@ public static class ContentBuilder
         task.Options.Add(new TaskOption { Label = "___", CorrectAnswer = answer });
         return task;
     }
+
+    public static TaskItem Matching(params (string Label, string Answer)[] pairs)
+    {
+        var task = new TaskItem
+        {
+            Type = TaskType.Matching,
+            HeaderText = "Was passt zusammen?",
+            PointsAttempt1 = 10,
+            Status = PublishStatus.Published,
+        };
+        task.Options.AddRange(pairs.Select(p => new TaskOption { Label = p.Label, CorrectAnswer = p.Answer }));
+        return task;
+    }
 }

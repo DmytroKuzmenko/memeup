@@ -1281,6 +1281,7 @@
           "imageUrl",
           "imageSourceUrl",
           "options",
+          "matchTargets",
           "orderIndex",
           "timeLimitSec",
           "attemptNumber",
@@ -1317,6 +1318,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GameTaskOption"
+            }
+          },
+          "matchTargets": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
             }
           },
           "orderIndex": {
@@ -1514,6 +1524,7 @@
       "LevelIntro": {
         "required": [
           "levelId",
+          "themeId",
           "name",
           "headerText",
           "orderIndex",
@@ -1525,6 +1536,10 @@
         "type": "object",
         "properties": {
           "levelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "themeId": {
             "type": "string",
             "format": "uuid"
           },

@@ -1,10 +1,13 @@
 {
-  "common": { "loading": "Lädt…" },
+  "common": {
+    "loading": "Lädt…"
+  },
   "shell": {
     "language": "Sprache",
     "themes": "Themen",
     "saveProgress": "Fortschritt speichern",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "leaderboard": "Rangliste"
   },
   "welcome": {
     "badge": "Deutscher Humor, erklärt",
@@ -28,7 +31,11 @@
     "submit": "Konto erstellen",
     "saveSubmit": "Fortschritt speichern"
   },
-  "fields": { "email": "E-Mail", "password": "Passwort", "displayName": "Anzeigename (optional)" },
+  "fields": {
+    "email": "E-Mail",
+    "password": "Passwort",
+    "displayName": "Anzeigename (optional)"
+  },
   "themes": {
     "title": "Themen",
     "progress": "{{ done }} von {{ total }} Levels",
@@ -43,11 +50,66 @@
     "invalid-refresh-token": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
     "network": "Der Server ist nicht erreichbar. Prüf deine Verbindung.",
     "unexpected": "Etwas ist schiefgelaufen. Bitte versuch es noch einmal.",
-    "http-500": "Bei uns ist etwas schiefgelaufen. Bitte versuch es noch einmal."
+    "http-500": "Bei uns ist etwas schiefgelaufen. Bitte versuch es noch einmal.",
+    "level-locked": "Dieses Level ist noch gesperrt.",
+    "replay-cooldown": "Du kannst das Level gleich nochmal spielen.",
+    "level-empty": "Dieses Level hat noch keine Aufgaben.",
+    "level-not-completed": "Schließ das Level erst ab.",
+    "attempt-finalized": "Diese Antwort wurde schon gesendet. Die nächste Aufgabe lädt…",
+    "attempt-not-found": "Diese Aufgabe ist abgelaufen. Bitte neu laden.",
+    "attempt-mismatch": "Diese Aufgabe ist abgelaufen. Bitte neu laden.",
+    "invalid-answer": "Bitte vervollständige deine Antwort.",
+    "http-404": "Nicht gefunden."
   },
   "validation": {
     "InvalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
     "PasswordTooShort": "Das Passwort ist zu kurz.",
     "DisplayNameTooLong": "Der Anzeigename ist zu lang."
+  },
+  "game": {
+    "backToThemes": "Alle Themen",
+    "backToLevels": "Zurück zu den Levels",
+    "introStats": "{{ tasks }} Aufgaben · bis zu {{ points }} Punkte",
+    "locked": "Schließ das vorherige Level ab, um dieses freizuschalten.",
+    "alreadyCompleted": "Du hast dieses Level geschafft.",
+    "replay": "Nochmal spielen",
+    "replayIn": "Nochmal spielen in {{ s }} s",
+    "start": "Los geht’s",
+    "continue": "Weiter",
+    "attempt": "Versuch {{ n }}",
+    "source": "Quelle",
+    "check": "Prüfen",
+    "points": "+{{ n }} Punkte",
+    "attemptsLeft": "Verbleibende Versuche: {{ n }}",
+    "explanation": "Warum",
+    "finish": "Level abschließen",
+    "next": "Weiter",
+    "tryAgain": "Nochmal versuchen",
+    "completedTitle": "Level geschafft!",
+    "score": "{{ score }} von {{ max }} Punkten",
+    "noLevels": "Noch keine Levels.",
+    "gap": "Lücke {{ n }}",
+    "anagramAnswer": "Dein Wort",
+    "anagramHint": "Tipp die Buchstaben in der richtigen Reihenfolge an",
+    "matchFor": "Passend zu {{ item }}",
+    "choose": "Auswählen…",
+    "outcome": {
+      "Correct": "Richtig!",
+      "Incorrect": "Leider nicht.",
+      "Timeout": "Die Zeit ist um."
+    },
+    "status": {
+      "NotStarted": "Nicht begonnen",
+      "InProgress": "Läuft",
+      "Completed": "Geschafft",
+      "Locked": "Gesperrt"
+    }
+  },
+  "leaderboard": {
+    "AllTime": "Gesamt",
+    "ThisMonth": "Diesen Monat",
+    "ThisWeek": "Diese Woche",
+    "you": "du",
+    "empty": "Noch keine Punkte. Sei die oder der Erste!"
   }
 }

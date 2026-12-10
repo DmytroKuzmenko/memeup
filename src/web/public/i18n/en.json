@@ -1,10 +1,13 @@
 {
-  "common": { "loading": "Loading…" },
+  "common": {
+    "loading": "Loading…"
+  },
   "shell": {
     "language": "Language",
     "themes": "Themes",
     "saveProgress": "Save progress",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "leaderboard": "Leaderboard"
   },
   "welcome": {
     "badge": "German humour, explained",
@@ -28,7 +31,11 @@
     "submit": "Create account",
     "saveSubmit": "Save progress"
   },
-  "fields": { "email": "Email", "password": "Password", "displayName": "Display name (optional)" },
+  "fields": {
+    "email": "Email",
+    "password": "Password",
+    "displayName": "Display name (optional)"
+  },
   "themes": {
     "title": "Themes",
     "progress": "{{ done }} of {{ total }} levels",
@@ -43,11 +50,66 @@
     "invalid-refresh-token": "Your session has expired. Please sign in again.",
     "network": "Cannot reach the server. Check your connection.",
     "unexpected": "Something went wrong. Please try again.",
-    "http-500": "Something went wrong on our side. Please try again."
+    "http-500": "Something went wrong on our side. Please try again.",
+    "level-locked": "This level is still locked.",
+    "replay-cooldown": "You can replay this level in a moment.",
+    "level-empty": "This level has no tasks yet.",
+    "level-not-completed": "Finish the level before replaying it.",
+    "attempt-finalized": "This answer was already sent. Loading the next task…",
+    "attempt-not-found": "This task expired. Please reload.",
+    "attempt-mismatch": "This task expired. Please reload.",
+    "invalid-answer": "Please complete your answer.",
+    "http-404": "Not found."
   },
   "validation": {
     "InvalidEmail": "Enter a valid email address.",
     "PasswordTooShort": "The password is too short.",
     "DisplayNameTooLong": "The display name is too long."
+  },
+  "game": {
+    "backToThemes": "All themes",
+    "backToLevels": "Back to levels",
+    "introStats": "{{ tasks }} tasks · up to {{ points }} points",
+    "locked": "Finish the previous level to unlock this one.",
+    "alreadyCompleted": "You have completed this level.",
+    "replay": "Play again",
+    "replayIn": "Play again in {{ s }} s",
+    "start": "Start",
+    "continue": "Continue",
+    "attempt": "Attempt {{ n }}",
+    "source": "Source",
+    "check": "Check",
+    "points": "+{{ n }} points",
+    "attemptsLeft": "Attempts left: {{ n }}",
+    "explanation": "Why",
+    "finish": "Finish level",
+    "next": "Next",
+    "tryAgain": "Try again",
+    "completedTitle": "Level complete!",
+    "score": "{{ score }} of {{ max }} points",
+    "noLevels": "No levels yet.",
+    "gap": "Gap {{ n }}",
+    "anagramAnswer": "Your word",
+    "anagramHint": "Tap the letters in the right order",
+    "matchFor": "Match for {{ item }}",
+    "choose": "Choose…",
+    "outcome": {
+      "Correct": "Richtig! Correct!",
+      "Incorrect": "Not quite.",
+      "Timeout": "Time is up."
+    },
+    "status": {
+      "NotStarted": "Not started",
+      "InProgress": "In progress",
+      "Completed": "Completed",
+      "Locked": "Locked"
+    }
+  },
+  "leaderboard": {
+    "AllTime": "All time",
+    "ThisMonth": "This month",
+    "ThisWeek": "This week",
+    "you": "you",
+    "empty": "No scores yet. Be the first!"
   }
 }

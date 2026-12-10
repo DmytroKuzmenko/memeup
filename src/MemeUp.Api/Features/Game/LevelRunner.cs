@@ -136,10 +136,21 @@ internal sealed class LevelRunner(MemeUpDbContext db, TimeProvider clock, IOptio
         progress.RunScore = taskProgress.Sum(p => p.PointsEarned);
 
         var options = next.Options.Select(o => new GameTaskOption(o.Id, o.Label, o.ImageUrl)).ToArray();
-        Random.Shared.Shuffle(options);
+        string[]? matchTargets = null;
+        if (next.Type == TaskType.Matching)
+        {
+            matchTargets = [.. next.Options.Select(o => o.CorrectAnswer!).Distinct(StringComparer.OrdinalIgnoreCase)];
+            Random.Shared.Shuffle(matchTargets);
+        }
+
+        // Anagram letters and gap order carry meaning; only the order of choices is shuffled.
+        if (next.Type is TaskType.TextChoice or TaskType.ImageChoice or TaskType.Matching)
+        {
+            Random.Shared.Shuffle(options);
+        }
 
         var task = new GameTask(
-            next.Id, next.Type, next.HeaderText, next.ImageUrl, next.ImageSourceUrl, options,
+            next.Id, next.Type, next.HeaderText, next.ImageUrl, next.ImageSourceUrl, options, matchTargets,
             next.OrderIndex, timeLimit, attempt.AttemptNumber, attempt.Token);
 
         return new TaskDelivery(level.Id, DeliveryStatus.TaskReady, task, Snapshot(tasks, taskProgress));

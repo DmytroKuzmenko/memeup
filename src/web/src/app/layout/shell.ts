@@ -19,6 +19,12 @@ import { LanguageSwitcher } from './language-switcher';
             <a routerLink="/themes" routerLinkActive="text-ink" class="text-muted hover:text-ink">{{
               t('shell.themes')
             }}</a>
+            <a
+              routerLink="/leaderboard"
+              routerLinkActive="text-ink"
+              class="text-muted hover:text-ink"
+              >{{ t('shell.leaderboard') }}</a
+            >
           }
 
           <div class="ml-auto flex items-center gap-3">

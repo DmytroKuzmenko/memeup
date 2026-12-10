@@ -239,4 +239,38 @@ public sealed class GameFlowTests(ApiFactory api)
 
         Assert.Equal((1, 2, 10, 17, false), (summary.LevelsCompleted, summary.TotalLevels, summary.Score, summary.MaxScore, summary.IsCompleted));
     }
+
+    [Fact]
+    public async Task Matching_exposes_the_targets_but_not_the_pairs()
+    {
+        var matching = Matching(("Zug", "train"), ("Gleis", "platform"), ("Fahrkarte", "ticket"));
+        var level = Level(matching);
+        await api.SeedAsync(db => db.Themes.Add(Theme(level)));
+        var game = await NewLearnerAsync();
+
+        var response = await game.StartAsync(level.Id);
+        var json = await response.Content.ReadAsStringAsync();
+        var delivery = await GameClient.ReadAsync<TaskDelivery>(response);
+
+        Assert.Equal(["platform", "ticket", "train"], delivery.Task!.MatchTargets!.Order());
+        Assert.DoesNotContain("correctAnswer", json, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(AttemptOutcome.Correct, (await game.AnswerCorrectlyAsync(delivery.Task, matching)).Outcome);
+    }
+
+    [Fact]
+    public async Task An_empty_answer_when_the_visible_timer_runs_out_is_a_timeout_not_an_error()
+    {
+        var choice = Choice(p1: 10, p2: 0);
+        var level = Level(timeLimitSec: 30, choice);
+        await api.SeedAsync(db => db.Themes.Add(Theme(level)));
+        var game = await NewLearnerAsync();
+
+        var delivery = await game.StartOkAsync(level.Id);
+        var early = await game.SubmitAsync(choice.Id, new SubmitAnswerRequest(delivery.Task!.AttemptToken, [], null));
+        api.Clock.Advance(TimeSpan.FromSeconds(30)); // limit reached, still inside the grace period
+        var atDeadline = await game.SubmitOkAsync(choice.Id, new SubmitAnswerRequest(delivery.Task.AttemptToken, [], null));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, early.StatusCode);
+        Assert.Equal(AttemptOutcome.Timeout, atDeadline.Outcome);
+    }
 }

@@ -1,0 +1,229 @@
+<section *transloco="let t" class="mx-auto max-w-2xl">
+  @switch (phase()) {
+    @case ('loading') {
+      <p class="text-muted">{{ t('common.loading') }}</p>
+    }
+
+    @case ('error') {
+      <div class="card" role="alert">
+        <p>{{ t('errors.' + (error() ?? 'unexpected')) }}</p>
+        <a routerLink="/themes" class="btn-ghost mt-4">{{ t('game.backToThemes') }}</a>
+      </div>
+    }
+
+    @case ('intro') {
+      @if (intro(); as level) {
+        <div class="card space-y-4 text-center" data-testid="level-intro">
+          <h1 class="font-display text-3xl font-extrabold">{{ level.name }}</h1>
+          @if (level.headerText) {
+            <p class="text-muted">{{ level.headerText }}</p>
+          }
+          <p class="text-sm text-muted">
+            {{ t('game.introStats', { tasks: level.tasksCount, points: level.maxScore }) }}
+          </p>
+
+          @switch (level.status) {
+            @case ('Locked') {
+              <p class="rounded-xl bg-paper p-3" data-testid="level-locked">
+                🔒 {{ t('game.locked') }}
+              </p>
+              <a [routerLink]="['/themes', level.themeId]" class="btn-ghost">{{
+                t('game.backToLevels')
+              }}</a>
+            }
+            @case ('Completed') {
+              <p>✅ {{ t('game.alreadyCompleted') }}</p>
+              <button type="button" class="btn-primary" [disabled]="busy()" (click)="begin()">
+                {{
+                  replayWaitSeconds() > 0
+                    ? t('game.replayIn', { s: replayWaitSeconds() })
+                    : t('game.replay')
+                }}
+              </button>
+            }
+            @default {
+              <button
+                type="button"
+                class="btn-primary"
+                [disabled]="busy()"
+                (click)="begin()"
+                data-testid="start-level"
+              >
+                {{ t(level.status === 'InProgress' ? 'game.continue' : 'game.start') }}
+              </button>
+            }
+          }
+        </div>
+      }
+    }
+
+    @case ('task') {
+      @if (task(); as current) {
+        <div class="space-y-5" data-testid="task" [attr.data-task-type]="current.type">
+          <div class="flex items-center gap-3 text-sm text-muted">
+            <div class="h-2 flex-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
+              <div
+                class="h-full rounded-full bg-ink transition-[width]"
+                [style.width.%]="progressPercent()"
+              ></div>
+            </div>
+            <span>{{ (progress()?.completedTasks ?? 0) + 1 }}/{{ progress()?.totalTasks }}</span>
+            @if (current.attemptNumber > 1) {
+              <span class="rounded-full bg-paper px-2 py-0.5">{{
+                t('game.attempt', { n: current.attemptNumber })
+              }}</span>
+            }
+          </div>
+
+          @if (deadline(); as end) {
+            <app-countdown
+              [deadline]="end"
+              [totalSeconds]="current.timeLimitSec!"
+              [paused]="busy()"
+              (expired)="onExpired()"
+            />
+          }
+
+          @if (current.imageUrl) {
+            <figure class="overflow-hidden rounded-2xl border border-line bg-surface">
+              <img [src]="current.imageUrl" alt="" class="max-h-96 w-full object-contain" />
+              @if (current.imageSourceUrl) {
+                <figcaption class="px-3 py-2 text-right text-xs text-muted">
+                  <a
+                    [href]="current.imageSourceUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline"
+                    >{{ t('game.source') }}</a
+                  >
+                </figcaption>
+              }
+            </figure>
+          }
+
+          @if (showHeader()) {
+            <h1 class="font-display text-2xl font-bold">{{ current.headerText }}</h1>
+          }
+
+          @for (attempt of [current]; track attempt.attemptToken) {
+            @switch (attempt.type) {
+              @case ('TextChoice') {
+                <app-choice-task
+                  [task]="attempt"
+                  [disabled]="busy()"
+                  (draftChange)="draft.set($event)"
+                />
+              }
+              @case ('ImageChoice') {
+                <app-choice-task
+                  [task]="attempt"
+                  [disabled]="busy()"
+                  (draftChange)="draft.set($event)"
+                />
+              }
+              @case ('GapFill') {
+                <app-gap-fill-task
+                  [task]="attempt"
+                  [disabled]="busy()"
+                  (draftChange)="draft.set($event)"
+                />
+              }
+              @case ('Anagram') {
+                <app-anagram-task
+                  [task]="attempt"
+                  [disabled]="busy()"
+                  (draftChange)="draft.set($event)"
+                />
+              }
+              @case ('Matching') {
+                <app-matching-task
+                  [task]="attempt"
+                  [disabled]="busy()"
+                  (draftChange)="draft.set($event)"
+                />
+              }
+            }
+          }
+
+          @if (error(); as code) {
+            <p class="field-error" role="alert">{{ t('errors.' + code) }}</p>
+          }
+
+          <button
+            type="button"
+            class="btn-primary w-full"
+            [disabled]="!draft().complete || busy()"
+            (click)="submit()"
+            data-testid="submit-answer"
+          >
+            {{ t('game.check') }}
+          </button>
+        </div>
+      }
+    }
+
+    @case ('feedback') {
+      @if (result(); as r) {
+        <div
+          class="card space-y-4"
+          data-testid="feedback"
+          [attr.data-outcome]="r.outcome"
+          aria-live="polite"
+        >
+          <p
+            class="font-display text-2xl font-extrabold"
+            [class.text-success]="r.outcome === 'Correct'"
+            [class.text-danger]="r.outcome !== 'Correct'"
+          >
+            {{ t('game.outcome.' + r.outcome) }}
+          </p>
+          @if (r.pointsEarned > 0) {
+            <p>{{ t('game.points', { n: r.pointsEarned }) }}</p>
+          }
+          @if (!r.taskCompleted) {
+            <p class="text-muted">{{ t('game.attemptsLeft', { n: r.attemptsLeft }) }}</p>
+          }
+          @if (r.explanationText) {
+            <div class="rounded-xl bg-paper p-4">
+              <p class="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">
+                {{ t('game.explanation') }}
+              </p>
+              <p>{{ r.explanationText }}</p>
+            </div>
+          }
+          <button
+            type="button"
+            class="btn-primary w-full"
+            [disabled]="busy()"
+            (click)="continue()"
+            data-testid="continue"
+          >
+            {{
+              t(r.levelCompleted ? 'game.finish' : r.taskCompleted ? 'game.next' : 'game.tryAgain')
+            }}
+          </button>
+        </div>
+      }
+    }
+
+    @case ('completed') {
+      @if (intro(); as level) {
+        <div class="card space-y-4 text-center" data-testid="level-completed">
+          <p class="text-5xl" aria-hidden="true">🎉</p>
+          <h1 class="font-display text-3xl font-extrabold">{{ t('game.completedTitle') }}</h1>
+          @if (progress(); as p) {
+            <p class="text-lg" data-testid="level-score">
+              {{ t('game.score', { score: p.score, max: p.maxScore }) }}
+            </p>
+          }
+          <div class="flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <a [routerLink]="['/themes', level.themeId]" class="btn-primary">{{
+              t('game.backToLevels')
+            }}</a>
+            <a routerLink="/leaderboard" class="btn-ghost">{{ t('shell.leaderboard') }}</a>
+          </div>
+        </div>
+      }
+    }
+  }
+</section>
