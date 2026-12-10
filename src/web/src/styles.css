@@ -1,1 +1,83 @@
-/* You can add global styles to this file, and also import other style files */
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Colours come in light/dark pairs; components use only these names.
+ * Accent is the gold of the German flag, used sparingly; ink and paper carry the UI.
+ */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #fbfaf7;
+  --color-surface: #ffffff;
+  --color-ink: #17171a;
+  --color-muted: #5f5f6b;
+  --color-line: #e6e3dc;
+  --color-accent: #ffce00;
+  --color-accent-ink: #17171a;
+  --color-success: #1f8a4c;
+  --color-danger: #c62828;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-paper: #121214;
+    --color-surface: #1c1c20;
+    --color-ink: #f2f1ee;
+    --color-muted: #a3a3ad;
+    --color-line: #2c2c33;
+    --color-success: #4cc27f;
+    --color-danger: #ff6b6b;
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-paper: #121214;
+  --color-surface: #1c1c20;
+  --color-ink: #f2f1ee;
+  --color-muted: #a3a3ad;
+  --color-line: #2c2c33;
+  --color-success: #4cc27f;
+  --color-danger: #ff6b6b;
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+/* Reusable component classes. Declared as utilities so they compose with @apply and variants. */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold transition
+    disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-accent text-accent-ink hover:brightness-95;
+}
+
+@utility btn-ghost {
+  @apply btn border border-line bg-surface hover:bg-paper;
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-surface p-5 shadow-sm;
+}
+
+@utility field {
+  @apply block w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-ink placeholder:text-muted
+    focus:border-accent focus:outline-none;
+}
+
+@utility field-error {
+  @apply mt-1 text-sm text-danger;
+}

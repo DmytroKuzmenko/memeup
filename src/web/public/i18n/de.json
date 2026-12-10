@@ -1,0 +1,53 @@
+{
+  "common": { "loading": "Lädt…" },
+  "shell": {
+    "language": "Sprache",
+    "themes": "Themen",
+    "saveProgress": "Fortschritt speichern",
+    "signOut": "Abmelden"
+  },
+  "welcome": {
+    "badge": "Deutscher Humor, erklärt",
+    "title": "Deutsch lernen mit echten Memes",
+    "subtitle": "Deutsche Bahn, Bürokratie, Pfand: Versteh, worüber Deutsche lachen, und lern die Sprache hinter dem Witz.",
+    "continueAsGuest": "Ohne Konto starten",
+    "signIn": "Anmelden"
+  },
+  "signIn": {
+    "title": "Anmelden",
+    "submit": "Anmelden",
+    "noAccount": "Noch kein Konto?",
+    "register": "Jetzt erstellen"
+  },
+  "register": {
+    "title": "Konto erstellen",
+    "saveTitle": "Fortschritt speichern",
+    "saveHint": "Erstell ein Konto und behalte alles, was du bisher gespielt hast.",
+    "displayNameHint": "Wird in der Rangliste angezeigt. Deine E-Mail-Adresse nie.",
+    "minLength": "Mindestens {{ count }} Zeichen",
+    "submit": "Konto erstellen",
+    "saveSubmit": "Fortschritt speichern"
+  },
+  "fields": { "email": "E-Mail", "password": "Passwort", "displayName": "Anzeigename (optional)" },
+  "themes": {
+    "title": "Themen",
+    "progress": "{{ done }} von {{ total }} Levels",
+    "empty": "Noch keine Themen."
+  },
+  "errors": {
+    "invalid-credentials": "E-Mail oder Passwort ist falsch.",
+    "account-locked": "Zu viele Versuche. Versuch es in ein paar Minuten noch einmal.",
+    "email-taken": "Mit dieser E-Mail-Adresse gibt es schon ein Konto.",
+    "not-a-guest": "Dieses Konto ist bereits registriert.",
+    "rate-limited": "Zu viele Anfragen. Bitte warte einen Moment.",
+    "invalid-refresh-token": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+    "network": "Der Server ist nicht erreichbar. Prüf deine Verbindung.",
+    "unexpected": "Etwas ist schiefgelaufen. Bitte versuch es noch einmal.",
+    "http-500": "Bei uns ist etwas schiefgelaufen. Bitte versuch es noch einmal."
+  },
+  "validation": {
+    "InvalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
+    "PasswordTooShort": "Das Passwort ist zu kurz.",
+    "DisplayNameTooLong": "Der Anzeigename ist zu lang."
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "common": { "loading": "Loading…" },
+  "shell": {
+    "language": "Language",
+    "themes": "Themes",
+    "saveProgress": "Save progress",
+    "signOut": "Sign out"
+  },
+  "welcome": {
+    "badge": "German humour, explained",
+    "title": "Learn German through real memes",
+    "subtitle": "Deutsche Bahn, Bürokratie, Pfand: understand why Germans laugh, and learn the language behind the joke.",
+    "continueAsGuest": "Start without an account",
+    "signIn": "Sign in"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "submit": "Sign in",
+    "noAccount": "No account yet?",
+    "register": "Create one"
+  },
+  "register": {
+    "title": "Create an account",
+    "saveTitle": "Save your progress",
+    "saveHint": "Create an account and keep everything you have played so far.",
+    "displayNameHint": "Shown on the leaderboard. Your email never is.",
+    "minLength": "At least {{ count }} characters",
+    "submit": "Create account",
+    "saveSubmit": "Save progress"
+  },
+  "fields": { "email": "Email", "password": "Password", "displayName": "Display name (optional)" },
+  "themes": {
+    "title": "Themes",
+    "progress": "{{ done }} of {{ total }} levels",
+    "empty": "No themes yet."
+  },
+  "errors": {
+    "invalid-credentials": "Email or password is incorrect.",
+    "account-locked": "Too many attempts. Try again in a few minutes.",
+    "email-taken": "An account with this email already exists.",
+    "not-a-guest": "This account is already registered.",
+    "rate-limited": "Too many requests. Please wait a moment.",
+    "invalid-refresh-token": "Your session has expired. Please sign in again.",
+    "network": "Cannot reach the server. Check your connection.",
+    "unexpected": "Something went wrong. Please try again.",
+    "http-500": "Something went wrong on our side. Please try again."
+  },
+  "validation": {
+    "InvalidEmail": "Enter a valid email address.",
+    "PasswordTooShort": "The password is too short.",
+    "DisplayNameTooLong": "The display name is too long."
+  }
+}

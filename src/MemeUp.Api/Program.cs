@@ -12,7 +12,11 @@ builder.AddMemeUpDatabase();
 
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
-builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict; // numbers are numbers, in requests and in the contract
+});
 
 builder.Services.AddAuth(builder.Configuration);
 builder.Services.AddGame(builder.Configuration);

@@ -1,0 +1,66 @@
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { AuthService } from '../core/auth/auth.service';
+import { LanguageSwitcher } from './language-switcher';
+
+@Component({
+  selector: 'app-shell',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoDirective, LanguageSwitcher],
+  template: `
+    <div *transloco="let t" class="flex min-h-dvh flex-col">
+      <header class="sticky top-0 z-10 border-b border-line bg-paper/90 backdrop-blur">
+        <nav class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
+          <a routerLink="/" class="font-display text-xl font-extrabold tracking-tight">
+            Meme<span class="rounded bg-accent px-1 text-accent-ink">Up</span>
+          </a>
+
+          @if (auth.isSignedIn()) {
+            <a routerLink="/themes" routerLinkActive="text-ink" class="text-muted hover:text-ink">{{
+              t('shell.themes')
+            }}</a>
+          }
+
+          <div class="ml-auto flex items-center gap-3">
+            <app-language-switcher />
+
+            @if (auth.account(); as account) {
+              @if (auth.isGuest()) {
+                <a
+                  routerLink="/register"
+                  class="btn-primary px-3 py-1.5 text-sm"
+                  data-testid="save-progress"
+                >
+                  {{ t('shell.saveProgress') }}
+                </a>
+              }
+              <span class="hidden text-sm text-muted sm:inline" data-testid="account-name">{{
+                account.publicName
+              }}</span>
+              <button type="button" class="btn-ghost px-3 py-1.5 text-sm" (click)="signOut()">
+                {{ t('shell.signOut') }}
+              </button>
+            }
+          </div>
+        </nav>
+      </header>
+
+      <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+        <router-outlet />
+      </main>
+
+      <footer class="border-t border-line py-6 text-center text-sm text-muted">
+        <a href="https://github.com/DmytroKuzmenko/memeup" class="hover:text-ink">GitHub</a>
+      </footer>
+    </div>
+  `,
+})
+export class Shell {
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  protected async signOut(): Promise<void> {
+    await this.auth.signOut();
+    await this.router.navigateByUrl('/');
+  }
+}

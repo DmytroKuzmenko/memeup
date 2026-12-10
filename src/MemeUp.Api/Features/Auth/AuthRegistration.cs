@@ -16,10 +16,13 @@ public static class AuthRegistration
 
     public static IServiceCollection AddAuth(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<JwtOptions>()
+        var jwt = services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
+            .ValidateDataAnnotations();
+        if (!BuildTime.IsOpenApiGeneration)
+        {
+            jwt.ValidateOnStart(); // production must fail fast without a signing key
+        }
 
         services.AddMemeUpIdentityCore().AddSignInManager();
         services.AddScoped<TokenService>();
