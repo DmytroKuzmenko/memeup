@@ -2,11 +2,17 @@
   <h1>MemeUp</h1>
   <p class="tagline">Learn German through real memes, and finally get the joke.</p>
 
-  <p class="status">
+  <p class="status" data-testid="api-status">
     @switch (info()) {
-      @case (undefined) { Connecting to API… }
-      @case (null) { API unavailable }
-      @default { API {{ info()!.version }} · {{ info()!.environment }} }
+      @case (undefined) {
+        Connecting to API…
+      }
+      @case (null) {
+        API unavailable
+      }
+      @default {
+        API {{ info()!.version }} · {{ info()!.environment }}
+      }
     }
   </p>
 </main>

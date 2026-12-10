@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # job-level permissions replace the workflow's, so repeat it
+      pull-requests: read
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            shared: &shared
+              - '.github/workflows/ci.yml'
+            api:
+              - *shared
+              - 'src/MemeUp.*/**'
+              - 'tests/MemeUp.*/**'
+              - '*.slnx'
+              - 'Directory.*.props'
+              - 'global.json'
+              - 'dotnet-tools.json'
+              - '.editorconfig'
+            web:
+              - *shared
+              - 'src/web/**'
+
+  api:
+    name: API · build & test
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+      - run: dotnet restore MemeUp.slnx
+      - run: dotnet build MemeUp.slnx --no-restore --configuration Release
+      # Integration tests start PostgreSQL through Testcontainers (Docker is available on the runner).
+      - run: dotnet test MemeUp.slnx --no-build --configuration Release --logger trx --results-directory TestResults
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: api-test-results
+          path: TestResults
+
+  web:
+    name: Web · build & test
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: src/web/.nvmrc
+          cache: npm
+          cache-dependency-path: src/web/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run build
+      - run: npm run test:ci
+
+  e2e:
+    name: E2E · Playwright
+    needs: changes
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: memeup
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ConnectionStrings__memeup: Host=localhost;Database=memeup;Username=postgres;Password=postgres
+      ASPNETCORE_ENVIRONMENT: Development
+      DOTNET_ENVIRONMENT: Development
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: src/web/.nvmrc
+          cache: npm
+          cache-dependency-path: |
+            src/web/package-lock.json
+            tests/e2e/package-lock.json
+      - run: dotnet build src/MemeUp.Api && dotnet build src/MemeUp.MigrationService
+      - name: Migrate and seed database
+        run: dotnet run --project src/MemeUp.MigrationService --no-build
+      - run: npm ci
+        working-directory: src/web
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: tests/e2e
+      - name: Run Playwright (starts API and web)
+        run: npx playwright test
+        working-directory: tests/e2e
+        env:
+          E2E_START_SERVERS: 'true'
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: tests/e2e/playwright-report
+
+  # Single required check for branch protection: passes when every job that ran passed.
+  ci-ok:
+    name: CI OK
+    if: always()
+    needs: [changes, api, web, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check job results
+        run: |
+          results='${{ toJSON(needs.*.result) }}'
+          echo "$results"
+          if echo "$results" | grep -qE '"(failure|cancelled)"'; then exit 1; fi
