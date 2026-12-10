@@ -1,0 +1,92 @@
+# Production stack for memeup.de. Runs on the server under ~/apps/memeup next to a .env file
+# (see deploy/README.md). Traefik (external network "web") terminates TLS and routes:
+#   memeup.de/api/*, /media/*  → api      everything else → web
+name: memeup
+
+x-dotnet: &dotnet
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ['no-new-privileges:true']
+  environment: &dotnet-env
+    ASPNETCORE_ENVIRONMENT: Production
+    DOTNET_ENVIRONMENT: Production
+    ConnectionStrings__memeup: Host=db;Database=memeup;Username=memeup;Password=${POSTGRES_PASSWORD}
+  networks: [internal]
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: memeup
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: memeup
+    volumes: [db:/var/lib/postgresql/data]
+    networks: [internal]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U memeup -d memeup']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrations:
+    <<: *dotnet
+    image: ghcr.io/dmytrokuzmenko/memeup-migrations:${MEMEUP_TAG}
+    restart: 'no'
+    environment:
+      <<: *dotnet-env
+      Seed__DemoContent: ${SEED_DEMO_CONTENT:-false}
+      Seed__Curator__Email: ${CURATOR_EMAIL:-}
+      Seed__Curator__Password: ${CURATOR_PASSWORD:-}
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *dotnet
+    image: ghcr.io/dmytrokuzmenko/memeup-api:${MEMEUP_TAG}
+    environment:
+      <<: *dotnet-env
+      Jwt__SigningKey: ${JWT_SIGNING_KEY}
+      Media__RootPath: /app/media
+    volumes: [media:/app/media]
+    networks: [internal, web]
+    depends_on:
+      migrations: { condition: service_completed_successfully }
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: web
+      traefik.http.routers.memeup-api.rule: Host(`memeup.de`) && (PathPrefix(`/api`) || PathPrefix(`/media`))
+      traefik.http.routers.memeup-api.entrypoints: websecure
+      traefik.http.routers.memeup-api.tls: 'true'
+      traefik.http.services.memeup-api.loadbalancer.server.port: '8080'
+
+  worker:
+    <<: *dotnet
+    image: ghcr.io/dmytrokuzmenko/memeup-worker:${MEMEUP_TAG}
+    depends_on:
+      migrations: { condition: service_completed_successfully }
+
+  web:
+    image: ghcr.io/dmytrokuzmenko/memeup-web:${MEMEUP_TAG}
+    restart: unless-stopped
+    read_only: true
+    security_opt: ['no-new-privileges:true']
+    tmpfs: [/tmp, /var/cache/nginx]
+    networks: [web]
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: web
+      traefik.http.routers.memeup-web.rule: Host(`memeup.de`)
+      traefik.http.routers.memeup-web.entrypoints: websecure
+      traefik.http.routers.memeup-web.tls: 'true'
+      traefik.http.services.memeup-web.loadbalancer.server.port: '8080'
+
+volumes:
+  db:
+  media:
+
+networks:
+  internal:
+  web:
+    external: true

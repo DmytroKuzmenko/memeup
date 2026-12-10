@@ -43,6 +43,7 @@ jobs:
               - 'global.json'
               - 'dotnet-tools.json'
               - '.editorconfig'
+              - 'deploy/**'
             web:
               - *shared
               - 'src/web/**'

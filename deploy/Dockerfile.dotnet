@@ -1,0 +1,23 @@
+# One image recipe for every .NET host (API, Worker, MigrationService).
+#   docker build -f deploy/Dockerfile.dotnet --build-arg PROJECT=MemeUp.Api .
+ARG DOTNET_VERSION=10.0
+
+FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION}-noble AS build
+ARG PROJECT
+WORKDIR /repo
+COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
+COPY src/ src/
+RUN dotnet publish "src/${PROJECT}" -c Release -o /out -p:UseAppHost=true -p:OpenApiGenerateDocuments=false \
+    # apphost embeds its dll name, so a fixed file name gives every image the same entrypoint
+    && cp "/out/${PROJECT}" /out/entrypoint \
+    && mkdir -p /out/media
+
+# Chiseled: no shell, no package manager, runs as the non-root "app" user (uid 1654).
+FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION}-noble-chiseled AS final
+WORKDIR /app
+COPY --from=build /out .
+COPY --from=build --chown=1654:1654 /out/media /app/media
+ENV ASPNETCORE_HTTP_PORTS=8080 \
+    DOTNET_gcServer=0
+EXPOSE 8080
+ENTRYPOINT ["/app/entrypoint"]
