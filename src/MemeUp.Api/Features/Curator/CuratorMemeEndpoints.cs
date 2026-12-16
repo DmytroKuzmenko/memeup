@@ -10,7 +10,8 @@ namespace MemeUp.Api.Features.Curator;
 public sealed record SubmitMemeRequest(string? SourceUrl, string? ImageUrl, string? Attribution);
 
 public sealed record MemeSummaryDto(
-    Guid Id, MemeStatus Status, string? ImageUrl, string? SourceUrl, string? Attribution, string? CefrLevel, DateTimeOffset CreatedAt);
+    Guid Id, MemeStatus Status, string? ImageUrl, string? SourceUrl, string? Attribution, string? CefrLevel, IReadOnlyList<string> Flags,
+    DateTimeOffset CreatedAt);
 
 public sealed record PipelineStepDto(
     string Name, PipelineStepStatus Status, DateTimeOffset StartedAt, DateTimeOffset? FinishedAt, string? Detail, string? Error);
@@ -21,7 +22,7 @@ public sealed record PipelineRunDto(
 
 public sealed record MemeDetailDto(
     Guid Id, MemeStatus Status, string? ImageUrl, string? SourceUrl, string? Attribution, string? Transcript, string? Scene,
-    MemeCard? Card, IReadOnlyList<GeneratedTask>? DraftTasks, PipelineRunDto? LatestRun, uint Version);
+    MemeCard? Card, IReadOnlyList<GeneratedTask>? DraftTasks, IReadOnlyList<string> Flags, PipelineRunDto? LatestRun, uint Version);
 
 /// <summary>Submitting Memes to the Pipeline and following their Pipeline Runs.</summary>
 internal static class CuratorMemeEndpoints
@@ -96,7 +97,7 @@ internal static class CuratorMemeEndpoints
 
         return TypedResults.Ok(new MemeDetailDto(
             meme.Id, meme.Status, meme.ImageUrl, meme.SourceUrl, meme.Attribution, meme.Transcript, meme.Scene, meme.Card,
-            meme.DraftTasks, run is null ? null : ToDto(run), meme.Version));
+            meme.DraftTasks, meme.Flags, run is null ? null : ToDto(run), meme.Version));
     }
 
     /// <summary>Queues a new Pipeline Run for a Meme whose last run failed.</summary>
@@ -121,7 +122,7 @@ internal static class CuratorMemeEndpoints
     }
 
     private static MemeSummaryDto ToSummary(Meme m) =>
-        new(m.Id, m.Status, m.ImageUrl, m.SourceUrl, m.Attribution, m.Card?.CefrLevel, m.CreatedAt);
+        new(m.Id, m.Status, m.ImageUrl, m.SourceUrl, m.Attribution, m.Card?.CefrLevel, m.Flags, m.CreatedAt);
 
     private static PipelineRunDto ToDto(PipelineRun r) =>
         new(r.Id, r.Status, r.Attempts, r.CreatedAt, r.StartedAt, r.FinishedAt, r.Error,

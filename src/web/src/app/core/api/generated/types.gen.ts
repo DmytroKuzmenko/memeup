@@ -232,6 +232,7 @@ export type MemeDetailDto = {
   scene: null | string;
   card: null | MemeCard;
   draftTasks: null | Array<GeneratedTask>;
+  flags: Array<string>;
   latestRun: null | PipelineRunDto;
   version: number;
 };
@@ -245,6 +246,7 @@ export type MemeSummaryDto = {
   sourceUrl: null | string;
   attribution: null | string;
   cefrLevel: null | string;
+  flags: Array<string>;
   createdAt: string;
 };
 

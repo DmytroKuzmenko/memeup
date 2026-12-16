@@ -74,6 +74,7 @@ public static class StructuredOutput
         RenderedPrompt prompt,
         ChatOptions? options = null,
         int maxRepairRounds = DefaultMaxRepairRounds,
+        Func<T, IEnumerable<string>>? extraChecks = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(client);
@@ -96,7 +97,7 @@ public static class StructuredOutput
 
             lastOutput = response.Text;
             errors = response.TryGetResult(out var value) && value is not null
-                ? Validate(value)
+                ? [.. Validate(value), .. extraChecks?.Invoke(value) ?? []]
                 : [$"The answer is not valid JSON for the required schema. Return only one JSON value of type {typeof(T).Name}."];
 
             if (errors.Count == 0)
