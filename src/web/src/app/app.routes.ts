@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { noSessionGuard, sessionGuard } from './core/auth/guards';
+import { curatorGuard, noSessionGuard, sessionGuard } from './core/auth/guards';
 
 export const routes: Routes = [
   {
@@ -37,6 +37,27 @@ export const routes: Routes = [
     path: 'leaderboard',
     canActivate: [sessionGuard],
     loadComponent: () => import('./features/game/leaderboard.page').then((m) => m.LeaderboardPage),
+  },
+  {
+    path: 'curator',
+    canActivate: [curatorGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/curator/curator-queue.page').then((m) => m.CuratorQueuePage),
+      },
+      {
+        path: 'content',
+        loadComponent: () =>
+          import('./features/curator/curator-content.page').then((m) => m.CuratorContentPage),
+      },
+      {
+        path: 'memes/:memeId',
+        loadComponent: () =>
+          import('./features/curator/meme-review.page').then((m) => m.MemeReviewPage),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

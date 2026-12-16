@@ -7,7 +7,8 @@
     "themes": "Themen",
     "saveProgress": "Fortschritt speichern",
     "signOut": "Abmelden",
-    "leaderboard": "Rangliste"
+    "leaderboard": "Rangliste",
+    "curator": "Kuratierung"
   },
   "welcome": {
     "badge": "Deutscher Humor, erklärt",
@@ -59,7 +60,13 @@
     "attempt-not-found": "Diese Aufgabe ist abgelaufen. Bitte neu laden.",
     "attempt-mismatch": "Diese Aufgabe ist abgelaufen. Bitte neu laden.",
     "invalid-answer": "Bitte vervollständige deine Antwort.",
-    "http-404": "Nicht gefunden."
+    "http-404": "Nicht gefunden.",
+    "not-reviewable": "Dieses Meme ist nicht mehr in Prüfung.",
+    "version-conflict": "Jemand anderes hat das geändert. Bitte neu laden.",
+    "not-failed": "Nur fehlgeschlagene Memes können erneut laufen.",
+    "validation": "Bitte korrigiere die markierten Felder.",
+    "media-unsupported": "Nur PNG-, JPEG-, WebP- und GIF-Bilder.",
+    "media-too-large": "Das Bild ist zu groß."
   },
   "validation": {
     "InvalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
@@ -111,5 +118,66 @@
     "ThisWeek": "Diese Woche",
     "you": "du",
     "empty": "Noch keine Punkte. Sei die oder der Erste!"
+  },
+  "curator": {
+    "queueTitle": "Prüfwarteschlange",
+    "content": "Themen & Levels",
+    "submitTitle": "Meme einreichen",
+    "sourceUrl": "Bild- oder Seiten-URL",
+    "attribution": "Quelle (optional), z. B. „Loriot, 1978“",
+    "submit": "An die Pipeline senden",
+    "upload": "Hochgeladenes Bild",
+    "empty": "Hier ist nichts.",
+    "reviewNote": "Prüfnotiz",
+    "pipeline": "Pipeline",
+    "queued": "Wartet auf einen Worker…",
+    "retry": "Erneut ausführen",
+    "criticNotes": "Anmerkungen des Kritikers",
+    "translation": "Übersetzung",
+    "humour": "Warum es lustig ist",
+    "grammar": "Grammatikfokus",
+    "vocabulary": "Wortschatz",
+    "tasks": "Aufgabenentwürfe",
+    "keepTask": "Diese Aufgabe behalten",
+    "correct": "Richtig",
+    "answer": "Erwartete Antwort",
+    "save": "Änderungen speichern",
+    "saved": "Gespeichert",
+    "approveTitle": "In ein Level freigeben",
+    "chooseTheme": "Thema wählen…",
+    "newLevel": "Neues Level…",
+    "newLevelName": "Name des neuen Levels",
+    "publishNow": "Aufgaben sofort veröffentlichen",
+    "approve": "{{ n }} Aufgabe(n) freigeben",
+    "rejectReason": "Grund der Ablehnung (optional)",
+    "reject": "Ablehnen",
+    "newThemeName": "Name des neuen Themas",
+    "addTheme": "Thema hinzufügen",
+    "addLevel": "Level hinzufügen",
+    "levelTasks": "{{ published }} von {{ total }} Aufgaben veröffentlicht",
+    "status": {
+      "ReadyForReview": "Zu prüfen",
+      "Processing": "In Arbeit",
+      "Failed": "Fehlgeschlagen",
+      "Approved": "Freigegeben",
+      "Rejected": "Abgelehnt"
+    },
+    "run": {
+      "Queued": "wartet",
+      "Running": "läuft",
+      "Succeeded": "fertig",
+      "Failed": "fehlgeschlagen"
+    },
+    "publish": {
+      "Published": "Veröffentlicht",
+      "Draft": "Entwurf"
+    },
+    "flags": {
+      "moderationHigh": "Unzulässig",
+      "moderationLow": "Grenzwertig",
+      "injection": "Injection-Versuch?",
+      "critic": "Kritik offen",
+      "other": "Hinweis"
+    }
   }
 }

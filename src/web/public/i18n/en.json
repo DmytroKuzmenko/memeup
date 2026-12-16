@@ -7,7 +7,8 @@
     "themes": "Themes",
     "saveProgress": "Save progress",
     "signOut": "Sign out",
-    "leaderboard": "Leaderboard"
+    "leaderboard": "Leaderboard",
+    "curator": "Curator"
   },
   "welcome": {
     "badge": "German humour, explained",
@@ -59,7 +60,13 @@
     "attempt-not-found": "This task expired. Please reload.",
     "attempt-mismatch": "This task expired. Please reload.",
     "invalid-answer": "Please complete your answer.",
-    "http-404": "Not found."
+    "http-404": "Not found.",
+    "not-reviewable": "This meme is no longer in review.",
+    "version-conflict": "Someone else changed this. Reload and try again.",
+    "not-failed": "Only failed memes can be run again.",
+    "validation": "Please fix the highlighted fields.",
+    "media-unsupported": "Only PNG, JPEG, WebP and GIF images.",
+    "media-too-large": "The image is too large."
   },
   "validation": {
     "InvalidEmail": "Enter a valid email address.",
@@ -111,5 +118,66 @@
     "ThisWeek": "This week",
     "you": "you",
     "empty": "No scores yet. Be the first!"
+  },
+  "curator": {
+    "queueTitle": "Review Queue",
+    "content": "Themes & levels",
+    "submitTitle": "Submit a meme",
+    "sourceUrl": "Image or page URL",
+    "attribution": "Attribution (optional), e.g. \"Loriot, 1978\"",
+    "submit": "Send to the Pipeline",
+    "upload": "Uploaded image",
+    "empty": "Nothing here.",
+    "reviewNote": "Review note",
+    "pipeline": "Pipeline",
+    "queued": "Waiting for a worker…",
+    "retry": "Run again",
+    "criticNotes": "Critic notes",
+    "translation": "Translation",
+    "humour": "Why it is funny",
+    "grammar": "Grammar focus",
+    "vocabulary": "Vocabulary",
+    "tasks": "Draft tasks",
+    "keepTask": "Keep this task",
+    "correct": "Correct",
+    "answer": "Expected answer",
+    "save": "Save changes",
+    "saved": "Saved",
+    "approveTitle": "Approve into a level",
+    "chooseTheme": "Choose a theme…",
+    "newLevel": "New level…",
+    "newLevelName": "New level name",
+    "publishNow": "Publish tasks now",
+    "approve": "Approve {{ n }} task(s)",
+    "rejectReason": "Reason for rejecting (optional)",
+    "reject": "Reject",
+    "newThemeName": "New theme name",
+    "addTheme": "Add theme",
+    "addLevel": "Add level",
+    "levelTasks": "{{ published }} of {{ total }} tasks published",
+    "status": {
+      "ReadyForReview": "To review",
+      "Processing": "Processing",
+      "Failed": "Failed",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    },
+    "run": {
+      "Queued": "queued",
+      "Running": "running",
+      "Succeeded": "done",
+      "Failed": "failed"
+    },
+    "publish": {
+      "Published": "Published",
+      "Draft": "Draft"
+    },
+    "flags": {
+      "moderationHigh": "Unsafe",
+      "moderationLow": "Edgy",
+      "injection": "Injection attempt?",
+      "critic": "Critic unresolved",
+      "other": "Flag"
+    }
   }
 }
