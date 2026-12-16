@@ -53,7 +53,9 @@ jobs:
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
-          build-args: PROJECT=${{ matrix.project }}
+          build-args: |
+            PROJECT=${{ matrix.project }}
+            REGISTRY=mirror.gcr.io
           push: true
           tags: |
             ghcr.io/dmytrokuzmenko/memeup-${{ matrix.name }}:${{ env.SHA }}
