@@ -1532,6 +1532,61 @@
           }
         }
       },
+      "GeneratedOption": {
+        "required": [
+          "label",
+          "isCorrect",
+          "correctAnswer"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Text shown to the learner."
+          },
+          "isCorrect": {
+            "type": "boolean",
+            "description": "TextChoice only: whether this option is the correct answer. False otherwise."
+          },
+          "correctAnswer": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "GapFill, Anagram, Matching: the expected text. Null for TextChoice."
+          }
+        }
+      },
+      "GeneratedTask": {
+        "required": [
+          "type",
+          "prompt",
+          "options",
+          "explanation"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "TextChoice, GapFill, Anagram or Matching.",
+            "$ref": "#/components/schemas/TaskType"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "The question shown to the learner, in German. For GapFill: the sentence with one ___ per gap."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeneratedOption"
+            },
+            "description": "TextChoice: 3-4 answers, exactly one correct. GapFill: one option per ___ in order, label '___', correctAnswer filled. Anagram: one option whose label is the scrambled letters and correctAnswer the word. Matching: 2-4 options, label = German term, correctAnswer = its partner."
+          },
+          "explanation": {
+            "type": "string",
+            "description": "One or two sentences shown after answering: why this answer, linked to the joke."
+          }
+        }
+      },
       "HttpValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -1959,6 +2014,7 @@
           "transcript",
           "scene",
           "card",
+          "draftTasks",
           "latestRun",
           "version"
         ],
@@ -2010,6 +2066,15 @@
                 "$ref": "#/components/schemas/MemeCard"
               }
             ]
+          },
+          "draftTasks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GeneratedTask"
+            }
           },
           "latestRun": {
             "oneOf": [

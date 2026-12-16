@@ -34,6 +34,9 @@ public sealed class Meme : ITimestamped
     public string? Scene { get; set; }
     public MemeCard? Card { get; set; }
 
+    /// <summary>Choice Tasks the Pipeline drafted; they become real Tasks when a Curator approves the Meme.</summary>
+    public IReadOnlyList<GeneratedTask>? DraftTasks { get; set; }
+
     public Guid SubmittedBy { get; init; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }

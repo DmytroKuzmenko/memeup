@@ -65,6 +65,40 @@ export type GameTaskOption = {
   imageUrl: null | string;
 };
 
+export type GeneratedOption = {
+  /**
+   * Text shown to the learner.
+   */
+  label: string;
+  /**
+   * TextChoice only: whether this option is the correct answer. False otherwise.
+   */
+  isCorrect: boolean;
+  /**
+   * GapFill, Anagram, Matching: the expected text. Null for TextChoice.
+   */
+  correctAnswer: null | string;
+};
+
+export type GeneratedTask = {
+  /**
+   * TextChoice, GapFill, Anagram or Matching.
+   */
+  type: TaskType;
+  /**
+   * The question shown to the learner, in German. For GapFill: the sentence with one ___ per gap.
+   */
+  prompt: string;
+  /**
+   * TextChoice: 3-4 answers, exactly one correct. GapFill: one option per ___ in order, label '___', correctAnswer filled. Anagram: one option whose label is the scrambled letters and correctAnswer the word. Matching: 2-4 options, label = German term, correctAnswer = its partner.
+   */
+  options: Array<GeneratedOption>;
+  /**
+   * One or two sentences shown after answering: why this answer, linked to the joke.
+   */
+  explanation: string;
+};
+
 export type HttpValidationProblemDetails = {
   type?: null | string;
   title?: null | string;
@@ -197,6 +231,7 @@ export type MemeDetailDto = {
   transcript: null | string;
   scene: null | string;
   card: null | MemeCard;
+  draftTasks: null | Array<GeneratedTask>;
   latestRun: null | PipelineRunDto;
   version: number;
 };
