@@ -63,6 +63,10 @@ public static class StructuredOutput
     {
         Converters = { new JsonStringEnumConverter() },
         TypeInfoResolver = new DefaultJsonTypeInfoResolver(), // result types are plain records; no source generator
+
+        // Umlauts and Cyrillic stay readable ("pünktlich", not "p\u00FCnktlich"): this JSON goes into prompts and
+        // jsonb columns, never into HTML, and escaped text costs tokens and reads worse for the model.
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
     public static async Task<StructuredResult<T>> GetObjectAsync<T>(

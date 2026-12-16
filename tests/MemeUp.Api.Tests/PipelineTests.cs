@@ -4,6 +4,7 @@ using MemeUp.AI;
 using MemeUp.AI.Routing;
 using MemeUp.Api.Features.Curator;
 using MemeUp.Api.Tests.Infrastructure;
+using MemeUp.Core.Content;
 using MemeUp.Core.Memes;
 using MemeUp.Core.Memes.Pipeline;
 using Microsoft.EntityFrameworkCore;
@@ -20,14 +21,16 @@ public sealed class PipelineTests : IDisposable
     public PipelineTests(ApiFactory api)
     {
         _api = api;
-        _api.Analysis.Reset();
-        _api.Cards.Reset();
+        ResetModels();
     }
 
-    public void Dispose()
+    public void Dispose() => ResetModels();
+
+    private void ResetModels()
     {
         _api.Analysis.Reset();
         _api.Cards.Reset();
+        _api.Tasks.Reset();
     }
 
     private async Task<(HttpClient Curator, Guid MemeId)> SubmitUploadedAsync(string? attribution = "Bahn meme")
@@ -69,7 +72,8 @@ public sealed class PipelineTests : IDisposable
         Assert.Equal(MemeStatus.ReadyForReview, meme.Status);
         Assert.Equal("Wenn der Zug pünktlich kommt", meme.Transcript);
         Assert.Equal(("B1", "pünktlich"), (meme.Card!.CefrLevel, meme.Card.Vocabulary[0].Term));
-        Assert.Equal(["fetch", "analyze", "card"], meme.LatestRun!.Steps.Select(s => s.Name));
+        Assert.Equal(["fetch", "analyze", "card", "tasks"], meme.LatestRun!.Steps.Select(s => s.Name));
+        Assert.Equal([TaskType.TextChoice, TaskType.GapFill, TaskType.Matching], meme.DraftTasks!.Select(t => t.Type));
         Assert.All(meme.LatestRun.Steps, s => Assert.Equal(PipelineStepStatus.Succeeded, s.Status));
         Assert.Equal(PipelineRunStatus.Succeeded, meme.LatestRun.Status);
     }
@@ -86,6 +90,25 @@ public sealed class PipelineTests : IDisposable
         var card = string.Join("\n", _api.Cards.Calls.Last().Select(m => m.Text));
         Assert.Contains("Wenn der Zug pünktlich kommt", card, StringComparison.Ordinal);
         Assert.Contains("Loriot", card, StringComparison.Ordinal);
+        var tasks = string.Join("\n", _api.Tasks.Calls.Last().Select(m => m.Text));
+        Assert.Contains("pünktlich", tasks, StringComparison.Ordinal); // vocabulary from the Meme Card
+        Assert.Contains("CEFR B1", tasks, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Invalid_generated_tasks_are_repaired_with_the_validation_errors()
+    {
+        var (curator, id) = await SubmitUploadedAsync();
+        var broken = ApiFactory.TasksReply.Replace("\"label\":\"late\",\"isCorrect\":false", "\"label\":\"late\",\"isCorrect\":true", StringComparison.Ordinal);
+        _api.Tasks.Reply = history => history.Count <= 2 ? broken : ApiFactory.TasksReply; // first answer broken, repair fixes it
+
+        await DrainQueueAsync();
+
+        var meme = await GetAsync(curator, id);
+        Assert.Equal(MemeStatus.ReadyForReview, meme.Status);
+        Assert.Contains("1 repair round", meme.LatestRun!.Steps[^1].Detail, StringComparison.Ordinal);
+        var repairRequest = _api.Tasks.Calls.Last()[^1].Text;
+        Assert.Contains("tasks[0] (TextChoice): exactly one option must be correct", repairRequest, StringComparison.Ordinal);
     }
 
     [Fact]

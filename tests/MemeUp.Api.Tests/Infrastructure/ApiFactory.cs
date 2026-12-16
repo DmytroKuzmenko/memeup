@@ -39,10 +39,20 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
          "grammarFocus":"wenn-clause with verb at the end","cefrLevel":"B1","sourceUncertain":false}
         """;
 
-    /// <summary>Stand-ins for the vision and Meme Card models; tests can script other answers.</summary>
+    public const string TasksReply = """
+        {"tasks":[
+          {"type":"TextChoice","prompt":"Was bedeutet „pünktlich“?","options":[{"label":"on time","isCorrect":true,"correctAnswer":null},{"label":"late","isCorrect":false,"correctAnswer":null},{"label":"full","isCorrect":false,"correctAnswer":null}],"explanation":"Trains are rarely on time."},
+          {"type":"GapFill","prompt":"Wenn der Zug ___ kommt.","options":[{"label":"___","isCorrect":false,"correctAnswer":"pünktlich"}],"explanation":"The punchline word."},
+          {"type":"Matching","prompt":"Was passt zusammen?","options":[{"label":"Zug","isCorrect":false,"correctAnswer":"train"},{"label":"pünktlich","isCorrect":false,"correctAnswer":"on time"}],"explanation":"Both words are in the meme."}
+        ]}
+        """;
+
+    /// <summary>Stand-ins for the vision, Meme Card and task models; tests can script other answers.</summary>
     public ScriptedChatClient Analysis { get; } = new(_ => AnalysisReply);
 
     public ScriptedChatClient Cards { get; } = new(_ => CardReply);
+
+    public ScriptedChatClient Tasks { get; } = new(_ => TasksReply);
 
     /// <summary>A per-run temp directory for uploaded media.</summary>
     public string MediaRoot { get; } = Path.Combine(Path.GetTempPath(), "memeup-tests-media", Guid.NewGuid().ToString("N"));
@@ -135,6 +145,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             // The last keyed registration wins: the Pipeline talks to scripted models.
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.MemeAnalysis, Analysis);
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.CardGeneration, Cards);
+            services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.TaskGeneration, Tasks);
         });
     }
 }

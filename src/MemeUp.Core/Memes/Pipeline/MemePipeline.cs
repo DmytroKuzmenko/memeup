@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace MemeUp.Core.Memes.Pipeline;
 
 /// <summary>
-/// Pipeline v1 (PRD 6.1): fetch → analyse (vision + OCR) → Meme Card → Review Queue.
+/// Pipeline v1 (PRD 6.1): fetch → analyse (vision + OCR) → Meme Card → draft Tasks → Review Queue.
 /// Each step is persisted as it finishes, so a Curator (and later the Sandbox) can watch progress.
 /// Moderation, critic, Tasks and media enhancement join as further steps.
 /// </summary>
@@ -22,6 +22,7 @@ public sealed class MemePipeline(
     IPromptLibrary prompts,
     [FromKeyedServices(AiFeature.MemeAnalysis)] IChatClient analysis,
     [FromKeyedServices(AiFeature.CardGeneration)] IChatClient cards,
+    [FromKeyedServices(AiFeature.TaskGeneration)] IChatClient taskWriter,
     TimeProvider clock)
 {
     public const string ExplanationLanguages = "English (field en), Ukrainian (field uk) and simple German at CEFR B1 (field de)";
@@ -82,6 +83,29 @@ public sealed class MemePipeline(
                 meme.Card = card.Value;
                 return $"CEFR {card.Value.CefrLevel}, {card.Value.Vocabulary.Count} vocabulary items" +
                     (card.RepairRounds > 0 ? $", {card.RepairRounds} repair round(s)" : string.Empty);
+            }, ct);
+
+            await StepAsync(run, "tasks", async () =>
+            {
+                var card = meme.Card!;
+                var prompt = prompts.Find("task-generation").Render(new Dictionary<string, string>
+                {
+                    ["cefr_level"] = card.CefrLevel,
+                    ["meme_card"] = System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        card.Transcript,
+                        Meaning = card.En.Translation,
+                        Joke = card.En.Humour,
+                        card.En.Kulturnotiz,
+                        card.Vocabulary,
+                        card.GrammarFocus,
+                    }, StructuredOutput.JsonOptions),
+                });
+
+                var generated = await taskWriter.GetObjectAsync<GeneratedTaskSet>(prompt, cancellationToken: ct);
+                meme.DraftTasks = generated.Value.Tasks;
+                return string.Join(", ", generated.Value.Tasks.GroupBy(t => t.Type).Select(g => $"{g.Count()} {g.Key}")) +
+                    (generated.RepairRounds > 0 ? $", {generated.RepairRounds} repair round(s)" : string.Empty);
             }, ct);
 
             meme.Status = MemeStatus.ReadyForReview;

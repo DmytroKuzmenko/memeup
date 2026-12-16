@@ -32,6 +32,8 @@ export type {
   DeliveryStatus,
   GameTask,
   GameTaskOption,
+  GeneratedOption,
+  GeneratedTask,
   GetApiCuratorLevelsByLevelIdTasksData,
   GetApiCuratorLevelsByLevelIdTasksErrors,
   GetApiCuratorLevelsByLevelIdTasksResponse,
