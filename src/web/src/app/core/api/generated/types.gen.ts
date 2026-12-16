@@ -43,6 +43,21 @@ export type CardExplanation = {
   kulturnotiz: null | string;
 };
 
+export type CriticProblem = {
+  /**
+   * "card" or "tasks[i]" (0-based index).
+   */
+  target: string;
+  /**
+   * What is wrong, one sentence.
+   */
+  issue: string;
+  /**
+   * How to fix it, one sentence.
+   */
+  fix: string;
+};
+
 export type DeliveryStatus = 'TaskReady' | 'LevelCompleted';
 
 export type GameTask = {
@@ -232,6 +247,7 @@ export type MemeDetailDto = {
   scene: null | string;
   card: null | MemeCard;
   draftTasks: null | Array<GeneratedTask>;
+  criticNotes: null | Array<CriticProblem>;
   flags: Array<string>;
   latestRun: null | PipelineRunDto;
   version: number;

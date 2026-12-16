@@ -17,6 +17,7 @@ export type {
   CreateGuestErrors,
   CreateGuestResponse,
   CreateGuestResponses,
+  CriticProblem,
   DeleteApiCuratorLevelsByLevelIdData,
   DeleteApiCuratorLevelsByLevelIdErrors,
   DeleteApiCuratorLevelsByLevelIdResponse,

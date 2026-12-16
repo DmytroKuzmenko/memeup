@@ -43,6 +43,27 @@ public static class PipelinePrompts
         });
     }
 
+    public static RenderedPrompt Critic(IPromptLibrary prompts, string? transcript, string? scene, MemeCard card, IReadOnlyList<GeneratedTask> tasks) =>
+        Find(prompts, "critic").Render(new Dictionary<string, string>
+        {
+            ["transcript"] = UntrustedText.Fence(transcript),
+            ["scene"] = UntrustedText.Fence(scene),
+            ["card"] = UntrustedText.Fence(JsonSerializer.Serialize(card, StructuredOutput.JsonOptions), maxLength: 12000),
+            ["tasks"] = UntrustedText.Fence(JsonSerializer.Serialize(tasks, StructuredOutput.JsonOptions), maxLength: 12000),
+        });
+
+    /// <summary>The original prompt plus the reviewer's feedback: a rewrite keeps the same instructions and data.</summary>
+    public static RenderedPrompt WithReviewerFeedback(RenderedPrompt prompt, string feedback)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        return prompt with
+        {
+            Messages = [.. prompt.Messages, new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.User,
+                "A reviewer found these problems in a previous version:\n" + UntrustedText.Fence(feedback, 4000) +
+                "\nWrite a corrected version that fixes them and keeps everything that was right.")],
+        };
+    }
+
     /// <summary>Extra output check for the card stage: the model must not repeat its instructions (#19).</summary>
     public static Func<MemeCard, IEnumerable<string>> CardLeakCheck(RenderedPrompt prompt)
     {

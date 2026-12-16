@@ -54,6 +54,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public ScriptedChatClient Tasks { get; } = new(_ => TasksReply);
 
+    public const string Approve = """{"approve":true,"problems":[]}""";
+
+    public ScriptedChatClient Critic { get; } = new(_ => Approve);
+
     /// <summary>A per-run temp directory for uploaded media.</summary>
     public string MediaRoot { get; } = Path.Combine(Path.GetTempPath(), "memeup-tests-media", Guid.NewGuid().ToString("N"));
 
@@ -146,6 +150,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.MemeAnalysis, Analysis);
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.CardGeneration, Cards);
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.TaskGeneration, Tasks);
+            services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.Critic, Critic);
         });
     }
 }

@@ -33,6 +33,16 @@ internal sealed class MemeConfiguration : IEntityTypeConfiguration<Meme>
                     c => JsonSerializer.Serialize(c, StructuredOutput.JsonOptions).GetHashCode(StringComparison.Ordinal),
                     c => c));
 
+        b.Property(m => m.CriticNotes)
+            .HasColumnType("jsonb")
+            .HasConversion(
+                notes => notes == null ? null : JsonSerializer.Serialize(notes, StructuredOutput.JsonOptions),
+                json => json == null ? null : JsonSerializer.Deserialize<List<CriticProblem>>(json, StructuredOutput.JsonOptions),
+                new ValueComparer<IReadOnlyList<CriticProblem>?>(
+                    (a, b) => JsonSerializer.Serialize(a, StructuredOutput.JsonOptions) == JsonSerializer.Serialize(b, StructuredOutput.JsonOptions),
+                    n => JsonSerializer.Serialize(n, StructuredOutput.JsonOptions).GetHashCode(StringComparison.Ordinal),
+                    n => n));
+
         b.Property(m => m.DraftTasks)
             .HasColumnType("jsonb")
             .HasConversion(
