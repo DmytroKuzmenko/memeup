@@ -45,4 +45,10 @@ public class AiTarget
 public sealed class AiRoute : AiTarget
 {
     public AiTarget? Fallback { get; set; }
+
+    /// <summary>
+    /// Whether the provider supports OpenAI-style <c>json_schema</c> response formats. When false (e.g. DeepSeek),
+    /// structured output asks for plain JSON and puts the schema into the prompt instead.
+    /// </summary>
+    public bool NativeJsonSchema { get; set; } = true;
 }

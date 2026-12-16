@@ -40,6 +40,8 @@ dotnet user-secrets set "AI:Features:TaskGeneration:Model"    "deepseek-chat"
 
 A feature can name a fallback (`AI:Features:TaskGeneration:Fallback:Provider` / `:Model`). Calls are retried on transient errors, protected by a circuit breaker per model, and fail over to the fallback when the primary is down ([ADR-0010](docs/adr/0010-ai-resilience-per-model-target.md)).
 
+Typed answers come from `GetObjectAsync<T>(prompt)`. The JSON schema is generated from `T`; the answer is parsed and validated (DataAnnotations plus the type's own `ISelfValidating` checks); and invalid output is sent back to the model with the list of problems, up to two repair rounds. For providers without `json_schema` support, set `AI:Features:<feature>:NativeJsonSchema=false` and the schema goes into the prompt instead.
+
 Spending is capped before any call is made: a kill switch (`AI:Budget:Enabled`), a daily cap per feature and a total daily cap (default $0.70, about $20 a month). Prices per model come from `AI:Pricing:Models:<model>`, and every call is recorded in the `AiUsage` table. When a cap is hit, the API answers with a 503 `ai-unavailable` problem instead of calling the provider.
 
 In production the same settings come from environment variables (`AI__Providers__deepseek__ApiKey`, …). Every call emits an OpenTelemetry `gen_ai` span (model, tokens, latency, no message content).

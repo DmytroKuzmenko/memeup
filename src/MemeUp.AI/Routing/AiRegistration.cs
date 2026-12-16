@@ -62,7 +62,8 @@ public static class AiRegistration
             // ChatClientBuilder: the first Use is the outermost layer.
             services.AddKeyedChatClient(feature, sp => CreateClient(sp, feature))
                 .UseLogging()
-                .Use(inner => new FeatureActivityChatClient(inner, feature))
+                .Use((inner, sp) => new FeatureActivityChatClient(
+                    inner, feature, sp.GetRequiredService<IOptions<AiOptions>>().Value.Features.GetValueOrDefault(feature)))
                 .Use((inner, sp) => ActivatorUtilities.CreateInstance<BudgetGuardChatClient>(sp, inner, feature));
         }
 

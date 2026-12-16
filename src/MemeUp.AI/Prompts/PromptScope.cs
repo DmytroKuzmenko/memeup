@@ -20,11 +20,18 @@ public static class PromptScope
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(prompt);
 
+        return await RunAsync(prompt.Template, () => client.GetResponseAsync(prompt.Messages, options, cancellationToken)).ConfigureAwait(false);
+    }
+
+    /// <summary>Runs <paramref name="call"/> with <paramref name="template"/> as the current prompt.</summary>
+    public static async Task<TResult> RunAsync<TResult>(PromptTemplate template, Func<Task<TResult>> call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
         var previous = CurrentTemplate.Value;
-        CurrentTemplate.Value = prompt.Template;
+        CurrentTemplate.Value = template;
         try
         {
-            return await client.GetResponseAsync(prompt.Messages, options, cancellationToken).ConfigureAwait(false);
+            return await call().ConfigureAwait(false);
         }
         finally
         {
