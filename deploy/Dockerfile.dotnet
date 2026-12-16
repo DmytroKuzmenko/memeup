@@ -7,6 +7,7 @@ ARG PROJECT
 WORKDIR /repo
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY src/ src/
+COPY prompts/ prompts/
 RUN dotnet publish "src/${PROJECT}" -c Release -o /out -p:UseAppHost=true -p:OpenApiGenerateDocuments=false \
     # apphost embeds its dll name, so a fixed file name gives every image the same entrypoint
     && cp "/out/${PROJECT}" /out/entrypoint \

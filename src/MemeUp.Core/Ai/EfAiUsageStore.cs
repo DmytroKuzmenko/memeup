@@ -17,6 +17,7 @@ internal sealed class EfAiUsageStore(MemeUpDbContext db) : IAiUsageStore
             InputTokens = usage.InputTokens,
             OutputTokens = usage.OutputTokens,
             CostUsd = usage.CostUsd,
+            PromptVersion = usage.PromptVersion,
         });
         await db.SaveChangesAsync(ct);
     }

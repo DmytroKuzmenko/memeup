@@ -4,7 +4,8 @@ namespace MemeUp.AI.Budget;
 
 /// <summary>One completed model call, as charged against the budget.</summary>
 public sealed record AiUsageRecord(
-    DateTimeOffset OccurredAt, AiFeature Feature, string? Model, long InputTokens, long OutputTokens, decimal? CostUsd);
+    DateTimeOffset OccurredAt, AiFeature Feature, string? Model, long InputTokens, long OutputTokens, decimal? CostUsd,
+    string? PromptVersion = null);
 
 /// <summary>Where spending is recorded. The application stores it in PostgreSQL; tests use memory.</summary>
 public interface IAiUsageStore

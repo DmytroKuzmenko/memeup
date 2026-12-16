@@ -44,6 +44,7 @@ jobs:
               - 'dotnet-tools.json'
               - '.editorconfig'
               - 'deploy/**'
+              - 'prompts/**'
             web:
               - *shared
               - 'src/web/**'
