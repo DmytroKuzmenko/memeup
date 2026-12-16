@@ -45,6 +45,9 @@ public static class CuratorEndpoints
         curator.MapPost("/memes", CuratorMemeEndpoints.Submit);
         curator.MapGet("/memes/{memeId:guid}", CuratorMemeEndpoints.Get);
         curator.MapPost("/memes/{memeId:guid}/retry", CuratorMemeEndpoints.Retry);
+        curator.MapPut("/memes/{memeId:guid}/draft", CuratorReviewEndpoints.EditDraft);
+        curator.MapPost("/memes/{memeId:guid}/approve", CuratorReviewEndpoints.Approve);
+        curator.MapPost("/memes/{memeId:guid}/reject", CuratorReviewEndpoints.Reject);
 
         // Bearer-token API: no cookies, so antiforgery tokens add nothing here.
         curator.MapPost("/media", CuratorMediaEndpoints.Upload).DisableAntiforgery();

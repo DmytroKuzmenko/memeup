@@ -19,6 +19,8 @@ internal sealed class MemeConfiguration : IEntityTypeConfiguration<Meme>
         b.Property(m => m.Scene).HasMaxLength(4000);
         b.Property(m => m.Version).IsRowVersion();
         b.Property(m => m.Flags).HasColumnType("text[]");
+        b.Property(m => m.ReviewNote).HasMaxLength(1000);
+        b.HasOne<Content.Level>().WithMany().HasForeignKey(m => m.LevelId).OnDelete(DeleteBehavior.SetNull);
         b.HasIndex(m => new { m.Status, m.CreatedAt });
 
         // The Meme Card is a document produced and replaced as a whole, so it is stored as one jsonb value
@@ -52,6 +54,17 @@ internal sealed class MemeConfiguration : IEntityTypeConfiguration<Meme>
                     (a, b) => JsonSerializer.Serialize(a, StructuredOutput.JsonOptions) == JsonSerializer.Serialize(b, StructuredOutput.JsonOptions),
                     t => JsonSerializer.Serialize(t, StructuredOutput.JsonOptions).GetHashCode(StringComparison.Ordinal),
                     t => t));
+    }
+}
+
+internal sealed class MemeEditConfiguration : IEntityTypeConfiguration<MemeEdit>
+{
+    public void Configure(EntityTypeBuilder<MemeEdit> b)
+    {
+        b.Property(e => e.BeforeJson).HasColumnType("jsonb");
+        b.Property(e => e.AfterJson).HasColumnType("jsonb");
+        b.HasOne<Meme>().WithMany().HasForeignKey(e => e.MemeId).OnDelete(DeleteBehavior.Cascade);
+        b.HasIndex(e => e.EditedAt);
     }
 }
 

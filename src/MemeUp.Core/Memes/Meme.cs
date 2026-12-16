@@ -46,6 +46,16 @@ public sealed class Meme : ITimestamped
     public List<string> Flags { get; set; } = [];
 
     public Guid SubmittedBy { get; init; }
+
+    /// <summary>Who approved or rejected the Meme, when, and why (rejections).</summary>
+    public Guid? ReviewedBy { get; set; }
+
+    public DateTimeOffset? ReviewedAt { get; set; }
+
+    public string? ReviewNote { get; set; }
+
+    /// <summary>The Level the Meme's Tasks were approved into.</summary>
+    public Guid? LevelId { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public uint Version { get; set; }

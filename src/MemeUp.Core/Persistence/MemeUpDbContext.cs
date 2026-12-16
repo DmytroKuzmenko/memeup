@@ -23,6 +23,7 @@ public sealed class MemeUpDbContext(DbContextOptions<MemeUpDbContext> options)
     public DbSet<AiUsageEntry> AiUsage => Set<AiUsageEntry>();
     public DbSet<Meme> Memes => Set<Meme>();
     public DbSet<PipelineRun> PipelineRuns => Set<PipelineRun>();
+    public DbSet<MemeEdit> MemeEdits => Set<MemeEdit>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

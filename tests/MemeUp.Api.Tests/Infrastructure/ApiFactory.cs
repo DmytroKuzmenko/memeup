@@ -112,6 +112,22 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return CreateBearerClient(auth.AccessToken);
     }
 
+    /// <summary>What the Worker does: claim queued Pipeline Runs and execute them until the queue is empty.</summary>
+    public async Task DrainPipelineAsync()
+    {
+        while (true)
+        {
+            await using var scope = Services.CreateAsyncScope();
+            var run = await scope.ServiceProvider.GetRequiredService<MemeUp.Core.Memes.Pipeline.PipelineDispatcher>().ClaimNextAsync(default);
+            if (run is null)
+            {
+                return;
+            }
+
+            await scope.ServiceProvider.GetRequiredService<MemeUp.Core.Memes.Pipeline.MemePipeline>().RunAsync(run, default);
+        }
+    }
+
     public HttpClient CreateBearerClient(string accessToken)
     {
         var client = CreateClient();
