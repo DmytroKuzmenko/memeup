@@ -43,21 +43,7 @@ public sealed class PipelineTests : IDisposable
         return (curator, (await submitted.Content.ReadFromJsonAsync<MemeSummaryDto>(GameClient.Json))!.Id);
     }
 
-    /// <summary>What the Worker does: claim queued runs and execute them until the queue is empty.</summary>
-    private async Task DrainQueueAsync()
-    {
-        while (true)
-        {
-            await using var scope = _api.Services.CreateAsyncScope();
-            var run = await scope.ServiceProvider.GetRequiredService<PipelineDispatcher>().ClaimNextAsync(default);
-            if (run is null)
-            {
-                return;
-            }
-
-            await scope.ServiceProvider.GetRequiredService<MemePipeline>().RunAsync(run, default);
-        }
-    }
+    private Task DrainQueueAsync() => _api.DrainPipelineAsync();
 
     private static async Task<MemeDetailDto> GetAsync(HttpClient curator, Guid id) =>
         await GameClient.ReadAsync<MemeDetailDto>(await curator.GetAsync($"/api/curator/memes/{id}"));

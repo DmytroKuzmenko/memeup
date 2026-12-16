@@ -23,7 +23,7 @@ public sealed record PipelineRunDto(
 public sealed record MemeDetailDto(
     Guid Id, MemeStatus Status, string? ImageUrl, string? SourceUrl, string? Attribution, string? Transcript, string? Scene,
     MemeCard? Card, IReadOnlyList<GeneratedTask>? DraftTasks, IReadOnlyList<CriticProblem>? CriticNotes, IReadOnlyList<string> Flags,
-    PipelineRunDto? LatestRun, uint Version);
+    Guid? LevelId, string? ReviewNote, PipelineRunDto? LatestRun, uint Version);
 
 /// <summary>Submitting Memes to the Pipeline and following their Pipeline Runs.</summary>
 internal static class CuratorMemeEndpoints
@@ -83,12 +83,15 @@ internal static class CuratorMemeEndpoints
         return TypedResults.Ok(memes.Select(ToSummary).ToList());
     }
 
-    public static async Task<Results<Ok<MemeDetailDto>, NotFound>> Get(Guid memeId, MemeUpDbContext db, CancellationToken ct)
+    public static async Task<Results<Ok<MemeDetailDto>, NotFound>> Get(Guid memeId, MemeUpDbContext db, CancellationToken ct) =>
+        await LoadDetailAsync(db, memeId, ct) is { } detail ? TypedResults.Ok(detail) : TypedResults.NotFound();
+
+    public static async Task<MemeDetailDto?> LoadDetailAsync(MemeUpDbContext db, Guid memeId, CancellationToken ct)
     {
         var meme = await db.Memes.AsNoTracking().FirstOrDefaultAsync(m => m.Id == memeId, ct);
         if (meme is null)
         {
-            return TypedResults.NotFound();
+            return null;
         }
 
         var run = await db.PipelineRuns.AsNoTracking()
@@ -96,9 +99,9 @@ internal static class CuratorMemeEndpoints
             .OrderByDescending(r => r.CreatedAt)
             .FirstOrDefaultAsync(ct);
 
-        return TypedResults.Ok(new MemeDetailDto(
+        return new MemeDetailDto(
             meme.Id, meme.Status, meme.ImageUrl, meme.SourceUrl, meme.Attribution, meme.Transcript, meme.Scene, meme.Card,
-            meme.DraftTasks, meme.CriticNotes, meme.Flags, run is null ? null : ToDto(run), meme.Version));
+            meme.DraftTasks, meme.CriticNotes, meme.Flags, meme.LevelId, meme.ReviewNote, run is null ? null : ToDto(run), meme.Version);
     }
 
     /// <summary>Queues a new Pipeline Run for a Meme whose last run failed.</summary>

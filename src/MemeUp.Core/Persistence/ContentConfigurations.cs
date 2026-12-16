@@ -39,6 +39,7 @@ internal sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
         b.Property(t => t.ImageSourceUrl).HasMaxLength(1024);
         b.Property(t => t.ExplanationText).HasMaxLength(4000);
         b.HasIndex(t => new { t.LevelId, t.Status, t.OrderIndex });
+        b.HasOne<Memes.Meme>().WithMany().HasForeignKey(t => t.MemeId).OnDelete(DeleteBehavior.SetNull);
         b.Property(t => t.Version).IsRowVersion();
 
         // Options only exist as part of their Task, so they live in a jsonb column next to it.

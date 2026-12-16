@@ -6,10 +6,21 @@ namespace MemeUp.Api.Features.Curator;
 
 internal static class CuratorPersistence
 {
-    /// <summary>Makes the save fail unless the row still has the version the Curator loaded.</summary>
+    /// <summary>
+    /// Makes the save fail unless the row still has the version the Curator loaded. The entity is marked modified
+    /// so the UPDATE (and its version check) runs even when the edit happens to change nothing; otherwise an unchanged
+    /// edit would leave the version as it was and a stale edit after it would slip through.
+    /// </summary>
     public static void ExpectVersion<T>(this MemeUpDbContext db, T entity, uint version)
-        where T : class =>
-        db.Entry(entity).Property<uint>("Version").OriginalValue = version;
+        where T : class
+    {
+        var entry = db.Entry(entity);
+        entry.Property<uint>("Version").OriginalValue = version;
+        if (entry.State == EntityState.Unchanged)
+        {
+            entry.State = EntityState.Modified;
+        }
+    }
 
     /// <returns>False when another edit won (optimistic concurrency).</returns>
     public static async Task<bool> TrySaveAsync(this MemeUpDbContext db, CancellationToken ct)

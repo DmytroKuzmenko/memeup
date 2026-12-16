@@ -1270,6 +1270,155 @@
         }
       }
     },
+    "/api/curator/memes/{memeId}/draft": {
+      "put": {
+        "tags": [
+          "Curator"
+        ],
+        "parameters": [
+          {
+            "name": "memeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditDraftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemeDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/curator/memes/{memeId}/approve": {
+      "post": {
+        "tags": [
+          "Curator"
+        ],
+        "parameters": [
+          {
+            "name": "memeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveMemeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovedMemeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/curator/memes/{memeId}/reject": {
+      "post": {
+        "tags": [
+          "Curator"
+        ],
+        "parameters": [
+          {
+            "name": "memeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectMemeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemeDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/curator/media": {
       "post": {
         "tags": [
@@ -1370,6 +1519,63 @@
           }
         }
       },
+      "ApprovedMemeDto": {
+        "required": [
+          "memeId",
+          "levelId",
+          "taskIds"
+        ],
+        "type": "object",
+        "properties": {
+          "memeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "levelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "taskIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "ApproveMemeRequest": {
+        "required": [
+          "levelId",
+          "taskIndexes",
+          "publish",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "levelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "taskIndexes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "publish": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          }
+        }
+      },
       "AttemptOutcome": {
         "enum": [
           "Correct",
@@ -1453,6 +1659,29 @@
           "TaskReady",
           "LevelCompleted"
         ]
+      },
+      "EditDraftRequest": {
+        "required": [
+          "card",
+          "draftTasks",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/MemeCard"
+          },
+          "draftTasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeneratedTask"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          }
+        }
       },
       "GameTask": {
         "required": [
@@ -2039,6 +2268,8 @@
           "draftTasks",
           "criticNotes",
           "flags",
+          "levelId",
+          "reviewNote",
           "latestRun",
           "version"
         ],
@@ -2114,6 +2345,19 @@
             "items": {
               "type": "string"
             }
+          },
+          "levelId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reviewNote": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "latestRun": {
             "oneOf": [
@@ -2394,6 +2638,25 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "RejectMemeRequest": {
+        "required": [
+          "note",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
           }
         }
       },

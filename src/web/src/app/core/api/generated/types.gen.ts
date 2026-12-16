@@ -19,6 +19,19 @@ export type AppInfo = {
   environment: string;
 };
 
+export type ApprovedMemeDto = {
+  memeId: string;
+  levelId: string;
+  taskIds: Array<string>;
+};
+
+export type ApproveMemeRequest = {
+  levelId: string;
+  taskIndexes: null | Array<number>;
+  publish: boolean;
+  version: number;
+};
+
 export type AttemptOutcome = 'Correct' | 'Incorrect' | 'Timeout';
 
 export type AuthResponse = {
@@ -59,6 +72,12 @@ export type CriticProblem = {
 };
 
 export type DeliveryStatus = 'TaskReady' | 'LevelCompleted';
+
+export type EditDraftRequest = {
+  card: MemeCard;
+  draftTasks: Array<GeneratedTask>;
+  version: number;
+};
 
 export type GameTask = {
   id: string;
@@ -249,6 +268,8 @@ export type MemeDetailDto = {
   draftTasks: null | Array<GeneratedTask>;
   criticNotes: null | Array<CriticProblem>;
   flags: Array<string>;
+  levelId: null | string;
+  reviewNote: null | string;
   latestRun: null | PipelineRunDto;
   version: number;
 };
@@ -313,6 +334,11 @@ export type RegisterRequest = {
   email: string;
   password: string;
   displayName: null | string;
+};
+
+export type RejectMemeRequest = {
+  note: null | string;
+  version: number;
 };
 
 export type SubmitAnswerRequest = {
@@ -1327,6 +1353,98 @@ export type PostApiCuratorMemesByMemeIdRetryResponses = {
 
 export type PostApiCuratorMemesByMemeIdRetryResponse =
   PostApiCuratorMemesByMemeIdRetryResponses[keyof PostApiCuratorMemesByMemeIdRetryResponses];
+
+export type PutApiCuratorMemesByMemeIdDraftData = {
+  body: EditDraftRequest;
+  path: {
+    memeId: string;
+  };
+  query?: never;
+  url: '/api/curator/memes/{memeId}/draft';
+};
+
+export type PutApiCuratorMemesByMemeIdDraftErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpValidationProblemDetails;
+  /**
+   * Not Found
+   */
+  404: unknown;
+};
+
+export type PutApiCuratorMemesByMemeIdDraftError =
+  PutApiCuratorMemesByMemeIdDraftErrors[keyof PutApiCuratorMemesByMemeIdDraftErrors];
+
+export type PutApiCuratorMemesByMemeIdDraftResponses = {
+  /**
+   * OK
+   */
+  200: MemeDetailDto;
+};
+
+export type PutApiCuratorMemesByMemeIdDraftResponse =
+  PutApiCuratorMemesByMemeIdDraftResponses[keyof PutApiCuratorMemesByMemeIdDraftResponses];
+
+export type PostApiCuratorMemesByMemeIdApproveData = {
+  body: ApproveMemeRequest;
+  path: {
+    memeId: string;
+  };
+  query?: never;
+  url: '/api/curator/memes/{memeId}/approve';
+};
+
+export type PostApiCuratorMemesByMemeIdApproveErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpValidationProblemDetails;
+  /**
+   * Not Found
+   */
+  404: unknown;
+};
+
+export type PostApiCuratorMemesByMemeIdApproveError =
+  PostApiCuratorMemesByMemeIdApproveErrors[keyof PostApiCuratorMemesByMemeIdApproveErrors];
+
+export type PostApiCuratorMemesByMemeIdApproveResponses = {
+  /**
+   * OK
+   */
+  200: ApprovedMemeDto;
+};
+
+export type PostApiCuratorMemesByMemeIdApproveResponse =
+  PostApiCuratorMemesByMemeIdApproveResponses[keyof PostApiCuratorMemesByMemeIdApproveResponses];
+
+export type PostApiCuratorMemesByMemeIdRejectData = {
+  body: RejectMemeRequest;
+  path: {
+    memeId: string;
+  };
+  query?: never;
+  url: '/api/curator/memes/{memeId}/reject';
+};
+
+export type PostApiCuratorMemesByMemeIdRejectErrors = {
+  /**
+   * Not Found
+   */
+  404: unknown;
+};
+
+export type PostApiCuratorMemesByMemeIdRejectResponses = {
+  /**
+   * OK
+   */
+  200: MemeDetailDto;
+};
+
+export type PostApiCuratorMemesByMemeIdRejectResponse =
+  PostApiCuratorMemesByMemeIdRejectResponses[keyof PostApiCuratorMemesByMemeIdRejectResponses];
 
 export type PostApiCuratorMediaData = {
   body: {

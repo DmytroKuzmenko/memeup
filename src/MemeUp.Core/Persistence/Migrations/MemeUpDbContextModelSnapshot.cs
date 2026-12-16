@@ -271,6 +271,9 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.Property<Guid>("LevelId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("MemeId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("OrderIndex")
                         .HasColumnType("integer");
 
@@ -306,6 +309,8 @@ namespace MemeUp.Core.Persistence.Migrations
                         .HasColumnName("xmin");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MemeId");
 
                     b.HasIndex("LevelId", "Status", "OrderIndex");
 
@@ -384,6 +389,19 @@ namespace MemeUp.Core.Persistence.Migrations
                         .HasMaxLength(1024)
                         .HasColumnType("character varying(1024)");
 
+                    b.Property<Guid?>("LevelId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Scene")
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
@@ -415,9 +433,43 @@ namespace MemeUp.Core.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("LevelId");
+
                     b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Memes");
+                });
+
+            modelBuilder.Entity("MemeUp.Core.Memes.MemeEdit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AfterJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("BeforeJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("CuratorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("EditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MemeId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EditedAt");
+
+                    b.HasIndex("MemeId");
+
+                    b.ToTable("MemeEdits");
                 });
 
             modelBuilder.Entity("MemeUp.Core.Memes.PipelineRun", b =>
@@ -826,6 +878,11 @@ namespace MemeUp.Core.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("MemeUp.Core.Memes.Meme", null)
+                        .WithMany()
+                        .HasForeignKey("MemeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.OwnsMany("MemeUp.Core.Content.TaskOption", "Options", b1 =>
                         {
                             b1.Property<Guid>("TaskItemId");
@@ -861,6 +918,23 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.Navigation("Level");
 
                     b.Navigation("Options");
+                });
+
+            modelBuilder.Entity("MemeUp.Core.Memes.Meme", b =>
+                {
+                    b.HasOne("MemeUp.Core.Content.Level", null)
+                        .WithMany()
+                        .HasForeignKey("LevelId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("MemeUp.Core.Memes.MemeEdit", b =>
+                {
+                    b.HasOne("MemeUp.Core.Memes.Meme", null)
+                        .WithMany()
+                        .HasForeignKey("MemeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MemeUp.Core.Memes.PipelineRun", b =>

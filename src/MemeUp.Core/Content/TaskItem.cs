@@ -16,6 +16,9 @@ public sealed class TaskItem : ITimestamped, IOrdered
     public string? ImageSourceUrl { get; set; }
 
     public string? ExplanationText { get; set; }
+
+    /// <summary>The Meme this Task was made from, when it came through the Pipeline (the Tutor uses its Meme Card).</summary>
+    public Guid? MemeId { get; set; }
     public int OrderIndex { get; set; }
     public int? TimeLimitSec { get; set; }
 
