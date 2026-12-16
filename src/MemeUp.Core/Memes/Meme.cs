@@ -39,6 +39,9 @@ public sealed class Meme : ITimestamped
     /// <summary>Choice Tasks the Pipeline drafted; they become real Tasks when a Curator approves the Meme.</summary>
     public IReadOnlyList<GeneratedTask>? DraftTasks { get; set; }
 
+    /// <summary>The critic's remaining concerns after the Pipeline's revision round (#20); empty when approved.</summary>
+    public IReadOnlyList<CriticProblem>? CriticNotes { get; set; }
+
     /// <summary>Things a Curator should look at, e.g. "moderation:low:violence", "suspected-injection".</summary>
     public List<string> Flags { get; set; } = [];
 

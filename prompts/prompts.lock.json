@@ -1,4 +1,8 @@
 {
+  "critic": {
+    "version": 1,
+    "hash": "6330965bad5d"
+  },
   "eval-judge": {
     "version": 1,
     "hash": "8fe13651451a"

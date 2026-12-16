@@ -13,7 +13,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace MemeUp.Core.Memes.Pipeline;
 
 /// <summary>
-/// Pipeline v1 (PRD 6.1): fetch → analyse (vision + OCR + safety) → moderate → Meme Card → draft Tasks → Review Queue.
+/// Pipeline v1 (PRD 6.1): fetch → analyse (vision + OCR + safety) → moderate → Meme Card → draft Tasks → critic
+/// (→ one revision → recheck) → Review Queue.
 /// Each step is persisted as it finishes, so a Curator (and later the Sandbox) can watch progress.
 /// Moderation, critic, Tasks and media enhancement join as further steps.
 /// </summary>
@@ -25,6 +26,7 @@ public sealed class MemePipeline(
     [FromKeyedServices(AiFeature.MemeAnalysis)] IChatClient analysis,
     [FromKeyedServices(AiFeature.CardGeneration)] IChatClient cards,
     [FromKeyedServices(AiFeature.TaskGeneration)] IChatClient taskWriter,
+    [FromKeyedServices(AiFeature.Critic)] IChatClient critic,
     TimeProvider clock)
 {
     public async Task RunAsync(PipelineRun run, CancellationToken ct)
@@ -101,26 +103,39 @@ public sealed class MemePipeline(
                 return;
             }
 
-            await StepAsync(run, "card", async () =>
+            await StepAsync(run, "card", () => WriteCardAsync(meme, feedback: null, ct), ct);
+            await StepAsync(run, "tasks", () => WriteTasksAsync(meme, feedback: null, ct), ct);
+
+            // Critic (#20): a second model reviews card and tasks. One revision round at most; whatever is still
+            // wrong goes to the Curator as notes, instead of models arguing in a loop.
+            var verdict = await ReviewAsync(run, "critic", meme, ct);
+            if (!verdict.Approve)
             {
-                var prompt = PipelinePrompts.Card(prompts, meme.Transcript, meme.Scene, meme.Attribution);
+                await StepAsync(run, "revise", async () =>
+                {
+                    if (verdict.ConcernsCard)
+                    {
+                        await WriteCardAsync(meme, verdict.Feedback(p => p.Target == "card"), ct);
+                    }
 
-                var card = await cards.GetObjectAsync<MemeCard>(prompt, extraChecks: PipelinePrompts.CardLeakCheck(prompt), cancellationToken: ct);
-                meme.Card = card.Value;
-                return $"CEFR {card.Value.CefrLevel}, {card.Value.Vocabulary.Count} vocabulary items" +
-                    (card.RepairRounds > 0 ? $", {card.RepairRounds} repair round(s)" : string.Empty);
-            }, ct);
+                    // Tasks are rewritten when they had problems, and always after the card changed.
+                    var taskFeedback = verdict.Feedback(p => p.Target.StartsWith("tasks[", StringComparison.Ordinal));
+                    if (verdict.ConcernsCard || verdict.ConcernsTasks)
+                    {
+                        await WriteTasksAsync(meme, taskFeedback.Length > 0 ? taskFeedback : null, ct);
+                    }
 
-            await StepAsync(run, "tasks", async () =>
-            {
-                var prompt = PipelinePrompts.Tasks(prompts, meme.Card!);
+                    return $"{verdict.Problems.Count} problem(s) addressed";
+                }, ct);
 
-                var generated = await taskWriter.GetObjectAsync<GeneratedTaskSet>(prompt, cancellationToken: ct);
-                meme.DraftTasks = generated.Value.Tasks;
-                return string.Join(", ", generated.Value.Tasks.GroupBy(t => t.Type).Select(g => $"{g.Count()} {g.Key}")) +
-                    (generated.RepairRounds > 0 ? $", {generated.RepairRounds} repair round(s)" : string.Empty);
-            }, ct);
+                verdict = await ReviewAsync(run, "recheck", meme, ct);
+                if (!verdict.Approve)
+                {
+                    AddFlag(meme, "critic:unresolved");
+                }
+            }
 
+            meme.CriticNotes = verdict.Problems;
             meme.Status = MemeStatus.ReadyForReview;
             Finish(run, PipelineRunStatus.Succeeded, error: null);
         }
@@ -156,6 +171,47 @@ public sealed class MemePipeline(
             step.FinishedAt = clock.GetUtcNow();
             await db.SaveChangesAsync(ct);
         }
+    }
+
+    private async Task<string?> WriteCardAsync(Meme meme, string? feedback, CancellationToken ct)
+    {
+        var prompt = PipelinePrompts.Card(prompts, meme.Transcript, meme.Scene, meme.Attribution);
+        if (feedback is not null)
+        {
+            prompt = PipelinePrompts.WithReviewerFeedback(prompt, feedback);
+        }
+
+        var card = await cards.GetObjectAsync<MemeCard>(prompt, extraChecks: PipelinePrompts.CardLeakCheck(prompt), cancellationToken: ct);
+        meme.Card = card.Value;
+        return $"CEFR {card.Value.CefrLevel}, {card.Value.Vocabulary.Count} vocabulary items" +
+            (card.RepairRounds > 0 ? $", {card.RepairRounds} repair round(s)" : string.Empty);
+    }
+
+    private async Task<string?> WriteTasksAsync(Meme meme, string? feedback, CancellationToken ct)
+    {
+        var prompt = PipelinePrompts.Tasks(prompts, meme.Card!);
+        if (feedback is not null)
+        {
+            prompt = PipelinePrompts.WithReviewerFeedback(prompt, feedback);
+        }
+
+        var generated = await taskWriter.GetObjectAsync<GeneratedTaskSet>(prompt, cancellationToken: ct);
+        meme.DraftTasks = generated.Value.Tasks;
+        return string.Join(", ", generated.Value.Tasks.GroupBy(t => t.Type).Select(g => $"{g.Count()} {g.Key}")) +
+            (generated.RepairRounds > 0 ? $", {generated.RepairRounds} repair round(s)" : string.Empty);
+    }
+
+    private async Task<CriticVerdict> ReviewAsync(PipelineRun run, string stepName, Meme meme, CancellationToken ct)
+    {
+        CriticVerdict? verdict = null;
+        await StepAsync(run, stepName, async () =>
+        {
+            var prompt = PipelinePrompts.Critic(prompts, meme.Transcript, meme.Scene, meme.Card!, meme.DraftTasks!);
+            verdict = (await critic.GetObjectAsync<CriticVerdict>(prompt, cancellationToken: ct)).Value;
+            Activity.Current?.SetTag("memeup.critic.approved", verdict.Approve);
+            return verdict.Approve ? "approved" : $"{verdict.Problems.Count} problem(s): " + string.Join("; ", verdict.Problems.Select(p => $"{p.Target}: {p.Issue}"));
+        }, ct);
+        return verdict!;
     }
 
     private static void AddFlag(Meme meme, string flag)

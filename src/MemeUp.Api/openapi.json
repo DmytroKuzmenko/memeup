@@ -1426,6 +1426,28 @@
           }
         }
       },
+      "CriticProblem": {
+        "required": [
+          "target",
+          "issue",
+          "fix"
+        ],
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "\"card\" or \"tasks[i]\" (0-based index)."
+          },
+          "issue": {
+            "type": "string",
+            "description": "What is wrong, one sentence."
+          },
+          "fix": {
+            "type": "string",
+            "description": "How to fix it, one sentence."
+          }
+        }
+      },
       "DeliveryStatus": {
         "enum": [
           "TaskReady",
@@ -2015,6 +2037,7 @@
           "scene",
           "card",
           "draftTasks",
+          "criticNotes",
           "flags",
           "latestRun",
           "version"
@@ -2075,6 +2098,15 @@
             ],
             "items": {
               "$ref": "#/components/schemas/GeneratedTask"
+            }
+          },
+          "criticNotes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CriticProblem"
             }
           },
           "flags": {

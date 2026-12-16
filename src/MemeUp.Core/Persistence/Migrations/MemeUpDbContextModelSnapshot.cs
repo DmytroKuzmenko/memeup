@@ -370,6 +370,9 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("CriticNotes")
+                        .HasColumnType("jsonb");
+
                     b.Property<string>("DraftTasks")
                         .HasColumnType("jsonb");
 

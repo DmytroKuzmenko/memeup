@@ -31,6 +31,7 @@ public sealed class PipelineTests : IDisposable
         _api.Analysis.Reset();
         _api.Cards.Reset();
         _api.Tasks.Reset();
+        _api.Critic.Reset();
     }
 
     private async Task<(HttpClient Curator, Guid MemeId)> SubmitUploadedAsync(string? attribution = "Bahn meme")
@@ -72,8 +73,9 @@ public sealed class PipelineTests : IDisposable
         Assert.Equal(MemeStatus.ReadyForReview, meme.Status);
         Assert.Equal("Wenn der Zug pünktlich kommt", meme.Transcript);
         Assert.Equal(("B1", "pünktlich"), (meme.Card!.CefrLevel, meme.Card.Vocabulary[0].Term));
-        Assert.Equal(["fetch", "analyze", "moderate", "card", "tasks"], meme.LatestRun!.Steps.Select(s => s.Name));
+        Assert.Equal(["fetch", "analyze", "moderate", "card", "tasks", "critic"], meme.LatestRun!.Steps.Select(s => s.Name));
         Assert.Empty(meme.Flags);
+        Assert.Empty(meme.CriticNotes!);
         Assert.Equal([TaskType.TextChoice, TaskType.GapFill, TaskType.Matching], meme.DraftTasks!.Select(t => t.Type));
         Assert.All(meme.LatestRun.Steps, s => Assert.Equal(PipelineStepStatus.Succeeded, s.Status));
         Assert.Equal(PipelineRunStatus.Succeeded, meme.LatestRun.Status);
@@ -107,7 +109,7 @@ public sealed class PipelineTests : IDisposable
 
         var meme = await GetAsync(curator, id);
         Assert.Equal(MemeStatus.ReadyForReview, meme.Status);
-        Assert.Contains("1 repair round", meme.LatestRun!.Steps[^1].Detail, StringComparison.Ordinal);
+        Assert.Contains("1 repair round", meme.LatestRun!.Steps.Single(s => s.Name == "tasks").Detail, StringComparison.Ordinal);
         var repairRequest = _api.Tasks.Calls.Last()[^1].Text;
         Assert.Contains("tasks[0] (TextChoice): exactly one option must be correct", repairRequest, StringComparison.Ordinal);
     }
@@ -291,5 +293,54 @@ public sealed class PipelineTests : IDisposable
         Assert.Equal(MemeStatus.ReadyForReview, meme.Status);
         Assert.Contains("repeats your instructions", _api.Cards.Calls.Last()[^1].Text, StringComparison.Ordinal);
         Assert.DoesNotContain("You are a German teacher", meme.Card!.En.Humour, StringComparison.Ordinal);
+    }
+
+    private const string CardProblem = """{"approve":false,"problems":[{"target":"card","issue":"The Kulturnotiz invents a statistic.","fix":"Remove the number."}]}""";
+    private const string TaskProblem = """{"approve":false,"problems":[{"target":"tasks[1]","issue":"Two answers fit the gap.","fix":"Make the sentence specific."}]}""";
+
+    [Fact]
+    public async Task A_card_problem_found_by_the_critic_is_revised_and_rechecked()
+    {
+        var (curator, id) = await SubmitUploadedAsync();
+        _api.Critic.Reply = _ => _api.Critic.Calls.Count == 1 ? CardProblem : ApiFactory.Approve;
+
+        await DrainQueueAsync();
+        var meme = await GetAsync(curator, id);
+
+        Assert.Equal(["card", "tasks", "critic", "revise", "recheck"], meme.LatestRun!.Steps.Skip(3).Select(s => s.Name));
+        var rewrite = _api.Cards.Calls.Last()[^1].Text;
+        Assert.Contains("A reviewer found these problems", rewrite, StringComparison.Ordinal);
+        Assert.Contains("invents a statistic", rewrite, StringComparison.Ordinal);
+        Assert.Equal(2, _api.Tasks.Calls.Count); // tasks follow a changed card
+        Assert.DoesNotContain("critic:unresolved", meme.Flags);
+        Assert.Empty(meme.CriticNotes!);
+    }
+
+    [Fact]
+    public async Task A_task_problem_rewrites_only_the_tasks()
+    {
+        var (curator, id) = await SubmitUploadedAsync();
+        _api.Critic.Reply = _ => _api.Critic.Calls.Count == 1 ? TaskProblem : ApiFactory.Approve;
+
+        await DrainQueueAsync();
+
+        Assert.Single(_api.Cards.Calls);
+        Assert.Contains("tasks[1]: Two answers fit the gap.", _api.Tasks.Calls.Last()[^1].Text, StringComparison.Ordinal);
+        Assert.Equal(MemeStatus.ReadyForReview, (await GetAsync(curator, id)).Status);
+    }
+
+    [Fact]
+    public async Task Unresolved_criticism_goes_to_the_curator_instead_of_looping()
+    {
+        var (curator, id) = await SubmitUploadedAsync();
+        _api.Critic.Reply = _ => TaskProblem;
+
+        await DrainQueueAsync();
+        var meme = await GetAsync(curator, id);
+
+        Assert.Equal(2, _api.Critic.Calls.Count); // critic + one recheck, never more
+        Assert.Equal(MemeStatus.ReadyForReview, meme.Status);
+        Assert.Contains("critic:unresolved", meme.Flags);
+        Assert.Equal("Two answers fit the gap.", Assert.Single(meme.CriticNotes!).Issue);
     }
 }
