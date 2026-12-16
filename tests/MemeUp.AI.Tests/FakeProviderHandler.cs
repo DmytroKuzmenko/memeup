@@ -17,6 +17,9 @@ public sealed class FakeProviderHandler(string reply = "Hallo") : HttpMessageHan
 
     public TimeSpan Delay { get; set; } = TimeSpan.Zero;
 
+    /// <summary>Reply text for a given request index; null falls back to the constructor's reply.</summary>
+    public Func<int, string?> ReplyFor { get; set; } = _ => null;
+
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(cancellationToken))!;
@@ -63,7 +66,7 @@ public sealed class FakeProviderHandler(string reply = "Hallo") : HttpMessageHan
             ["choices"] = new JsonArray(new JsonObject
             {
                 ["index"] = 0,
-                ["message"] = new JsonObject { ["role"] = "assistant", ["content"] = reply },
+                ["message"] = new JsonObject { ["role"] = "assistant", ["content"] = ReplyFor(index) ?? reply },
                 ["finish_reason"] = "stop",
             }),
             ["usage"] = new JsonObject { ["prompt_tokens"] = 12, ["completion_tokens"] = 3, ["total_tokens"] = 15 },

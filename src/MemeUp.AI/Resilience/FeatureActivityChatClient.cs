@@ -8,7 +8,7 @@ namespace MemeUp.AI.Resilience;
 /// Wraps every request of one feature in a span tagged with the feature, so its gen_ai spans (one per model
 /// attempt, including retries and fallback) group under it in the trace and in Langfuse.
 /// </summary>
-public sealed class FeatureActivityChatClient(IChatClient inner, AiFeature feature) : DelegatingChatClient(inner)
+public sealed class FeatureActivityChatClient(IChatClient inner, AiFeature feature, Routing.AiRoute? route = null) : DelegatingChatClient(inner)
 {
     private static readonly ActivitySource Source = new(AiTelemetry.SourceName);
 
@@ -36,6 +36,12 @@ public sealed class FeatureActivityChatClient(IChatClient inner, AiFeature featu
             yield return update;
         }
     }
+
+    /// <summary>Exposes the feature and its route (e.g. to structured output, which needs NativeJsonSchema).</summary>
+    public override object? GetService(Type serviceType, object? serviceKey = null) =>
+        serviceKey is null && serviceType == typeof(AiFeature) ? feature
+        : serviceKey is null && serviceType == typeof(Routing.AiRoute) ? route
+        : base.GetService(serviceType, serviceKey);
 
     private Activity? Start()
     {
