@@ -17,3 +17,6 @@ media/
 
 # Local media shared by API and Worker in development
 .media/
+
+# Eval Run output
+evals/out/
