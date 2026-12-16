@@ -12,8 +12,7 @@ namespace MemeUp.Api.Tests;
 [Collection(ApiTestGroup.Name)]
 public sealed class CuratorTests(ApiFactory api)
 {
-    private static readonly byte[] TinyPng = Convert.FromBase64String(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+    private static readonly byte[] TinyPng = TestImages.TinyPng;
 
     private static TaskRequest ChoiceTask(PublishStatus status = PublishStatus.Published, uint version = 0) => new(
         TaskType.TextChoice, "Was bedeutet „Feierabend“?", null, "https://example.de/meme", "End of the working day.",
@@ -163,7 +162,7 @@ public sealed class CuratorTests(ApiFactory api)
         Assert.Equal(HttpStatusCode.UnsupportedMediaType, response.StatusCode);
     }
 
-    private static Task<HttpResponseMessage> Upload(HttpClient client, byte[] bytes, string fileName)
+    internal static Task<HttpResponseMessage> Upload(HttpClient client, byte[] bytes, string fileName)
     {
         var content = new MultipartFormDataContent();
         var file = new ByteArrayContent(bytes);

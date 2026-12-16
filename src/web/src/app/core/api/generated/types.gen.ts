@@ -28,6 +28,21 @@ export type AuthResponse = {
   account: AccountDto;
 };
 
+export type CardExplanation = {
+  /**
+   * Natural translation of the transcript.
+   */
+  translation: string;
+  /**
+   * Why Germans find this funny: wordplay, reference or shared frustration. 2-4 sentences.
+   */
+  humour: string;
+  /**
+   * Short note on the German cultural background, or null if none is needed.
+   */
+  kulturnotiz: null | string;
+};
+
 export type DeliveryStatus = 'TaskReady' | 'LevelCompleted';
 
 export type GameTask = {
@@ -138,6 +153,66 @@ export type MediaDto = {
   length: number;
 };
 
+export type MemeCard = {
+  /**
+   * The German text of the meme, verbatim, including its spelling mistakes.
+   */
+  transcript: string;
+  /**
+   * Explanations for English-speaking learners.
+   */
+  en: CardExplanation;
+  /**
+   * Explanations for Ukrainian-speaking learners, written in Ukrainian.
+   */
+  uk: CardExplanation;
+  /**
+   * Explanations in simple German (CEFR B1), for immersion.
+   */
+  de: CardExplanation;
+  /**
+   * 3 to 8 words or phrases from the meme worth learning.
+   */
+  vocabulary: Array<VocabularyItem>;
+  /**
+   * One grammar point the meme illustrates, or null if none stands out.
+   */
+  grammarFocus: null | string;
+  /**
+   * CEFR level needed to get the joke: A2, B1, B2 or C1.
+   */
+  cefrLevel: string;
+  /**
+   * True if you are unsure where the meme or quote comes from.
+   */
+  sourceUncertain: boolean;
+};
+
+export type MemeDetailDto = {
+  id: string;
+  status: MemeStatus;
+  imageUrl: null | string;
+  sourceUrl: null | string;
+  attribution: null | string;
+  transcript: null | string;
+  scene: null | string;
+  card: null | MemeCard;
+  latestRun: null | PipelineRunDto;
+  version: number;
+};
+
+export type MemeStatus = 'Processing' | 'ReadyForReview' | 'Approved' | 'Rejected' | 'Failed';
+
+export type MemeSummaryDto = {
+  id: string;
+  status: MemeStatus;
+  imageUrl: null | string;
+  sourceUrl: null | string;
+  attribution: null | string;
+  cefrLevel: null | string;
+  createdAt: string;
+};
+
 export type OrderRequest = {
   ids: Array<string>;
 };
@@ -150,6 +225,30 @@ export type PasswordRequirements = {
   requireNonAlphanumeric: boolean;
   requiredUniqueChars: number;
 };
+
+export type PipelineRunDto = {
+  id: string;
+  status: PipelineRunStatus;
+  attempts: number;
+  createdAt: string;
+  startedAt: null | string;
+  finishedAt: null | string;
+  error: null | string;
+  steps: Array<PipelineStepDto>;
+};
+
+export type PipelineRunStatus = 'Queued' | 'Running' | 'Succeeded' | 'Failed';
+
+export type PipelineStepDto = {
+  name: string;
+  status: PipelineStepStatus;
+  startedAt: string;
+  finishedAt: null | string;
+  detail: null | string;
+  error: null | string;
+};
+
+export type PipelineStepStatus = 'Running' | 'Succeeded' | 'Failed' | 'Skipped';
 
 export type PublishStatus = 'Draft' | 'Published';
 
@@ -178,6 +277,12 @@ export type SubmitAnswerResponse = {
   levelCompleted: boolean;
   progress: LevelRunProgress;
   explanationText: null | string;
+};
+
+export type SubmitMemeRequest = {
+  sourceUrl: null | string;
+  imageUrl: null | string;
+  attribution: null | string;
 };
 
 export type TaskDelivery = {
@@ -262,6 +367,21 @@ export type ThemeSummary = {
   score: number;
   maxScore: number;
   isCompleted: boolean;
+};
+
+export type VocabularyItem = {
+  /**
+   * Word or phrase as used in the meme.
+   */
+  term: string;
+  /**
+   * Meaning in English.
+   */
+  meaning: string;
+  /**
+   * Register or usage note, e.g. 'colloquial', or null.
+   */
+  note: null | string;
 };
 
 export type GetInfoData = {
@@ -1057,6 +1177,103 @@ export type PutApiCuratorTasksByTaskIdResponses = {
 
 export type PutApiCuratorTasksByTaskIdResponse =
   PutApiCuratorTasksByTaskIdResponses[keyof PutApiCuratorTasksByTaskIdResponses];
+
+export type GetApiCuratorMemesData = {
+  body?: never;
+  path?: never;
+  query?: {
+    status?: MemeStatus;
+  };
+  url: '/api/curator/memes';
+};
+
+export type GetApiCuratorMemesResponses = {
+  /**
+   * OK
+   */
+  200: Array<MemeSummaryDto>;
+};
+
+export type GetApiCuratorMemesResponse =
+  GetApiCuratorMemesResponses[keyof GetApiCuratorMemesResponses];
+
+export type PostApiCuratorMemesData = {
+  body: SubmitMemeRequest;
+  path?: never;
+  query?: never;
+  url: '/api/curator/memes';
+};
+
+export type PostApiCuratorMemesErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpValidationProblemDetails;
+};
+
+export type PostApiCuratorMemesError = PostApiCuratorMemesErrors[keyof PostApiCuratorMemesErrors];
+
+export type PostApiCuratorMemesResponses = {
+  /**
+   * Accepted
+   */
+  202: MemeSummaryDto;
+};
+
+export type PostApiCuratorMemesResponse =
+  PostApiCuratorMemesResponses[keyof PostApiCuratorMemesResponses];
+
+export type GetApiCuratorMemesByMemeIdData = {
+  body?: never;
+  path: {
+    memeId: string;
+  };
+  query?: never;
+  url: '/api/curator/memes/{memeId}';
+};
+
+export type GetApiCuratorMemesByMemeIdErrors = {
+  /**
+   * Not Found
+   */
+  404: unknown;
+};
+
+export type GetApiCuratorMemesByMemeIdResponses = {
+  /**
+   * OK
+   */
+  200: MemeDetailDto;
+};
+
+export type GetApiCuratorMemesByMemeIdResponse =
+  GetApiCuratorMemesByMemeIdResponses[keyof GetApiCuratorMemesByMemeIdResponses];
+
+export type PostApiCuratorMemesByMemeIdRetryData = {
+  body?: never;
+  path: {
+    memeId: string;
+  };
+  query?: never;
+  url: '/api/curator/memes/{memeId}/retry';
+};
+
+export type PostApiCuratorMemesByMemeIdRetryErrors = {
+  /**
+   * Not Found
+   */
+  404: unknown;
+};
+
+export type PostApiCuratorMemesByMemeIdRetryResponses = {
+  /**
+   * Accepted
+   */
+  202: MemeSummaryDto;
+};
+
+export type PostApiCuratorMemesByMemeIdRetryResponse =
+  PostApiCuratorMemesByMemeIdRetryResponses[keyof PostApiCuratorMemesByMemeIdRetryResponses];
 
 export type PostApiCuratorMediaData = {
   body: {

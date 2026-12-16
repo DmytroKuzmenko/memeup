@@ -1,0 +1,200 @@
+using System.Net;
+using System.Net.Http.Json;
+using MemeUp.AI;
+using MemeUp.AI.Routing;
+using MemeUp.Api.Features.Curator;
+using MemeUp.Api.Tests.Infrastructure;
+using MemeUp.Core.Memes;
+using MemeUp.Core.Memes.Pipeline;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace MemeUp.Api.Tests;
+
+[Collection(ApiTestGroup.Name)]
+public sealed class PipelineTests : IDisposable
+{
+    private readonly ApiFactory _api;
+
+    public PipelineTests(ApiFactory api)
+    {
+        _api = api;
+        _api.Analysis.Reset();
+        _api.Cards.Reset();
+    }
+
+    public void Dispose()
+    {
+        _api.Analysis.Reset();
+        _api.Cards.Reset();
+    }
+
+    private async Task<(HttpClient Curator, Guid MemeId)> SubmitUploadedAsync(string? attribution = "Bahn meme")
+    {
+        var curator = await _api.SignInAsCuratorAsync();
+        var image = await GameClient.ReadAsync<MediaDto>(await CuratorTests.Upload(curator, TestImages.TinyPng, "meme.png"));
+        var submitted = await curator.PostAsJsonAsync("/api/curator/memes", new SubmitMemeRequest(null, image.Url, attribution), GameClient.Json);
+        Assert.Equal(HttpStatusCode.Accepted, submitted.StatusCode);
+        return (curator, (await submitted.Content.ReadFromJsonAsync<MemeSummaryDto>(GameClient.Json))!.Id);
+    }
+
+    /// <summary>What the Worker does: claim queued runs and execute them until the queue is empty.</summary>
+    private async Task DrainQueueAsync()
+    {
+        while (true)
+        {
+            await using var scope = _api.Services.CreateAsyncScope();
+            var run = await scope.ServiceProvider.GetRequiredService<PipelineDispatcher>().ClaimNextAsync(default);
+            if (run is null)
+            {
+                return;
+            }
+
+            await scope.ServiceProvider.GetRequiredService<MemePipeline>().RunAsync(run, default);
+        }
+    }
+
+    private static async Task<MemeDetailDto> GetAsync(HttpClient curator, Guid id) =>
+        await GameClient.ReadAsync<MemeDetailDto>(await curator.GetAsync($"/api/curator/memes/{id}"));
+
+    [Fact]
+    public async Task An_uploaded_meme_becomes_a_Meme_Card_ready_for_review()
+    {
+        var (curator, id) = await SubmitUploadedAsync();
+
+        await DrainQueueAsync();
+        var meme = await GetAsync(curator, id);
+
+        Assert.Equal(MemeStatus.ReadyForReview, meme.Status);
+        Assert.Equal("Wenn der Zug pünktlich kommt", meme.Transcript);
+        Assert.Equal(("B1", "pünktlich"), (meme.Card!.CefrLevel, meme.Card.Vocabulary[0].Term));
+        Assert.Equal(["fetch", "analyze", "card"], meme.LatestRun!.Steps.Select(s => s.Name));
+        Assert.All(meme.LatestRun.Steps, s => Assert.Equal(PipelineStepStatus.Succeeded, s.Status));
+        Assert.Equal(PipelineRunStatus.Succeeded, meme.LatestRun.Status);
+    }
+
+    [Fact]
+    public async Task The_vision_model_receives_the_image_and_the_card_model_the_transcript()
+    {
+        await SubmitUploadedAsync(attribution: "Loriot");
+
+        await DrainQueueAsync();
+
+        var vision = _api.Analysis.Calls.Last();
+        Assert.Contains(vision[^1].Contents, c => c is DataContent { MediaType: "image/png" });
+        var card = string.Join("\n", _api.Cards.Calls.Last().Select(m => m.Text));
+        Assert.Contains("Wenn der Zug pünktlich kommt", card, StringComparison.Ordinal);
+        Assert.Contains("Loriot", card, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_non_meme_fails_with_a_reason_and_can_be_retried()
+    {
+        var (curator, id) = await SubmitUploadedAsync();
+        _api.Analysis.Reply = _ => """{"isMeme":false,"isGerman":false,"transcript":"","scene":"A tax form.","recognisedSource":null}""";
+
+        await DrainQueueAsync();
+        var failed = await GetAsync(curator, id);
+
+        Assert.Equal(MemeStatus.Failed, failed.Status);
+        Assert.Contains("does not look like a meme", failed.LatestRun!.Error, StringComparison.Ordinal);
+        Assert.Equal(["fetch", "analyze"], failed.LatestRun.Steps.Select(s => s.Name));
+
+        _api.Analysis.Reset();
+        Assert.Equal(HttpStatusCode.Accepted, (await curator.PostAsync($"/api/curator/memes/{id}/retry", null)).StatusCode);
+        await DrainQueueAsync();
+        Assert.Equal(MemeStatus.ReadyForReview, (await GetAsync(curator, id)).Status);
+    }
+
+    [Fact]
+    public async Task An_exhausted_AI_budget_fails_the_run_without_losing_the_meme()
+    {
+        var (curator, id) = await SubmitUploadedAsync();
+        _api.Cards.Failure = new AiFeatureUnavailableException(AiFeature.CardGeneration, AiUnavailableReason.BudgetExhausted);
+
+        await DrainQueueAsync();
+        var meme = await GetAsync(curator, id);
+
+        Assert.Equal(MemeStatus.Failed, meme.Status);
+        Assert.Contains("budget", meme.LatestRun!.Error, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Wenn der Zug pünktlich kommt", meme.Transcript); // analysis already done is kept
+    }
+
+    [Fact]
+    public async Task Source_urls_pointing_into_the_server_network_are_refused()
+    {
+        var curator = await _api.SignInAsCuratorAsync();
+        var submitted = await curator.PostAsJsonAsync("/api/curator/memes",
+            new SubmitMemeRequest("http://169.254.169.254/latest/meta-data/", null, null), GameClient.Json);
+        var id = (await submitted.Content.ReadFromJsonAsync<MemeSummaryDto>(GameClient.Json))!.Id;
+
+        await DrainQueueAsync();
+        var meme = await GetAsync(curator, id);
+
+        Assert.Equal(MemeStatus.Failed, meme.Status);
+        Assert.Contains("public address", meme.LatestRun!.Error, StringComparison.Ordinal);
+        Assert.Empty(_api.Analysis.Calls);
+    }
+
+    [Fact]
+    public async Task Concurrent_workers_never_claim_the_same_run()
+    {
+        await SubmitUploadedAsync();
+        await SubmitUploadedAsync();
+
+        var claims = await Task.WhenAll(Enumerable.Range(0, 4).Select(async _ =>
+        {
+            await using var scope = _api.Services.CreateAsyncScope();
+            return (await scope.ServiceProvider.GetRequiredService<PipelineDispatcher>().ClaimNextAsync(default))?.Id;
+        }));
+
+        var claimed = claims.OfType<Guid>().ToList();
+        Assert.True(claimed.Count >= 2);
+        Assert.Equal(claimed.Count, claimed.Distinct().Count());
+
+        await ResetRunningAsync(claimed); // leave the queue as the next test expects it
+    }
+
+    [Fact]
+    public async Task Runs_abandoned_by_a_crashed_worker_are_requeued_then_given_up()
+    {
+        var (_, id) = await SubmitUploadedAsync();
+        for (var attempt = 1; attempt <= PipelineDispatcher.MaxAttempts; attempt++)
+        {
+            await using var scope = _api.Services.CreateAsyncScope();
+            var dispatcher = scope.ServiceProvider.GetRequiredService<PipelineDispatcher>();
+            await ClaimUntilAsync(dispatcher, id); // worker "crashes" right after claiming
+            _api.Clock.Advance(PipelineDispatcher.StaleAfter + TimeSpan.FromMinutes(1));
+            await dispatcher.RecoverStaleAsync(default);
+        }
+
+        var meme = await GetAsync(await _api.SignInAsCuratorAsync(), id); // the clock moved past the old token's lifetime
+        Assert.Equal(MemeStatus.Failed, meme.Status);
+        Assert.Equal((PipelineRunStatus.Failed, PipelineDispatcher.MaxAttempts), (meme.LatestRun!.Status, meme.LatestRun.Attempts));
+    }
+
+    private async Task ClaimUntilAsync(PipelineDispatcher dispatcher, Guid memeId)
+    {
+        while (await dispatcher.ClaimNextAsync(default) is { } run)
+        {
+            if (run.MemeId == memeId)
+            {
+                return;
+            }
+
+            await ResetRunningAsync([run.Id]);
+            await DrainQueueAsync();
+        }
+
+        Assert.Fail("run not found in queue");
+    }
+
+    private async Task ResetRunningAsync(IReadOnlyList<Guid> runIds)
+    {
+        await using var scope = _api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MemeUp.Core.Persistence.MemeUpDbContext>();
+        await db.PipelineRuns.Where(r => runIds.Contains(r.Id))
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, PipelineRunStatus.Queued));
+    }
+}

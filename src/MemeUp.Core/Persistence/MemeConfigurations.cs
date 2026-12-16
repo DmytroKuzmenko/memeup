@@ -1,0 +1,55 @@
+using System.Text.Json;
+using MemeUp.AI.Structured;
+using MemeUp.Core.Memes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace MemeUp.Core.Persistence;
+
+internal sealed class MemeConfiguration : IEntityTypeConfiguration<Meme>
+{
+    public void Configure(EntityTypeBuilder<Meme> b)
+    {
+        b.Property(m => m.Status).HasConversion<string>().HasMaxLength(32);
+        b.Property(m => m.SourceUrl).HasMaxLength(2048);
+        b.Property(m => m.Attribution).HasMaxLength(500);
+        b.Property(m => m.ImageUrl).HasMaxLength(1024);
+        b.Property(m => m.Transcript).HasMaxLength(4000);
+        b.Property(m => m.Scene).HasMaxLength(4000);
+        b.Property(m => m.Version).IsRowVersion();
+        b.HasIndex(m => new { m.Status, m.CreatedAt });
+
+        // The Meme Card is a document produced and replaced as a whole, so it is stored as one jsonb value
+        // in the same shape the model returned it (camelCase, as validated).
+        b.Property(m => m.Card)
+            .HasColumnType("jsonb")
+            .HasConversion(
+                card => card == null ? null : JsonSerializer.Serialize(card, StructuredOutput.JsonOptions),
+                json => json == null ? null : JsonSerializer.Deserialize<MemeCard>(json, StructuredOutput.JsonOptions),
+                new ValueComparer<MemeCard?>(
+                    (a, b) => JsonSerializer.Serialize(a, StructuredOutput.JsonOptions) == JsonSerializer.Serialize(b, StructuredOutput.JsonOptions),
+                    c => JsonSerializer.Serialize(c, StructuredOutput.JsonOptions).GetHashCode(StringComparison.Ordinal),
+                    c => c));
+    }
+}
+
+internal sealed class PipelineRunConfiguration : IEntityTypeConfiguration<PipelineRun>
+{
+    public void Configure(EntityTypeBuilder<PipelineRun> b)
+    {
+        b.Property(r => r.Status).HasConversion<string>().HasMaxLength(32);
+        b.Property(r => r.Error).HasMaxLength(2000);
+        b.HasOne<Meme>().WithMany().HasForeignKey(r => r.MemeId).OnDelete(DeleteBehavior.Cascade);
+
+        // The work queue: workers claim the oldest queued run.
+        b.HasIndex(r => new { r.Status, r.CreatedAt });
+        b.HasIndex(r => r.MemeId);
+
+        b.OwnsMany(r => r.Steps, s =>
+        {
+            s.ToJson();
+            s.Property(x => x.Status).HasConversion<string>();
+        });
+    }
+}

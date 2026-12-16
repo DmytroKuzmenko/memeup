@@ -1,5 +1,6 @@
 using MemeUp.Api.Features.Auth;
 using MemeUp.Api.Infrastructure;
+using MemeUp.Core.Memes.Pipeline;
 using MemeUp.Core.Storage;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
@@ -9,13 +10,8 @@ namespace MemeUp.Api.Features.Curator;
 
 public static class CuratorEndpoints
 {
-    public static IServiceCollection AddCurator(this IServiceCollection services, IConfiguration configuration)
-    {
-        services.AddOptions<MediaOptions>().Bind(configuration.GetSection(MediaOptions.SectionName));
-        services.AddSingleton<LocalMediaStorage>();
-        services.AddSingleton<IMediaStorage>(sp => sp.GetRequiredService<LocalMediaStorage>());
-        return services;
-    }
+    public static IServiceCollection AddCurator(this IServiceCollection services, IConfiguration configuration) =>
+        services.AddMemePipeline(configuration); // media storage, image fetcher, pipeline dispatcher
 
     public static RouteGroupBuilder MapCuratorEndpoints(this RouteGroupBuilder api)
     {
@@ -44,6 +40,11 @@ public static class CuratorEndpoints
         curator.MapGet("/tasks/{taskId:guid}", CuratorTaskEndpoints.Get);
         curator.MapPut("/tasks/{taskId:guid}", CuratorTaskEndpoints.Update);
         curator.MapDelete("/tasks/{taskId:guid}", CuratorTaskEndpoints.Delete);
+
+        curator.MapGet("/memes", CuratorMemeEndpoints.List);
+        curator.MapPost("/memes", CuratorMemeEndpoints.Submit);
+        curator.MapGet("/memes/{memeId:guid}", CuratorMemeEndpoints.Get);
+        curator.MapPost("/memes/{memeId:guid}/retry", CuratorMemeEndpoints.Retry);
 
         // Bearer-token API: no cookies, so antiforgery tokens add nothing here.
         curator.MapPost("/media", CuratorMediaEndpoints.Upload).DisableAntiforgery();

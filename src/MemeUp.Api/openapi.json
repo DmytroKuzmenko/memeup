@@ -1136,6 +1136,140 @@
         }
       }
     },
+    "/api/curator/memes": {
+      "get": {
+        "tags": [
+          "Curator"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/MemeStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemeSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Curator"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitMemeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemeSummaryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/curator/memes/{memeId}": {
+      "get": {
+        "tags": [
+          "Curator"
+        ],
+        "parameters": [
+          {
+            "name": "memeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemeDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/curator/memes/{memeId}/retry": {
+      "post": {
+        "tags": [
+          "Curator"
+        ],
+        "parameters": [
+          {
+            "name": "memeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemeSummaryDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/curator/media": {
       "post": {
         "tags": [
@@ -1264,6 +1398,31 @@
           },
           "account": {
             "$ref": "#/components/schemas/AccountDto"
+          }
+        }
+      },
+      "CardExplanation": {
+        "required": [
+          "translation",
+          "humour",
+          "kulturnotiz"
+        ],
+        "type": "object",
+        "properties": {
+          "translation": {
+            "type": "string",
+            "description": "Natural translation of the transcript."
+          },
+          "humour": {
+            "type": "string",
+            "description": "Why Germans find this funny: wordplay, reference or shared frustration. 2-4 sentences."
+          },
+          "kulturnotiz": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Short note on the German cultural background, or null if none is needed."
           }
         }
       },
@@ -1737,6 +1896,195 @@
           }
         }
       },
+      "MemeCard": {
+        "required": [
+          "transcript",
+          "en",
+          "uk",
+          "de",
+          "vocabulary",
+          "grammarFocus",
+          "cefrLevel",
+          "sourceUncertain"
+        ],
+        "type": "object",
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "description": "The German text of the meme, verbatim, including its spelling mistakes."
+          },
+          "en": {
+            "description": "Explanations for English-speaking learners.",
+            "$ref": "#/components/schemas/CardExplanation"
+          },
+          "uk": {
+            "description": "Explanations for Ukrainian-speaking learners, written in Ukrainian.",
+            "$ref": "#/components/schemas/CardExplanation"
+          },
+          "de": {
+            "description": "Explanations in simple German (CEFR B1), for immersion.",
+            "$ref": "#/components/schemas/CardExplanation"
+          },
+          "vocabulary": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VocabularyItem"
+            },
+            "description": "3 to 8 words or phrases from the meme worth learning."
+          },
+          "grammarFocus": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "One grammar point the meme illustrates, or null if none stands out."
+          },
+          "cefrLevel": {
+            "type": "string",
+            "description": "CEFR level needed to get the joke: A2, B1, B2 or C1."
+          },
+          "sourceUncertain": {
+            "type": "boolean",
+            "description": "True if you are unsure where the meme or quote comes from."
+          }
+        }
+      },
+      "MemeDetailDto": {
+        "required": [
+          "id",
+          "status",
+          "imageUrl",
+          "sourceUrl",
+          "attribution",
+          "transcript",
+          "scene",
+          "card",
+          "latestRun",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MemeStatus"
+          },
+          "imageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "transcript": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "scene": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "card": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MemeCard"
+              }
+            ]
+          },
+          "latestRun": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PipelineRunDto"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          }
+        }
+      },
+      "MemeStatus": {
+        "enum": [
+          "Processing",
+          "ReadyForReview",
+          "Approved",
+          "Rejected",
+          "Failed"
+        ]
+      },
+      "MemeSummaryDto": {
+        "required": [
+          "id",
+          "status",
+          "imageUrl",
+          "sourceUrl",
+          "attribution",
+          "cefrLevel",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MemeStatus"
+          },
+          "imageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cefrLevel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "OrderRequest": {
         "required": [
           "ids"
@@ -1784,6 +2132,120 @@
             "format": "int32"
           }
         }
+      },
+      "PipelineRunDto": {
+        "required": [
+          "id",
+          "status",
+          "attempts",
+          "createdAt",
+          "startedAt",
+          "finishedAt",
+          "error",
+          "steps"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PipelineRunStatus"
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PipelineStepDto"
+            }
+          }
+        }
+      },
+      "PipelineRunStatus": {
+        "enum": [
+          "Queued",
+          "Running",
+          "Succeeded",
+          "Failed"
+        ]
+      },
+      "PipelineStepDto": {
+        "required": [
+          "name",
+          "status",
+          "startedAt",
+          "finishedAt",
+          "detail",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PipelineStepStatus"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PipelineStepStatus": {
+        "enum": [
+          "Running",
+          "Succeeded",
+          "Failed",
+          "Skipped"
+        ]
       },
       "PublishStatus": {
         "enum": [
@@ -1895,6 +2357,34 @@
             "$ref": "#/components/schemas/LevelRunProgress"
           },
           "explanationText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SubmitMemeRequest": {
+        "required": [
+          "sourceUrl",
+          "imageUrl",
+          "attribution"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "imageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attribution": {
             "type": [
               "null",
               "string"
@@ -2287,6 +2777,31 @@
           },
           "isCompleted": {
             "type": "boolean"
+          }
+        }
+      },
+      "VocabularyItem": {
+        "required": [
+          "term",
+          "meaning",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string",
+            "description": "Word or phrase as used in the meme."
+          },
+          "meaning": {
+            "type": "string",
+            "description": "Meaning in English."
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Register or usage note, e.g. 'colloquial', or null."
           }
         }
       }

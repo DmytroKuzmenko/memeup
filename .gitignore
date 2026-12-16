@@ -14,3 +14,6 @@ appsettings.*.local.json
 
 # Uploaded media (content-addressed, never committed; ADR-0003)
 media/
+
+# Local media shared by API and Worker in development
+.media/

@@ -1,0 +1,41 @@
+namespace MemeUp.Core.Memes;
+
+public enum MemeStatus
+{
+    /// <summary>Waiting for (or in) a Pipeline Run.</summary>
+    Processing = 0,
+
+    /// <summary>The Pipeline produced a Meme Card; a Curator decides next (Review Queue).</summary>
+    ReadyForReview = 1,
+
+    Approved = 2,
+    Rejected = 3,
+
+    /// <summary>The last Pipeline Run failed; a Curator can retry it.</summary>
+    Failed = 4,
+}
+
+/// <summary>A real piece of humour submitted for teaching, and everything the Pipeline learned about it (CONTEXT.md).</summary>
+public sealed class Meme : ITimestamped
+{
+    public Guid Id { get; init; } = Guid.CreateVersion7();
+    public MemeStatus Status { get; set; } = MemeStatus.Processing;
+
+    /// <summary>Where the Meme was found (page or image URL). Shown as attribution.</summary>
+    public string? SourceUrl { get; set; }
+
+    /// <summary>Free-text attribution, e.g. "Loriot, Das Frühstücksei (1978)".</summary>
+    public string? Attribution { get; set; }
+
+    /// <summary>The stored image (<c>/media/…</c>) the Pipeline works on.</summary>
+    public string? ImageUrl { get; set; }
+
+    public string? Transcript { get; set; }
+    public string? Scene { get; set; }
+    public MemeCard? Card { get; set; }
+
+    public Guid SubmittedBy { get; init; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+    public uint Version { get; set; }
+}
