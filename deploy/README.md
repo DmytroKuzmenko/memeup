@@ -25,7 +25,7 @@ api / worker / migrations ──▶ db (pgvector/pgvector:pg17, network "interna
 | File | Purpose |
 |---|---|
 | `compose.yml`, `deploy.sh` | copied from this folder (update them by hand when they change) |
-| `.env` (mode 600) | `POSTGRES_PASSWORD`, `JWT_SIGNING_KEY`, `SEED_DEMO_CONTENT`, optional `CURATOR_EMAIL` / `CURATOR_PASSWORD` |
+| `.env` (mode 600) | `POSTGRES_PASSWORD`, `JWT_SIGNING_KEY`, `SEED_DEMO_CONTENT`, optional `CURATOR_EMAIL` / `CURATOR_PASSWORD`; AI settings as `AI__…` (e.g. `AI__Providers__deepseek__ApiKey`) and `Langfuse__PublicKey` / `Langfuse__SecretKey`. The whole file is passed to the .NET containers |
 | `current-tag`, `previous-tag`, `failed-tag` | written by `deploy.sh` |
 | `deploy.log` | output of the cron runs |
 

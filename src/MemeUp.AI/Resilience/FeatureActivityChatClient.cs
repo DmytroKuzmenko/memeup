@@ -45,7 +45,9 @@ public sealed class FeatureActivityChatClient(IChatClient inner, AiFeature featu
 
     private Activity? Start()
     {
-        var activity = Source.StartActivity($"ai {feature}")?.SetTag("memeup.ai.feature", feature.ToString());
+        var activity = Source.StartActivity($"ai {feature}")
+            ?.SetTag("memeup.ai.feature", feature.ToString())
+            .SetTag("langfuse.trace.name", $"memeup.{feature}"); // groups traces by feature in Langfuse
         Prompts.PromptScope.Tag(activity);
         return activity;
     }

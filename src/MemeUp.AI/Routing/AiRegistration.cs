@@ -8,6 +8,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http.Resilience;
 using MemeUp.AI.Budget;
 using MemeUp.AI.Resilience;
+using MemeUp.AI.Telemetry;
 using Microsoft.Extensions.Options;
 using OpenAI;
 
@@ -38,6 +39,7 @@ public static class AiRegistration
         services.AddSingleton<IValidateOptions<AiOptions>, AiOptionsValidator>();
         services.AddSingleton<IAiCatalog, AiCatalog>();
         services.AddSingleton<Prompts.IPromptLibrary, Prompts.EmbeddedPromptLibrary>();
+        builder.AddLangfuseExport();
         services.AddOptions<AiResilienceOptions>().Bind(builder.Configuration.GetSection(AiResilienceOptions.SectionName));
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<AiResiliencePipelines>();

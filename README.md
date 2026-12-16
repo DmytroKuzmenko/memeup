@@ -44,6 +44,8 @@ Typed answers come from `GetObjectAsync<T>(prompt)`. The JSON schema is generate
 
 Spending is capped before any call is made: a kill switch (`AI:Budget:Enabled`), a daily cap per feature and a total daily cap (default $0.70, about $20 a month). Prices per model come from `AI:Pricing:Models:<model>`, and every call is recorded in the `AiUsage` table. When a cap is hit, the API answers with a 503 `ai-unavailable` problem instead of calling the provider.
 
+**Langfuse**: set `Langfuse:PublicKey` and `Langfuse:SecretKey` (optionally `Langfuse:BaseUrl`), and AI spans are also exported to Langfuse over OTLP/HTTP, with the model, tokens, prompt version, failovers and repairs ([ADR-0008](docs/adr/0008-observability-otel-langfuse.md)). Only `MemeUp.AI` spans go there; HTTP and SQL spans stay in the Aspire dashboard or your default OTLP backend.
+
 In production the same settings come from environment variables (`AI__Providers__deepseek__ApiKey`, …). Every call emits an OpenTelemetry `gen_ai` span (model, tokens, latency, no message content).
 
 ## Repository layout

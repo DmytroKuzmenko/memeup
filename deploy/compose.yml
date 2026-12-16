@@ -5,6 +5,9 @@ name: memeup
 
 x-dotnet: &dotnet
   restart: unless-stopped
+  # Everything in .env reaches the .NET services, so AI__* (models, keys, budgets) and Langfuse__* can be set
+  # on the server without editing this file.
+  env_file: [.env]
   read_only: true
   tmpfs: [/tmp]
   security_opt: ['no-new-privileges:true']
