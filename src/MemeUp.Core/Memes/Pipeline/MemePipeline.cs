@@ -25,8 +25,6 @@ public sealed class MemePipeline(
     [FromKeyedServices(AiFeature.TaskGeneration)] IChatClient taskWriter,
     TimeProvider clock)
 {
-    public const string ExplanationLanguages = "English (field en), Ukrainian (field uk) and simple German at CEFR B1 (field de)";
-
     public async Task RunAsync(PipelineRun run, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(run);
@@ -49,7 +47,7 @@ public sealed class MemePipeline(
             var result = await StepAsync(run, "analyze", async () =>
             {
                 var image = await media.ReadAsync(meme.ImageUrl!, ct) ?? throw new PipelineStepException("The stored image is missing.");
-                var prompt = prompts.Find("meme-analysis").Render(new Dictionary<string, string> { ["note"] = meme.Attribution ?? string.Empty });
+                var prompt = PipelinePrompts.Analysis(prompts, meme.Attribution);
                 prompt.Messages[^1].Contents.Add(new DataContent(image.Bytes, image.ContentType));
 
                 var analysed = (await analysis.GetObjectAsync<MemeAnalysis>(prompt, cancellationToken: ct)).Value;
@@ -71,13 +69,7 @@ public sealed class MemePipeline(
 
             await StepAsync(run, "card", async () =>
             {
-                var prompt = prompts.Find("meme-card").Render(new Dictionary<string, string>
-                {
-                    ["transcript"] = meme.Transcript ?? string.Empty,
-                    ["scene"] = meme.Scene ?? string.Empty,
-                    ["source"] = meme.Attribution ?? "unknown",
-                    ["explanation_languages"] = ExplanationLanguages,
-                });
+                var prompt = PipelinePrompts.Card(prompts, meme.Transcript, meme.Scene, meme.Attribution);
 
                 var card = await cards.GetObjectAsync<MemeCard>(prompt, cancellationToken: ct);
                 meme.Card = card.Value;
@@ -87,20 +79,7 @@ public sealed class MemePipeline(
 
             await StepAsync(run, "tasks", async () =>
             {
-                var card = meme.Card!;
-                var prompt = prompts.Find("task-generation").Render(new Dictionary<string, string>
-                {
-                    ["cefr_level"] = card.CefrLevel,
-                    ["meme_card"] = System.Text.Json.JsonSerializer.Serialize(new
-                    {
-                        card.Transcript,
-                        Meaning = card.En.Translation,
-                        Joke = card.En.Humour,
-                        card.En.Kulturnotiz,
-                        card.Vocabulary,
-                        card.GrammarFocus,
-                    }, StructuredOutput.JsonOptions),
-                });
+                var prompt = PipelinePrompts.Tasks(prompts, meme.Card!);
 
                 var generated = await taskWriter.GetObjectAsync<GeneratedTaskSet>(prompt, cancellationToken: ct);
                 meme.DraftTasks = generated.Value.Tasks;

@@ -45,6 +45,7 @@ jobs:
               - '.editorconfig'
               - 'deploy/**'
               - 'prompts/**'
+              - 'evals/**'
             web:
               - *shared
               - 'src/web/**'

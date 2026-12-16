@@ -1,0 +1,64 @@
+name: Evals
+
+# Eval Runs on changes that can move AI quality (ADR-0007): prompts, the Golden Set, the eval harness and AI code.
+on:
+  pull_request:
+    paths:
+      - 'prompts/**'
+      - 'evals/**'
+      - 'src/MemeUp.AI/**'
+      - 'src/MemeUp.Core/Memes/**'
+      - '.github/workflows/evals.yml'
+
+concurrency:
+  group: evals-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write # the report is posted as a PR comment
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  eval:
+    name: Eval Run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+
+      # EVALS_ENV holds AI__… lines (providers, keys, routes for CardGeneration, TaskGeneration and Critic).
+      # Without it (e.g. PRs from forks) the run uses scripted models: it checks the plumbing, not quality.
+      - name: Choose mode
+        env:
+          EVALS_ENV: ${{ secrets.EVALS_ENV }}
+        run: |
+          if [ -n "$EVALS_ENV" ]; then
+            echo "$EVALS_ENV" >> "$GITHUB_ENV"
+            echo "EVAL_MODE=live" >> "$GITHUB_ENV"
+          else
+            echo "EVAL_MODE=scripted" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run evals (spend-limited)
+        id: run
+        run: dotnet run --project evals/MemeUp.Evals -c Release -- --mode "$EVAL_MODE" --out evals/out --max-cost 0.50
+
+      - name: Post report on the PR
+        if: always() && hashFiles('evals/out/eval-report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment "${{ github.event.pull_request.number }}" --body-file evals/out/eval-report.md --edit-last --create-if-none
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eval-report
+          path: evals/out
