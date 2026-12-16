@@ -15,6 +15,9 @@ permissions:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Shared runner IPs hit Docker Hub's anonymous pull limit (429). Pull Docker Hub images through Google's mirror:
+  # Testcontainers prefixes every Docker Hub image (incl. its Ryuk reaper) with this registry.
+  TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io
 
 jobs:
   changes:
@@ -104,7 +107,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: pgvector/pgvector:pg17
+        image: mirror.gcr.io/pgvector/pgvector:pg17 # Docker Hub via mirror: see TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: memeup
