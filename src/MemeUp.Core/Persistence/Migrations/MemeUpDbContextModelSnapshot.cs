@@ -353,6 +353,101 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.ToTable("Themes");
                 });
 
+            modelBuilder.Entity("MemeUp.Core.Memes.Meme", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Attribution")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Card")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<string>("Scene")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("SubmittedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Transcript")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Memes");
+                });
+
+            modelBuilder.Entity("MemeUp.Core.Memes.PipelineRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MemeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemeId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("PipelineRuns");
+                });
+
             modelBuilder.Entity("MemeUp.Core.Progress.AttemptLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -755,6 +850,50 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.Navigation("Level");
 
                     b.Navigation("Options");
+                });
+
+            modelBuilder.Entity("MemeUp.Core.Memes.PipelineRun", b =>
+                {
+                    b.HasOne("MemeUp.Core.Memes.Meme", null)
+                        .WithMany()
+                        .HasForeignKey("MemeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("MemeUp.Core.Memes.PipelineStep", "Steps", b1 =>
+                        {
+                            b1.Property<Guid>("PipelineRunId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Detail");
+
+                            b1.Property<string>("Error");
+
+                            b1.Property<DateTimeOffset?>("FinishedAt");
+
+                            b1.Property<string>("Name")
+                                .IsRequired();
+
+                            b1.Property<DateTimeOffset>("StartedAt");
+
+                            b1.Property<string>("Status")
+                                .IsRequired();
+
+                            b1.HasKey("PipelineRunId", "__synthesizedOrdinal");
+
+                            b1.ToTable("PipelineRuns");
+
+                            b1
+                                .ToJson("Steps")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PipelineRunId");
+                        });
+
+                    b.Navigation("Steps");
                 });
 
             modelBuilder.Entity("MemeUp.Core.Progress.AttemptLog", b =>

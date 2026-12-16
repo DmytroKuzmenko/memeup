@@ -67,6 +67,10 @@ services:
   worker:
     <<: *dotnet
     image: ghcr.io/dmytrokuzmenko/memeup-worker:${MEMEUP_TAG}
+    environment:
+      <<: *dotnet-env
+      Media__RootPath: /app/media
+    volumes: [media:/app/media] # the Pipeline reads uploads and stores fetched images
     depends_on:
       migrations: { condition: service_completed_successfully }
 
@@ -90,6 +94,6 @@ volumes:
   media:
 
 networks:
-  internal:
+  internal: # a normal bridge: the Worker reaches model APIs and image sources through it
   web:
     external: true

@@ -34,6 +34,9 @@ public sealed record MediaSaveResult(StoredMedia? Media, MediaRejection? Rejecti
 public interface IMediaStorage
 {
     Task<MediaSaveResult> SaveImageAsync(Stream content, CancellationToken ct);
+
+    /// <summary>Reads a stored file back by its public URL (<c>/media/…</c>); null if it is not ours or missing.</summary>
+    Task<(byte[] Bytes, string ContentType)?> ReadAsync(string url, CancellationToken ct);
 }
 
 public sealed class LocalMediaStorage(IOptions<MediaOptions> options) : IMediaStorage
@@ -85,5 +88,30 @@ public sealed class LocalMediaStorage(IOptions<MediaOptions> options) : IMediaSt
 
         var url = $"{_options.PublicPath.TrimEnd('/')}/{fileName}";
         return new MediaSaveResult(new StoredMedia(url, fileName, ImageFormat.ContentTypeFor(extension), bytes.Length), null);
+    }
+
+    public async Task<(byte[] Bytes, string ContentType)?> ReadAsync(string url, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        var prefix = _options.PublicPath.TrimEnd('/') + "/";
+        if (!url.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        // Only plain content-addressed names: no directories, no traversal.
+        var fileName = url[prefix.Length..];
+        if (fileName.Length == 0 || fileName != Path.GetFileName(fileName) || fileName.Contains("..", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var path = Path.Combine(RootPath, fileName);
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        return (await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false), ImageFormat.ContentTypeFor(Path.GetExtension(fileName)));
     }
 }

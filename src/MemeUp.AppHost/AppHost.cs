@@ -8,6 +8,9 @@ var postgres = builder.AddPostgres("postgres")
 
 var db = postgres.AddDatabase("memeup");
 
+// API (uploads) and Worker (Pipeline) must see the same media folder.
+var mediaRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "..", ".media"));
+
 // Applies migrations (and the dev seed), then exits. Everything else waits for it.
 var migrations = builder.AddDotnetProject("migrations", "../MemeUp.MigrationService")
     .WithReference(db)
@@ -15,11 +18,13 @@ var migrations = builder.AddDotnetProject("migrations", "../MemeUp.MigrationServ
 
 var api = builder.AddDotnetProject("api", "../MemeUp.Api")
     .WithReference(db)
+    .WithEnvironment("Media__RootPath", mediaRoot)
     .WaitForCompletion(migrations)
     .WithHttpHealthCheck("/health");
 
 builder.AddDotnetProject("worker", "../MemeUp.Worker")
     .WithReference(db)
+    .WithEnvironment("Media__RootPath", mediaRoot)
     .WaitForCompletion(migrations);
 
 builder.AddJavaScriptApp("web", "../web", runScriptName: "start")
