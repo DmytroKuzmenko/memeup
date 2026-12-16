@@ -9,6 +9,8 @@ public enum MemeStatus
     ReadyForReview = 1,
 
     Approved = 2,
+
+    /// <summary>Rejected by a Curator, or automatically by moderation.</summary>
     Rejected = 3,
 
     /// <summary>The last Pipeline Run failed; a Curator can retry it.</summary>
@@ -36,6 +38,9 @@ public sealed class Meme : ITimestamped
 
     /// <summary>Choice Tasks the Pipeline drafted; they become real Tasks when a Curator approves the Meme.</summary>
     public IReadOnlyList<GeneratedTask>? DraftTasks { get; set; }
+
+    /// <summary>Things a Curator should look at, e.g. "moderation:low:violence", "suspected-injection".</summary>
+    public List<string> Flags { get; set; } = [];
 
     public Guid SubmittedBy { get; init; }
     public DateTimeOffset CreatedAt { get; set; }

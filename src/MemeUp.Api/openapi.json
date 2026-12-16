@@ -2015,6 +2015,7 @@
           "scene",
           "card",
           "draftTasks",
+          "flags",
           "latestRun",
           "version"
         ],
@@ -2076,6 +2077,12 @@
               "$ref": "#/components/schemas/GeneratedTask"
             }
           },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "latestRun": {
             "oneOf": [
               {
@@ -2109,6 +2116,7 @@
           "sourceUrl",
           "attribution",
           "cefrLevel",
+          "flags",
           "createdAt"
         ],
         "type": "object",
@@ -2143,6 +2151,12 @@
               "null",
               "string"
             ]
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "createdAt": {
             "type": "string",

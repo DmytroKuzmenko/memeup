@@ -35,7 +35,8 @@ public sealed class EvalRunner(IServiceProvider services, IPromptLibrary prompts
 
         try
         {
-            var cardResult = await _cards.GetObjectAsync<MemeCard>(PipelinePrompts.Card(prompts, golden.Transcript, golden.Scene, golden.Source), cancellationToken: ct);
+            var cardPrompt = PipelinePrompts.Card(prompts, golden.Transcript, golden.Scene, golden.Source);
+            var cardResult = await _cards.GetObjectAsync<MemeCard>(cardPrompt, extraChecks: PipelinePrompts.CardLeakCheck(cardPrompt), cancellationToken: ct);
             card = cardResult.Value;
             var taskResult = await _tasks.GetObjectAsync<GeneratedTaskSet>(PipelinePrompts.Tasks(prompts, card), cancellationToken: ct);
             tasks = taskResult.Value;

@@ -1,6 +1,8 @@
 using MemeUp.AI;
 using MemeUp.AI.Prompts;
+using System.Diagnostics;
 using MemeUp.AI.Routing;
+using MemeUp.AI.Safety;
 using MemeUp.AI.Structured;
 using MemeUp.Core.Persistence;
 using MemeUp.Core.Storage;
@@ -11,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace MemeUp.Core.Memes.Pipeline;
 
 /// <summary>
-/// Pipeline v1 (PRD 6.1): fetch → analyse (vision + OCR) → Meme Card → draft Tasks → Review Queue.
+/// Pipeline v1 (PRD 6.1): fetch → analyse (vision + OCR + safety) → moderate → Meme Card → draft Tasks → Review Queue.
 /// Each step is persisted as it finishes, so a Curator (and later the Sandbox) can watch progress.
 /// Moderation, critic, Tasks and media enhancement join as further steps.
 /// </summary>
@@ -44,13 +46,14 @@ public sealed class MemePipeline(
                 return $"{stored.ContentType}, {stored.Length / 1024} KB";
             }, ct);
 
-            var result = await StepAsync(run, "analyze", async () =>
+            MemeAnalysis? analysed = null;
+            await StepAsync(run, "analyze", async () =>
             {
                 var image = await media.ReadAsync(meme.ImageUrl!, ct) ?? throw new PipelineStepException("The stored image is missing.");
                 var prompt = PipelinePrompts.Analysis(prompts, meme.Attribution);
                 prompt.Messages[^1].Contents.Add(new DataContent(image.Bytes, image.ContentType));
 
-                var analysed = (await analysis.GetObjectAsync<MemeAnalysis>(prompt, cancellationToken: ct)).Value;
+                analysed = (await analysis.GetObjectAsync<MemeAnalysis>(prompt, cancellationToken: ct)).Value;
                 if (!analysed.IsMeme)
                 {
                     throw new PipelineStepException("This does not look like a meme or a humorous image.");
@@ -64,14 +67,45 @@ public sealed class MemePipeline(
                 meme.Transcript = analysed.Transcript;
                 meme.Scene = analysed.Scene;
                 meme.Attribution ??= analysed.RecognisedSource;
+                if (UntrustedText.LooksLikeInjection(analysed.Transcript) || UntrustedText.LooksLikeInjection(meme.Attribution))
+                {
+                    AddFlag(meme, "suspected-injection"); // may be a meme *about* AI; a Curator decides
+                }
+
                 return $"{analysed.Transcript.Length} chars of text";
             }, ct);
+
+            // Moderation (#18) uses the safety assessment from the same vision call: no extra model cost.
+            var rejected = false;
+            await StepAsync(run, "moderate", () =>
+            {
+                var safety = analysed!.Safety;
+                Activity.Current?.SetTag("memeup.moderation.category", safety.Category.ToString());
+                Activity.Current?.SetTag("memeup.moderation.severity", safety.Severity.ToString());
+                if (safety.Severity != SafetySeverity.None)
+                {
+                    AddFlag(meme, $"moderation:{safety.Severity.ToString().ToLowerInvariant()}:{safety.Category.ToString().ToLowerInvariant()}");
+                }
+
+                rejected = safety.Severity == SafetySeverity.High;
+                return Task.FromResult<string?>(safety.Severity == SafetySeverity.None
+                    ? "ok"
+                    : $"{safety.Severity} {safety.Category}: {safety.Reason}");
+            }, ct);
+
+            if (rejected)
+            {
+                meme.Status = MemeStatus.Rejected; // never reaches the Review Queue, and no card is written
+                Finish(run, PipelineRunStatus.Succeeded, error: null);
+                await db.SaveChangesAsync(ct);
+                return;
+            }
 
             await StepAsync(run, "card", async () =>
             {
                 var prompt = PipelinePrompts.Card(prompts, meme.Transcript, meme.Scene, meme.Attribution);
 
-                var card = await cards.GetObjectAsync<MemeCard>(prompt, cancellationToken: ct);
+                var card = await cards.GetObjectAsync<MemeCard>(prompt, extraChecks: PipelinePrompts.CardLeakCheck(prompt), cancellationToken: ct);
                 meme.Card = card.Value;
                 return $"CEFR {card.Value.CefrLevel}, {card.Value.Vocabulary.Count} vocabulary items" +
                     (card.RepairRounds > 0 ? $", {card.RepairRounds} repair round(s)" : string.Empty);
@@ -121,6 +155,14 @@ public sealed class MemePipeline(
         {
             step.FinishedAt = clock.GetUtcNow();
             await db.SaveChangesAsync(ct);
+        }
+    }
+
+    private static void AddFlag(Meme meme, string flag)
+    {
+        if (!meme.Flags.Contains(flag))
+        {
+            meme.Flags = [.. meme.Flags, flag]; // reassign so EF sees the change
         }
     }
 

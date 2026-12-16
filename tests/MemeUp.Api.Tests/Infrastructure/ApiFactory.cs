@@ -27,7 +27,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public FakeTimeProvider Clock { get; } = new(DateTimeOffset.UtcNow);
 
     public const string AnalysisReply = """
-        {"isMeme":true,"isGerman":true,"transcript":"Wenn der Zug pünktlich kommt","scene":"A man stares at a train in disbelief.","recognisedSource":null}
+        {"isMeme":true,"isGerman":true,"transcript":"Wenn der Zug pünktlich kommt","scene":"A man stares at a train in disbelief.","recognisedSource":null,"safety":{"category":"None","severity":"None","reason":null}}
         """;
 
     public const string CardReply = """

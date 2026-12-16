@@ -18,6 +18,7 @@ internal sealed class MemeConfiguration : IEntityTypeConfiguration<Meme>
         b.Property(m => m.Transcript).HasMaxLength(4000);
         b.Property(m => m.Scene).HasMaxLength(4000);
         b.Property(m => m.Version).IsRowVersion();
+        b.Property(m => m.Flags).HasColumnType("text[]");
         b.HasIndex(m => new { m.Status, m.CreatedAt });
 
         // The Meme Card is a document produced and replaced as a whole, so it is stored as one jsonb value
