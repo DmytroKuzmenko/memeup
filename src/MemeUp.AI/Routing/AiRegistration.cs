@@ -37,6 +37,7 @@ public static class AiRegistration
             .ValidateOnStart();
         services.AddSingleton<IValidateOptions<AiOptions>, AiOptionsValidator>();
         services.AddSingleton<IAiCatalog, AiCatalog>();
+        services.AddSingleton<Prompts.IPromptLibrary, Prompts.EmbeddedPromptLibrary>();
         services.AddOptions<AiResilienceOptions>().Bind(builder.Configuration.GetSection(AiResilienceOptions.SectionName));
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<AiResiliencePipelines>();

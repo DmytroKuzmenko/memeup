@@ -14,4 +14,7 @@ public sealed class AiUsageEntry
 
     /// <summary>Null when the model has no configured price (tracked by tokens only).</summary>
     public decimal? CostUsd { get; init; }
+
+    /// <summary>Prompt that produced the call (<c>id@version#hash</c>), when it came from prompts/.</summary>
+    public string? PromptVersion { get; init; }
 }

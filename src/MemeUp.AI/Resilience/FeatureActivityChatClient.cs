@@ -37,6 +37,10 @@ public sealed class FeatureActivityChatClient(IChatClient inner, AiFeature featu
         }
     }
 
-    private Activity? Start() =>
-        Source.StartActivity($"ai {feature}")?.SetTag("memeup.ai.feature", feature.ToString());
+    private Activity? Start()
+    {
+        var activity = Source.StartActivity($"ai {feature}")?.SetTag("memeup.ai.feature", feature.ToString());
+        Prompts.PromptScope.Tag(activity);
+        return activity;
+    }
 }

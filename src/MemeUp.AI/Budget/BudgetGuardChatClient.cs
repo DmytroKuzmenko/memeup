@@ -90,7 +90,7 @@ public sealed partial class BudgetGuardChatClient(
         Activity.Current?.SetTag("memeup.ai.cost_usd", (double)(cost ?? 0));
         await using var scope = scopes.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<IAiUsageStore>()
-            .RecordAsync(new AiUsageRecord(clock.GetUtcNow(), feature, model, input, output, cost), ct)
+            .RecordAsync(new AiUsageRecord(clock.GetUtcNow(), feature, model, input, output, cost, Prompts.PromptScope.Current?.PromptVersion), ct)
             .ConfigureAwait(false);
     }
 

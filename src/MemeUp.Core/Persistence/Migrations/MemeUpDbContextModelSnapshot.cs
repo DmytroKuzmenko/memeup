@@ -177,6 +177,10 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.Property<long>("OutputTokens")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("PromptVersion")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OccurredAt");
