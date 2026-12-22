@@ -25,6 +25,36 @@
               }}</a>
             }
           </p>
+          @if (m.originalImageUrl && m.originalImageUrl !== m.imageUrl) {
+            <p class="text-xs text-muted">
+              {{ t('curator.enhancedCopy') }} ·
+              <a
+                [href]="m.originalImageUrl"
+                target="_blank"
+                class="underline"
+                data-testid="original-image"
+                >{{ t('curator.original') }}</a
+              >
+            </p>
+          }
+          @if (editable()) {
+            <label class="block text-sm"
+              >{{ t('curator.sourceUrl') }}
+              <input
+                type="url"
+                class="field mt-1"
+                [(ngModel)]="sourceUrl"
+                data-testid="review-source-url"
+              />
+            </label>
+            @if (fieldErrors('sourceUrl').length) {
+              <p class="field-error">{{ t('curator.sourceRequired') }}</p>
+            }
+            <label class="block text-sm"
+              >{{ t('curator.attribution') }}
+              <input class="field mt-1" [(ngModel)]="attribution" maxlength="500" />
+            </label>
+          }
           <app-flag-chips [flags]="m.flags" />
           @if (m.transcript) {
             <blockquote class="rounded-lg bg-paper p-3 text-sm italic">

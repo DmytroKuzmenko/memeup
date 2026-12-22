@@ -77,6 +77,8 @@ export type EditDraftRequest = {
   card: MemeCard;
   draftTasks: Array<GeneratedTask>;
   version: number;
+  sourceUrl?: null | string;
+  attribution?: null | string;
 };
 
 export type GameTask = {
@@ -85,6 +87,8 @@ export type GameTask = {
   headerText: null | string;
   imageUrl: null | string;
   imageSourceUrl: null | string;
+  memeId: null | string;
+  attribution: null | string;
   options: Array<GameTaskOption>;
   matchTargets: null | Array<string>;
   orderIndex: number;
@@ -260,6 +264,7 @@ export type MemeDetailDto = {
   id: string;
   status: MemeStatus;
   imageUrl: null | string;
+  originalImageUrl: null | string;
   sourceUrl: null | string;
   attribution: null | string;
   transcript: null | string;

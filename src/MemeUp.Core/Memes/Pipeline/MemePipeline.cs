@@ -22,6 +22,7 @@ public sealed class MemePipeline(
     MemeUpDbContext db,
     SafeImageFetcher fetcher,
     IMediaStorage media,
+    IImageEnhancer enhancer,
     IPromptLibrary prompts,
     [FromKeyedServices(AiFeature.MemeAnalysis)] IChatClient analysis,
     [FromKeyedServices(AiFeature.CardGeneration)] IChatClient cards,
@@ -47,6 +48,8 @@ public sealed class MemePipeline(
                 meme.ImageUrl = stored.Url;
                 return $"{stored.ContentType}, {stored.Length / 1024} KB";
             }, ct);
+
+            await StepAsync(run, "enhance", () => EnhanceAsync(meme, ct), ct);
 
             MemeAnalysis? analysed = null;
             await StepAsync(run, "analyze", async () =>
@@ -173,6 +176,36 @@ public sealed class MemePipeline(
         }
     }
 
+    /// <summary>Stores the Enhanced Copy (ADR-0003). Idempotent: a retried run keeps the first result.</summary>
+    private async Task<string?> EnhanceAsync(Meme meme, CancellationToken ct)
+    {
+        if (meme.OriginalImageUrl is not null)
+        {
+            return "already enhanced";
+        }
+
+        var original = await media.ReadAsync(meme.ImageUrl!, ct) ?? throw new PipelineStepException("The stored image is missing.");
+        EnhancedImage enhanced;
+        try
+        {
+            enhanced = await enhancer.EnhanceAsync(original.Bytes, ct);
+        }
+        catch (SixLabors.ImageSharp.ImageFormatException)
+        {
+            throw new PipelineStepException("The image could not be decoded.");
+        }
+
+        meme.OriginalImageUrl = meme.ImageUrl;
+        if (enhanced.Bytes is not null)
+        {
+            using var stream = new MemoryStream(enhanced.Bytes, writable: false);
+            var saved = await media.SaveImageAsync(stream, ct);
+            meme.ImageUrl = saved.Media?.Url ?? throw new PipelineStepException($"The Enhanced Copy was not stored: {saved.Rejection}.");
+        }
+
+        return enhanced.Summary;
+    }
+
     private async Task<string?> WriteCardAsync(Meme meme, string? feedback, CancellationToken ct)
     {
         var prompt = PipelinePrompts.Card(prompts, meme.Transcript, meme.Scene, meme.Attribution);
@@ -253,6 +286,8 @@ public static class PipelineRegistration
         services.AddSingleton<LocalMediaStorage>();
         services.AddSingleton<IMediaStorage>(sp => sp.GetRequiredService<LocalMediaStorage>());
         SafeImageFetcher.Register(services);
+        services.AddOptions<ImageEnhancementOptions>().Bind(configuration.GetSection(ImageEnhancementOptions.SectionName));
+        services.AddSingleton<IImageEnhancer, BasicImageEnhancer>();
         services.AddScoped<PipelineDispatcher>();
         services.AddScoped<MemePipeline>();
         return services;

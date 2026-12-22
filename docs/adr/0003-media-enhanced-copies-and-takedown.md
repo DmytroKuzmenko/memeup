@@ -6,3 +6,9 @@ Memes and film frames are third-party works, and originals are often low quality
 
 - Embed-only (YouTube, Reddit oEmbed): legally safest, but breaks when originals are deleted and looks inconsistent.
 - AI re-creation "in the style of" the source: rejected because of derivative-work risk.
+
+## Consequences
+
+- The Pipeline's `enhance` step keeps the original and stores the Enhanced Copy as WebP: orientation fixed, metadata stripped (EXIF can carry GPS positions), size brought into range (short side ≥ 720 px, long side ≤ 1600 px) with a Lanczos filter. It is deterministic and free; an AI upscaler can replace it behind `IImageEnhancer`. Animated images and decompression bombs are kept as they are.
+- ImageSharp is used under the Six Labors Split License, which grants Apache 2.0 to open-source projects such as this one.
+- A Meme cannot be approved without a link to its Meme Source; learners see it with the attribution under every image.

@@ -29,8 +29,11 @@ public sealed class Meme : ITimestamped
     /// <summary>Free-text attribution, e.g. "Loriot, Das Frühstücksei (1978)".</summary>
     public string? Attribution { get; set; }
 
-    /// <summary>The stored image (<c>/media/…</c>) the Pipeline works on.</summary>
+    /// <summary>The stored image (<c>/media/…</c>) learners see: the Enhanced Copy once the Pipeline made one.</summary>
     public string? ImageUrl { get; set; }
+
+    /// <summary>The image as it was fetched or uploaded, kept so a Curator can compare (ADR-0003).</summary>
+    public string? OriginalImageUrl { get; set; }
 
     public string? Transcript { get; set; }
     public string? Scene { get; set; }

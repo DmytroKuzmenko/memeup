@@ -392,6 +392,9 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.Property<Guid?>("LevelId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("OriginalImageUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("ReviewNote")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");

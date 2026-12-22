@@ -10,7 +10,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MemeUp.Api.Features.Curator;
 
-public sealed record EditDraftRequest(MemeCard Card, IReadOnlyList<GeneratedTask> DraftTasks, uint Version);
+/// <param name="SourceUrl">The Meme Source link; null keeps the current one.</param>
+/// <param name="Attribution">Who made it, e.g. "Loriot, Das Frühstücksei (1978)"; null keeps the current one.</param>
+public sealed record EditDraftRequest(
+    MemeCard Card, IReadOnlyList<GeneratedTask> DraftTasks, uint Version, string? SourceUrl = null, string? Attribution = null);
 
 /// <param name="TaskIndexes">Which draft Tasks to keep (all when null).</param>
 /// <param name="Publish">Publish the new Tasks right away, or keep them as drafts in the Level.</param>
@@ -52,6 +55,16 @@ internal static class CuratorReviewEndpoints
             errors.AddRange(request.DraftTasks![i].Validate().Select(e => ("draftTasks", $"[{i}] {e}")));
         }
 
+        if (request.SourceUrl is not null && !MemeSource.IsValidUrl(request.SourceUrl))
+        {
+            errors.Add(("sourceUrl", "InvalidUrl"));
+        }
+
+        if (request.Attribution is { Length: > MemeSource.MaxAttributionLength })
+        {
+            errors.Add(("attribution", "TooLong"));
+        }
+
         if (errors.Count > 0)
         {
             return CuratorProblems.Validation(errors.GroupBy(e => e.Item1).ToDictionary(g => g.Key, g => g.Select(e => e.Item2).ToArray()));
@@ -69,6 +82,15 @@ internal static class CuratorReviewEndpoints
         db.ExpectVersion(meme, request.Version);
         meme.Card = request.Card;
         meme.DraftTasks = [.. request.DraftTasks!];
+        if (request.SourceUrl is not null)
+        {
+            meme.SourceUrl = request.SourceUrl.Trim();
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Attribution))
+        {
+            meme.Attribution = request.Attribution.Trim();
+        }
 
         if (!await db.TrySaveAsync(ct))
         {
@@ -90,6 +112,12 @@ internal static class CuratorReviewEndpoints
         if (meme.Status != MemeStatus.ReadyForReview || meme.DraftTasks is not { Count: > 0 })
         {
             return NotReviewable();
+        }
+
+        // ADR-0003: every Meme learners see links to its Meme Source.
+        if (meme.SourceUrl is null)
+        {
+            return CuratorProblems.Validation(new Dictionary<string, string[]> { ["sourceUrl"] = ["Required"] });
         }
 
         if (!await db.Levels.AnyAsync(l => l.Id == request.LevelId, ct))

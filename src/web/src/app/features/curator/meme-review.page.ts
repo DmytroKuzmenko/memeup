@@ -53,6 +53,8 @@ export class MemeReviewPage implements OnInit {
   protected newLevelName = '';
   protected publish = true;
   protected rejectNote = '';
+  protected sourceUrl = '';
+  protected attribution = '';
 
   protected readonly editable = computed(() => this.meme()?.status === 'ReadyForReview');
   protected readonly selectedCount = computed(() => this.tasks().filter((t) => t.include).length);
@@ -88,6 +90,8 @@ export class MemeReviewPage implements OnInit {
           card: this.card()!,
           draftTasks: this.tasks().map(strip),
           version: meme.version,
+          sourceUrl: this.sourceUrl.trim() || null,
+          attribution: this.attribution.trim() || null,
         }),
       );
       this.apply(updated);
@@ -166,6 +170,8 @@ export class MemeReviewPage implements OnInit {
   private apply(meme: MemeDetailDto): void {
     this.meme.set(meme);
     this.card.set(meme.card ? structuredClone(meme.card) : null);
+    this.sourceUrl = meme.sourceUrl ?? '';
+    this.attribution = meme.attribution ?? '';
     this.tasks.set((meme.draftTasks ?? []).map((t) => ({ ...structuredClone(t), include: true })));
   }
 

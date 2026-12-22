@@ -13,7 +13,7 @@ namespace MemeUp.Api.Tests;
 [Collection(ApiTestGroup.Name)]
 public sealed class ReviewTests(ApiFactory api)
 {
-    private async Task<(HttpClient Curator, MemeDetailDto Meme)> ReviewableMemeAsync()
+    private async Task<(HttpClient Curator, MemeDetailDto Meme)> ReviewableMemeAsync(string? sourceUrl = "https://example.de/meme")
     {
         api.Analysis.Reset();
         api.Cards.Reset();
@@ -22,7 +22,7 @@ public sealed class ReviewTests(ApiFactory api)
         var curator = await api.SignInAsCuratorAsync();
         var image = await GameClient.ReadAsync<MediaDto>(await CuratorTests.Upload(curator, TestImages.TinyPng, "m.png"));
         var submitted = await GameClient.ReadAsync<MemeSummaryDto>(await curator.PostAsJsonAsync(
-            "/api/curator/memes", new SubmitMemeRequest("https://example.de/meme", image.Url, null), GameClient.Json));
+            "/api/curator/memes", new SubmitMemeRequest(sourceUrl, image.Url, "Bahn meme"), GameClient.Json));
         await api.DrainPipelineAsync();
         var meme = await GameClient.ReadAsync<MemeDetailDto>(await curator.GetAsync($"/api/curator/memes/{submitted.Id}"));
         Assert.Equal(MemeStatus.ReadyForReview, meme.Status);
@@ -95,8 +95,32 @@ public sealed class ReviewTests(ApiFactory api)
 
         var (learner, _) = await api.SignInAsGuestAsync();
         var delivery = await learner.StartOkAsync(level.Id);
-        Assert.Equal(meme.ImageUrl, delivery.Task!.ImageUrl);
+        Assert.Equal((meme.ImageUrl, meme.Id, "https://example.de/meme", "Bahn meme"),
+            (delivery.Task!.ImageUrl, delivery.Task.MemeId, delivery.Task.ImageSourceUrl, delivery.Task.Attribution));
         Assert.Equal(MemeStatus.Approved, (await GameClient.ReadAsync<MemeDetailDto>(await curator.GetAsync($"/api/curator/memes/{meme.Id}"))).Status);
+    }
+
+    [Fact]
+    public async Task A_meme_without_a_source_link_cannot_be_approved_until_the_curator_adds_one()
+    {
+        var (curator, meme) = await ReviewableMemeAsync(sourceUrl: null);
+        var level = await NewLevelAsync(curator);
+
+        var refused = await curator.PostAsJsonAsync($"/api/curator/memes/{meme.Id}/approve", new ApproveMemeRequest(level.Id, null, false, meme.Version), GameClient.Json);
+        var problem = await refused.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Equal(["Required"], problem!.Errors["sourceUrl"]);
+
+        var badUrl = await curator.PutAsJsonAsync($"/api/curator/memes/{meme.Id}/draft",
+            new EditDraftRequest(meme.Card!, meme.DraftTasks!, meme.Version, SourceUrl: "javascript:alert(1)"), GameClient.Json);
+        Assert.Equal(HttpStatusCode.BadRequest, badUrl.StatusCode);
+
+        var edited = await GameClient.ReadAsync<MemeDetailDto>(await curator.PutAsJsonAsync($"/api/curator/memes/{meme.Id}/draft",
+            new EditDraftRequest(meme.Card!, meme.DraftTasks!, meme.Version, "https://www.reddit.com/r/de/comments/x", "r/de"), GameClient.Json));
+        Assert.Equal(("https://www.reddit.com/r/de/comments/x", "r/de"), (edited.SourceUrl, edited.Attribution));
+
+        var approved = await curator.PostAsJsonAsync($"/api/curator/memes/{meme.Id}/approve", new ApproveMemeRequest(level.Id, null, false, edited.Version), GameClient.Json);
+        Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
     }
 
     [Fact]
