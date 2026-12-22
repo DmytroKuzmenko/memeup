@@ -55,6 +55,9 @@ export class MemeReviewPage implements OnInit {
   protected rejectNote = '';
   protected sourceUrl = '';
   protected attribution = '';
+  protected useFallback = false;
+  protected fallbackCaption = '';
+  protected readonly fallbackNote = signal<string | null>(null);
 
   protected readonly editable = computed(() => this.meme()?.status === 'ReadyForReview');
   protected readonly selectedCount = computed(() => this.tasks().filter((t) => t.include).length);
@@ -92,10 +95,25 @@ export class MemeReviewPage implements OnInit {
           version: meme.version,
           sourceUrl: this.sourceUrl.trim() || null,
           attribution: this.attribution.trim() || null,
+          useFallbackIllustration: this.useFallback,
         }),
       );
       this.apply(updated);
       this.saved.set(true);
+    });
+  }
+
+  /** Draws a Fallback Illustration and selects it; unsaved edits to the card and tasks are kept. */
+  protected async createFallback(): Promise<void> {
+    const meme = this.meme();
+    if (!meme) return;
+    await this.act(async () => {
+      const result = await firstValueFrom(
+        this.api.createFallback(meme.id, { caption: this.fallbackCaption.trim() || null }),
+      );
+      this.fallbackNote.set(result.summary);
+      await this.load(false);
+      this.useFallback = true;
     });
   }
 
@@ -171,6 +189,7 @@ export class MemeReviewPage implements OnInit {
     this.meme.set(meme);
     this.card.set(meme.card ? structuredClone(meme.card) : null);
     this.sourceUrl = meme.sourceUrl ?? '';
+    this.useFallback = meme.useFallbackIllustration;
     this.attribution = meme.attribution ?? '';
     this.tasks.set((meme.draftTasks ?? []).map((t) => ({ ...structuredClone(t), include: true })));
   }

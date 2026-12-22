@@ -1,3 +1,4 @@
+using MemeUp.Core.Memes.Illustration;
 using System.Security.Claims;
 using System.Text.Json;
 using MemeUp.AI.Structured;
@@ -12,8 +13,15 @@ namespace MemeUp.Api.Features.Curator;
 
 /// <param name="SourceUrl">The Meme Source link; null keeps the current one.</param>
 /// <param name="Attribution">Who made it, e.g. "Loriot, Das Frühstücksei (1978)"; null keeps the current one.</param>
+/// <param name="UseFallbackIllustration">Show learners the Fallback Illustration instead of the image; null keeps the choice.</param>
 public sealed record EditDraftRequest(
-    MemeCard Card, IReadOnlyList<GeneratedTask> DraftTasks, uint Version, string? SourceUrl = null, string? Attribution = null);
+    MemeCard Card, IReadOnlyList<GeneratedTask> DraftTasks, uint Version, string? SourceUrl = null, string? Attribution = null,
+    bool? UseFallbackIllustration = null);
+
+public sealed record CreateFallbackRequest(string? Caption);
+
+/// <param name="Generated">True when an image model drew the scene; false for the plain typographic version.</param>
+public sealed record FallbackIllustrationDto(string ImageUrl, string Caption, bool Generated, string Summary);
 
 /// <param name="TaskIndexes">Which draft Tasks to keep (all when null).</param>
 /// <param name="Publish">Publish the new Tasks right away, or keep them as drafts in the Level.</param>
@@ -60,6 +68,11 @@ internal static class CuratorReviewEndpoints
             errors.Add(("sourceUrl", "InvalidUrl"));
         }
 
+        if (request.UseFallbackIllustration == true && meme.FallbackImageUrl is null)
+        {
+            errors.Add(("useFallbackIllustration", "NoFallbackIllustration"));
+        }
+
         if (request.Attribution is { Length: > MemeSource.MaxAttributionLength })
         {
             errors.Add(("attribution", "TooLong"));
@@ -90,6 +103,11 @@ internal static class CuratorReviewEndpoints
         if (!string.IsNullOrWhiteSpace(request.Attribution))
         {
             meme.Attribution = request.Attribution.Trim();
+        }
+
+        if (request.UseFallbackIllustration is { } useFallback)
+        {
+            meme.UseFallbackIllustration = useFallback;
         }
 
         if (!await db.TrySaveAsync(ct))
@@ -138,7 +156,7 @@ internal static class CuratorReviewEndpoints
             var task = meme.DraftTasks[draftIndex].ToTaskItem();
             task.LevelId = request.LevelId;
             task.MemeId = meme.Id;
-            task.ImageUrl = meme.ImageUrl;
+            task.ImageUrl = meme.DisplayImageUrl;
             task.ImageSourceUrl = meme.SourceUrl;
             task.OrderIndex = next + i;
             task.Status = request.Publish ? PublishStatus.Published : PublishStatus.Draft;
@@ -183,6 +201,45 @@ internal static class CuratorReviewEndpoints
         return await db.TrySaveAsync(ct)
             ? TypedResults.Ok((await CuratorMemeEndpoints.LoadDetailAsync(db, memeId, ct))!)
             : CuratorProblems.VersionConflict();
+    }
+
+    /// <summary>
+    /// Makes a Fallback Illustration for a Meme in review and selects it. Synchronous: one image takes seconds, and
+    /// only Curators call this. Replacing an earlier one keeps its file until no Meme uses it (content-addressed).
+    /// </summary>
+    public static async Task<Results<Ok<FallbackIllustrationDto>, NotFound, ValidationProblem, ProblemHttpResult>> CreateFallback(
+        Guid memeId, CreateFallbackRequest request, MemeUpDbContext db, FallbackIllustrator illustrator, CancellationToken ct)
+    {
+        var meme = await db.Memes.FirstOrDefaultAsync(m => m.Id == memeId, ct);
+        if (meme is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        if (meme.Status != MemeStatus.ReadyForReview)
+        {
+            return NotReviewable();
+        }
+
+        if (request.Caption is { Length: > FallbackIllustrator.MaxCaptionLength })
+        {
+            return CuratorProblems.Validation(new Dictionary<string, string[]> { ["caption"] = ["TooLong"] });
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Caption) && string.IsNullOrWhiteSpace(meme.Transcript))
+        {
+            return CuratorProblems.Validation(new Dictionary<string, string[]> { ["caption"] = ["Required"] });
+        }
+
+        var result = await illustrator.CreateAsync(meme, request.Caption, ct);
+        meme.FallbackImageUrl = result.ImageUrl;
+        meme.UseFallbackIllustration = true;
+        if (!await db.TrySaveAsync(ct))
+        {
+            return CuratorProblems.VersionConflict();
+        }
+
+        return TypedResults.Ok(new FallbackIllustrationDto(result.ImageUrl, result.Caption, result.Generated, result.Summary));
     }
 
     private static ProblemHttpResult NotReviewable() =>

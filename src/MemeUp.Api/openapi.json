@@ -1496,6 +1496,59 @@
         }
       }
     },
+    "/api/curator/memes/{memeId}/fallback": {
+      "post": {
+        "tags": [
+          "Curator"
+        ],
+        "parameters": [
+          {
+            "name": "memeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFallbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FallbackIllustrationDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/curator/takedowns": {
       "get": {
         "tags": [
@@ -1783,6 +1836,20 @@
           }
         }
       },
+      "CreateFallbackRequest": {
+        "required": [
+          "caption"
+        ],
+        "type": "object",
+        "properties": {
+          "caption": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CriticProblem": {
         "required": [
           "target",
@@ -1843,6 +1910,35 @@
               "null",
               "string"
             ]
+          },
+          "useFallbackIllustration": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "FallbackIllustrationDto": {
+        "required": [
+          "imageUrl",
+          "caption",
+          "generated",
+          "summary"
+        ],
+        "type": "object",
+        "properties": {
+          "imageUrl": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "generated": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string"
           }
         }
       },
@@ -2439,6 +2535,8 @@
           "status",
           "imageUrl",
           "originalImageUrl",
+          "fallbackImageUrl",
+          "useFallbackIllustration",
           "sourceUrl",
           "attribution",
           "transcript",
@@ -2473,6 +2571,15 @@
               "null",
               "string"
             ]
+          },
+          "fallbackImageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "useFallbackIllustration": {
+            "type": "boolean"
           },
           "sourceUrl": {
             "type": [

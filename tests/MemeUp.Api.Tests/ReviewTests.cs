@@ -71,7 +71,8 @@ public sealed class ReviewTests(ApiFactory api)
     public async Task Stale_edits_are_rejected()
     {
         var (curator, meme) = await ReviewableMemeAsync();
-        await curator.PutAsJsonAsync($"/api/curator/memes/{meme.Id}/draft", new EditDraftRequest(meme.Card!, meme.DraftTasks!, meme.Version), GameClient.Json);
+        var first = await curator.PutAsJsonAsync($"/api/curator/memes/{meme.Id}/draft", new EditDraftRequest(meme.Card!, meme.DraftTasks!, meme.Version), GameClient.Json);
+        Assert.True(first.IsSuccessStatusCode, await first.Content.ReadAsStringAsync());
 
         var stale = await curator.PutAsJsonAsync($"/api/curator/memes/{meme.Id}/draft", new EditDraftRequest(meme.Card!, meme.DraftTasks!, meme.Version), GameClient.Json);
 

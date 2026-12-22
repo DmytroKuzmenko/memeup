@@ -289,6 +289,7 @@ public static class PipelineRegistration
         services.AddOptions<ImageEnhancementOptions>().Bind(configuration.GetSection(ImageEnhancementOptions.SectionName));
         services.AddSingleton<IImageEnhancer, BasicImageEnhancer>();
         services.AddScoped<PipelineDispatcher>();
+        services.AddScoped<Illustration.FallbackIllustrator>();
         services.AddScoped<MemePipeline>();
         return services;
     }

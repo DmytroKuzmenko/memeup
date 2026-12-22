@@ -23,4 +23,7 @@ public enum AiFeature
 
     /// <summary>Grading of Free-Answer Tasks.</summary>
     AnswerGrading,
+
+    /// <summary>Image generation: the neutral scene of a Fallback Illustration (an image model, not a chat model).</summary>
+    Illustration,
 }

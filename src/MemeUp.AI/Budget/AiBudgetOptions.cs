@@ -25,12 +25,15 @@ public sealed class AiBudgetOptions
     public decimal CapFor(AiFeature feature) => DailyUsd.TryGetValue(feature, out var cap) ? cap : DefaultDailyUsdPerFeature;
 }
 
-/// <summary><c>AI:Pricing:&lt;model id&gt;</c>: list prices in USD per million tokens.</summary>
+/// <summary><c>AI:Pricing:Models:&lt;model id&gt;</c>: list prices in USD per million tokens, or per image.</summary>
 public sealed class ModelPrice
 {
     public decimal InputPerMillion { get; set; }
 
     public decimal OutputPerMillion { get; set; }
+
+    /// <summary>Image models: price of one generated image.</summary>
+    public decimal PerImage { get; set; }
 }
 
 public sealed class AiPricingOptions
@@ -44,4 +47,8 @@ public sealed class AiPricingOptions
         model is not null && Models.TryGetValue(model, out var price)
             ? ((inputTokens * price.InputPerMillion) + (outputTokens * price.OutputPerMillion)) / 1_000_000m
             : null;
+
+    /// <returns>Cost in USD of <paramref name="images"/> generated images, or null when the model has no price.</returns>
+    public decimal? CostOfImages(string? model, int images) =>
+        model is not null && Models.TryGetValue(model, out var price) ? images * price.PerImage : null;
 }

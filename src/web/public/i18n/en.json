@@ -203,6 +203,13 @@
     "remove": "Remove for good",
     "decisionNote": "Note on the decision (optional)",
     "contact": "Contact",
-    "open": "Open meme"
+    "open": "Open meme",
+    "fallbackTitle": "Fallback Illustration",
+    "fallbackHint": "For when the original cannot be used: a neutral new picture of the situation with the German line on it. Never imitates characters or styles.",
+    "fallbackCaption": "Caption (default: the key line from the transcript)",
+    "fallbackCaptionRequired": "Add a caption: this meme has no transcript.",
+    "fallbackCreate": "Create illustration",
+    "fallbackWorking": "Drawing…",
+    "useFallback": "Learners see the illustration instead of the image"
   }
 }

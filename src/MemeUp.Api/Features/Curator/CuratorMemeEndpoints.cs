@@ -21,7 +21,7 @@ public sealed record PipelineRunDto(
     string? Error, IReadOnlyList<PipelineStepDto> Steps);
 
 public sealed record MemeDetailDto(
-    Guid Id, MemeStatus Status, string? ImageUrl, string? OriginalImageUrl, string? SourceUrl, string? Attribution, string? Transcript, string? Scene,
+    Guid Id, MemeStatus Status, string? ImageUrl, string? OriginalImageUrl, string? FallbackImageUrl, bool UseFallbackIllustration, string? SourceUrl, string? Attribution, string? Transcript, string? Scene,
     MemeCard? Card, IReadOnlyList<GeneratedTask>? DraftTasks, IReadOnlyList<CriticProblem>? CriticNotes, IReadOnlyList<string> Flags,
     Guid? LevelId, string? ReviewNote, DateTimeOffset? HiddenAt, PipelineRunDto? LatestRun, uint Version);
 
@@ -100,7 +100,7 @@ internal static class CuratorMemeEndpoints
             .FirstOrDefaultAsync(ct);
 
         return new MemeDetailDto(
-            meme.Id, meme.Status, meme.ImageUrl, meme.OriginalImageUrl, meme.SourceUrl, meme.Attribution, meme.Transcript, meme.Scene, meme.Card,
+            meme.Id, meme.Status, meme.ImageUrl, meme.OriginalImageUrl, meme.FallbackImageUrl, meme.UseFallbackIllustration, meme.SourceUrl, meme.Attribution, meme.Transcript, meme.Scene, meme.Card,
             meme.DraftTasks, meme.CriticNotes, meme.Flags, meme.LevelId, meme.ReviewNote, meme.HiddenAt, run is null ? null : ToDto(run), meme.Version);
     }
 

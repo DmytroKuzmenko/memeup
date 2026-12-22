@@ -17,6 +17,10 @@ public sealed class FakeProviderHandler(string reply = "Hallo") : HttpMessageHan
 
     public TimeSpan Delay { get; set; } = TimeSpan.Zero;
 
+    /// <summary>What <c>/images/generations</c> returns: a valid 1×1 PNG.</summary>
+    public static readonly byte[] TinyPng = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+
     /// <summary>Reply text for a given request index; null falls back to the constructor's reply.</summary>
     public Func<int, string?> ReplyFor { get; set; } = _ => null;
 
@@ -34,6 +38,16 @@ public sealed class FakeProviderHandler(string reply = "Hallo") : HttpMessageHan
         if (Script(index) is { } status)
         {
             return new HttpResponseMessage(status) { Content = new StringContent("{\"error\":{\"message\":\"scripted\"}}", Encoding.UTF8, "application/json") };
+        }
+
+        if (request.RequestUri!.AbsolutePath.EndsWith("/images/generations", StringComparison.Ordinal))
+        {
+            var images = new JsonObject
+            {
+                ["created"] = 1_700_000_000,
+                ["data"] = new JsonArray(new JsonObject { ["b64_json"] = Convert.ToBase64String(TinyPng) }),
+            };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(images.ToJsonString(), Encoding.UTF8, "application/json") };
         }
 
         if (body["stream"]?.GetValue<bool>() == true)

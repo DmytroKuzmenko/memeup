@@ -38,6 +38,18 @@ public sealed class Meme : ITimestamped
     /// <summary>The image as it was fetched or uploaded, kept so a Curator can compare (ADR-0003).</summary>
     public string? OriginalImageUrl { get; set; }
 
+    /// <summary>A neutral generated picture with the caption, for when the original cannot be used (ADR-0003).</summary>
+    public string? FallbackImageUrl { get; set; }
+
+    /// <summary>The Curator's choice: learners see <see cref="FallbackImageUrl"/> instead of <see cref="ImageUrl"/>.</summary>
+    public bool UseFallbackIllustration { get; set; }
+
+    /// <summary>The image learners see.</summary>
+    public string? DisplayImageUrl => UseFallbackIllustration && FallbackImageUrl is not null ? FallbackImageUrl : ImageUrl;
+
+    /// <summary>Every stored image of this Meme (for hiding and deleting).</summary>
+    public IEnumerable<string> StoredImages => new[] { ImageUrl, OriginalImageUrl, FallbackImageUrl }.OfType<string>().Distinct(StringComparer.Ordinal);
+
     public string? Transcript { get; set; }
     public string? Scene { get; set; }
     public MemeCard? Card { get; set; }

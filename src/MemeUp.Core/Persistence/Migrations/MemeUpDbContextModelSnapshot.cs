@@ -381,6 +381,10 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.Property<string>("DraftTasks")
                         .HasColumnType("jsonb");
 
+                    b.Property<string>("FallbackImageUrl")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
                     b.PrimitiveCollection<List<string>>("Flags")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -431,6 +435,9 @@ namespace MemeUp.Core.Persistence.Migrations
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("UseFallbackIllustration")
+                        .HasColumnType("boolean");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()

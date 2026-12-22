@@ -19,7 +19,7 @@ public sealed class HiddenMedia(IMemoryCache cache, IServiceScopeFactory scopes)
             entry.Size = 1;
             await using var scope = scopes.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<MemeUpDbContext>();
-            return await db.Memes.AnyAsync(m => m.HiddenAt != null && (m.ImageUrl == url || m.OriginalImageUrl == url), ct);
+            return await db.Memes.AnyAsync(m => m.HiddenAt != null && (m.ImageUrl == url || m.OriginalImageUrl == url || m.FallbackImageUrl == url), ct);
         });
 
     public void Forget(params string?[] urls)
