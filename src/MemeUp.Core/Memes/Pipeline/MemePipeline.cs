@@ -190,7 +190,7 @@ public sealed class MemePipeline(
         {
             enhanced = await enhancer.EnhanceAsync(original.Bytes, ct);
         }
-        catch (SixLabors.ImageSharp.ImageFormatException)
+        catch (ImageDecodeException)
         {
             throw new PipelineStepException("The image could not be decoded.");
         }

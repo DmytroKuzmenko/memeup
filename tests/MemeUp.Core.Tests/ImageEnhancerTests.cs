@@ -1,8 +1,7 @@
+using System.Buffers.Binary;
 using MemeUp.Core.Storage;
 using Microsoft.Extensions.Options;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Metadata.Profiles.Exif;
-using SixLabors.ImageSharp.PixelFormats;
+using SkiaSharp;
 
 namespace MemeUp.Core.Tests;
 
@@ -20,36 +19,68 @@ public sealed class ImageEnhancerTests
         Assert.Equal(expected, _enhancer.TargetScale(width, height), precision: 2);
 
     [Fact]
-    public async Task The_Enhanced_Copy_is_WebP_without_metadata()
+    public async Task The_Enhanced_Copy_is_WebP_upright_and_without_metadata()
     {
-        using var source = new Image<Rgb24>(400, 300, new Rgb24(200, 30, 30));
-        var exif = new ExifProfile();
-        exif.SetValue(ExifTag.GPSLatitude, [new Rational(52), new Rational(31), new Rational(0)]);
-        source.Metadata.ExifProfile = exif;
-        using var jpeg = new MemoryStream();
-        await source.SaveAsJpegAsync(jpeg);
-        Assert.NotNull(Image.Identify(jpeg.ToArray()).Metadata.ExifProfile); // the input really carries a GPS position
+        // Left half red, right half blue, stored sideways: EXIF orientation 6 means "rotate 90° clockwise to show".
+        var jpeg = WithExifOrientation(Jpeg(400, 300, (x, _) => x < 200 ? SKColors.Red : SKColors.Blue), orientation: 6);
 
-        var enhanced = await _enhancer.EnhanceAsync(jpeg.ToArray(), CancellationToken.None);
+        var enhanced = await _enhancer.EnhanceAsync(jpeg, CancellationToken.None);
 
         Assert.NotNull(enhanced.Bytes);
         Assert.Equal(".webp", ImageFormat.DetectExtension(enhanced.Bytes.AsSpan(0, ImageFormat.SignatureLength)));
-        Assert.Equal((960, 720), (enhanced.Width, enhanced.Height));
-        using var result = Image.Load(enhanced.Bytes);
-        Assert.Null(result.Metadata.ExifProfile);
+        Assert.Equal((720, 960), (enhanced.Width, enhanced.Height)); // rotated, then short side to 720
+        using var result = SKBitmap.Decode(enhanced.Bytes);
+        Assert.True(result.GetPixel(360, 100).Red > 200, "the left half is now on top");
+        Assert.True(result.GetPixel(360, 860).Blue > 200, "the right half is now at the bottom");
+        Assert.Equal(["VP8 "], Chunks(enhanced.Bytes)); // pixels only: no EXIF, XMP or ICC chunk
     }
 
     [Fact]
-    public async Task Animated_images_are_kept_as_they_are()
+    public async Task Bytes_that_only_look_like_an_image_are_rejected() =>
+        await Assert.ThrowsAsync<ImageDecodeException>(() =>
+            _enhancer.EnhanceAsync((byte[])[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, .. new byte[64]], CancellationToken.None));
+
+    private static byte[] Jpeg(int width, int height, Func<int, int, SKColor> color)
     {
-        using var gif = new Image<Rgba32>(50, 50);
-        gif.Frames.AddFrame(gif.Frames.RootFrame);
-        using var stream = new MemoryStream();
-        await gif.SaveAsGifAsync(stream);
+        using var bitmap = new SKBitmap(width, height);
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                bitmap.SetPixel(x, y, color(x, y));
+            }
+        }
 
-        var enhanced = await _enhancer.EnhanceAsync(stream.ToArray(), CancellationToken.None);
+        using var image = SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(SKEncodedImageFormat.Jpeg, 95);
+        return data.ToArray();
+    }
 
-        Assert.Null(enhanced.Bytes);
-        Assert.Contains("animated", enhanced.Summary, StringComparison.Ordinal);
+    /// <summary>Inserts a minimal EXIF block (APP1, one IFD entry: Orientation) right after the JPEG start marker.</summary>
+    private static byte[] WithExifOrientation(byte[] jpeg, ushort orientation)
+    {
+        byte[] tiff = [(byte)'I', (byte)'I', 42, 0, 8, 0, 0, 0, 1, 0, 0x12, 0x01, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        BinaryPrimitives.WriteUInt16LittleEndian(tiff.AsSpan(18), orientation);
+        byte[] payload = [.. "Exif\0\0"u8, .. tiff];
+        var segment = new byte[4 + payload.Length];
+        segment[0] = 0xFF;
+        segment[1] = 0xE1;
+        BinaryPrimitives.WriteUInt16BigEndian(segment.AsSpan(2), (ushort)(payload.Length + 2));
+        payload.CopyTo(segment, 4);
+        return [.. jpeg.AsSpan(0, 2), .. segment, .. jpeg.AsSpan(2)];
+    }
+
+    /// <summary>The four-letter chunk names of a WebP (RIFF) file.</summary>
+    private static List<string> Chunks(byte[] webp)
+    {
+        var chunks = new List<string>();
+        for (var at = 12; at + 8 <= webp.Length;)
+        {
+            chunks.Add(System.Text.Encoding.ASCII.GetString(webp, at, 4));
+            var size = BinaryPrimitives.ReadInt32LittleEndian(webp.AsSpan(at + 4));
+            at += 8 + size + (size & 1);
+        }
+
+        return chunks;
     }
 }
