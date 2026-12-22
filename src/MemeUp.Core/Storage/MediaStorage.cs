@@ -37,6 +37,9 @@ public interface IMediaStorage
 
     /// <summary>Reads a stored file back by its public URL (<c>/media/…</c>); null if it is not ours or missing.</summary>
     Task<(byte[] Bytes, string ContentType)?> ReadAsync(string url, CancellationToken ct);
+
+    /// <summary>Deletes a stored file by its public URL. Returns false if it is not ours or already gone.</summary>
+    bool Delete(string url);
 }
 
 public sealed class LocalMediaStorage(IOptions<MediaOptions> options) : IMediaStorage
@@ -93,25 +96,43 @@ public sealed class LocalMediaStorage(IOptions<MediaOptions> options) : IMediaSt
     public async Task<(byte[] Bytes, string ContentType)?> ReadAsync(string url, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(url);
+        var path = PathFor(url);
+        if (path is null || !File.Exists(path))
+        {
+            return null;
+        }
+
+        return (await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false), ImageFormat.ContentTypeFor(Path.GetExtension(path)));
+    }
+
+    public bool Delete(string url)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        var path = PathFor(url);
+        if (path is null || !File.Exists(path))
+        {
+            return false;
+        }
+
+        File.Delete(path);
+        return true;
+    }
+
+    /// <summary>The file behind a public URL; null unless it is a plain content-addressed name (no directories, no traversal).</summary>
+    public string? PathFor(string url)
+    {
         var prefix = _options.PublicPath.TrimEnd('/') + "/";
         if (!url.StartsWith(prefix, StringComparison.Ordinal))
         {
             return null;
         }
 
-        // Only plain content-addressed names: no directories, no traversal.
         var fileName = url[prefix.Length..];
         if (fileName.Length == 0 || fileName != Path.GetFileName(fileName) || fileName.Contains("..", StringComparison.Ordinal))
         {
             return null;
         }
 
-        var path = Path.Combine(RootPath, fileName);
-        if (!File.Exists(path))
-        {
-            return null;
-        }
-
-        return (await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false), ImageFormat.ContentTypeFor(Path.GetExtension(fileName)));
+        return Path.Combine(RootPath, fileName);
     }
 }

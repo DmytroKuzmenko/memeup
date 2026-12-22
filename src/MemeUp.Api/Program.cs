@@ -3,6 +3,7 @@ using MemeUp.Api.Features.Auth;
 using MemeUp.Api.Features.Curator;
 using MemeUp.Api.Features.Game;
 using MemeUp.Api.Features.System;
+using MemeUp.Api.Features.Takedown;
 using MemeUp.Api.Infrastructure;
 using MemeUp.AI.Routing;
 using MemeUp.Core.Persistence;
@@ -46,6 +47,7 @@ api.MapSystemEndpoints();
 api.MapAuthEndpoints();
 api.MapGameEndpoints();
 api.MapCuratorEndpoints();
+api.MapTakedownEndpoints();
 
 app.MapDefaultEndpoints();
 

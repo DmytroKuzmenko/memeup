@@ -79,7 +79,7 @@ internal static class ThemeQueries
     private static IQueryable<LevelStatsRow> LevelStats(IQueryable<Level> levels, MemeUpDbContext db, Guid learnerId) =>
         levels.AsNoTracking().Select(l => new LevelStatsRow(
             l.Id, l.ThemeId, l.Name, l.ImageUrl, l.HeaderText, l.OrderIndex,
-            l.Tasks.Where(t => t.Status == PublishStatus.Published).Sum(t => t.PointsAttempt1),
+            l.Tasks.AsQueryable().Where(PlayableTasks.Filter(db.Memes)).Sum(t => t.PointsAttempt1),
             db.LevelProgress
                 .Where(p => p.LevelId == l.Id && p.LearnerId == learnerId)
                 .Select(p => new LevelProgressRow(p.Status, p.BestScore))

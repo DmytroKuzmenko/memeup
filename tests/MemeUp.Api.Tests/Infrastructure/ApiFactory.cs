@@ -155,6 +155,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting($"ConnectionStrings:{DatabaseRegistration.ConnectionName}", _postgres.GetConnectionString());
         builder.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-0123456789abcdef");
         builder.UseSetting("RateLimiting:AuthPermitPerMinute", "100000");
+        builder.UseSetting("RateLimiting:TakedownPerHour", "100000");
         builder.UseSetting("Media:RootPath", MediaRoot);
 
         builder.ConfigureTestServices(services =>

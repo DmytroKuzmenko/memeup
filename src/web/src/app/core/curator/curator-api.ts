@@ -11,7 +11,10 @@ import type {
   MemeDetailDto,
   MemeStatus,
   MemeSummaryDto,
+  ResolvedTakedownDto,
+  ResolveTakedownRequest,
   SubmitMemeRequest,
+  TakedownDto,
   ThemeDto,
   ThemeRequest,
 } from '../api/generated';
@@ -48,6 +51,25 @@ export class CuratorApi {
 
   reject(id: string, note: string | null, version: number): Observable<MemeDetailDto> {
     return this.http.post<MemeDetailDto>(`/api/curator/memes/${id}/reject`, { note, version });
+  }
+
+  takedowns(): Observable<TakedownDto[]> {
+    return this.http.get<TakedownDto[]>('/api/curator/takedowns');
+  }
+
+  resolveTakedown(
+    memeId: string,
+    request: ResolveTakedownRequest,
+  ): Observable<ResolvedTakedownDto> {
+    return this.http.post<ResolvedTakedownDto>(
+      `/api/curator/memes/${memeId}/takedown/resolve`,
+      request,
+    );
+  }
+
+  /** A Meme's image through the API, so hidden Memes stay visible to Curators (the public media path refuses them). */
+  memeImage(memeId: string): Observable<Blob> {
+    return this.http.get(`/api/curator/memes/${memeId}/image`, { responseType: 'blob' });
   }
 
   upload(file: File): Observable<MediaDto> {

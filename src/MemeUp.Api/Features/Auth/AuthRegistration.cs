@@ -54,6 +54,7 @@ public static class AuthRegistration
             .AddPolicy(CuratorPolicy, p => p.RequireRole(Roles.Curator));
 
         var permitPerMinute = configuration.GetValue("RateLimiting:AuthPermitPerMinute", 10);
+        var takedownsPerHour = configuration.GetValue("RateLimiting:TakedownPerHour", 5);
         services.AddRateLimiter(o =>
         {
             o.AddAiPolicies(configuration);
@@ -61,6 +62,10 @@ public static class AuthRegistration
             o.AddPolicy(AuthEndpoints.RateLimitPolicy, http => RateLimitPartition.GetFixedWindowLimiter(
                 ClientIp.For(http),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = permitPerMinute, Window = TimeSpan.FromMinutes(1) }));
+
+            o.AddPolicy(Takedown.TakedownEndpoints.RateLimitPolicy, http => RateLimitPartition.GetFixedWindowLimiter(
+                ClientIp.For(http),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = takedownsPerHour, Window = TimeSpan.FromHours(1) }));
 
             o.OnRejected = async (context, ct) =>
             {

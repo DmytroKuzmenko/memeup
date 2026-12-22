@@ -17,6 +17,7 @@ import { AnswerDraft, EMPTY_DRAFT, toRequest } from './task/answer';
 import { ChoiceTask } from './task/choice-task';
 import { GapFillTask } from './task/gap-fill-task';
 import { MatchingTask } from './task/matching-task';
+import { ReportMeme } from './report-meme';
 
 type Phase = 'loading' | 'intro' | 'task' | 'feedback' | 'completed' | 'error';
 
@@ -34,6 +35,7 @@ type Phase = 'loading' | 'intro' | 'task' | 'feedback' | 'completed' | 'error';
     GapFillTask,
     AnagramTask,
     MatchingTask,
+    ReportMeme,
   ],
   templateUrl: './level-player.page.html',
 })
@@ -72,6 +74,17 @@ export class LevelPlayerPage implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.loadIntro();
+  }
+
+  /** Memes reported in this session: their image disappears right away, as it does for everyone else. */
+  private readonly hiddenMemes = signal<ReadonlySet<string>>(new Set());
+
+  protected isHidden(memeId: string | null | undefined): boolean {
+    return !!memeId && this.hiddenMemes().has(memeId);
+  }
+
+  protected markHidden(memeId: string): void {
+    this.hiddenMemes.update((ids) => new Set([...ids, memeId]));
   }
 
   /** Fallback label for a Meme Source without attribution text, e.g. "reddit.com". */

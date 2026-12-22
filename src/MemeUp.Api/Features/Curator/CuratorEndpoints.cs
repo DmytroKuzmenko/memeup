@@ -10,8 +10,12 @@ namespace MemeUp.Api.Features.Curator;
 
 public static class CuratorEndpoints
 {
-    public static IServiceCollection AddCurator(this IServiceCollection services, IConfiguration configuration) =>
-        services.AddMemePipeline(configuration); // media storage, image fetcher, pipeline dispatcher
+    public static IServiceCollection AddCurator(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddMemoryCache(o => o.SizeLimit = 10_000);
+        services.AddSingleton<HiddenMedia>();
+        return services.AddMemePipeline(configuration); // media storage, image fetcher, pipeline dispatcher
+    }
 
     public static RouteGroupBuilder MapCuratorEndpoints(this RouteGroupBuilder api)
     {
@@ -48,6 +52,10 @@ public static class CuratorEndpoints
         curator.MapPut("/memes/{memeId:guid}/draft", CuratorReviewEndpoints.EditDraft);
         curator.MapPost("/memes/{memeId:guid}/approve", CuratorReviewEndpoints.Approve);
         curator.MapPost("/memes/{memeId:guid}/reject", CuratorReviewEndpoints.Reject);
+        curator.MapGet("/memes/{memeId:guid}/image", CuratorTakedownEndpoints.Image);
+
+        curator.MapGet("/takedowns", CuratorTakedownEndpoints.List);
+        curator.MapPost("/memes/{memeId:guid}/takedown/resolve", CuratorTakedownEndpoints.Resolve);
 
         // Bearer-token API: no cookies, so antiforgery tokens add nothing here.
         curator.MapPost("/media", CuratorMediaEndpoints.Upload).DisableAntiforgery();
@@ -55,7 +63,10 @@ public static class CuratorEndpoints
         return api;
     }
 
-    /// <summary>Serves stored media. File names are content hashes, so responses are immutable.</summary>
+    /// <summary>
+    /// Serves stored media, except images of hidden Memes. Files are content-addressed, but responses are cached for
+    /// ten minutes only, not forever: a takedown has to reach browsers and the CDN within that time.
+    /// </summary>
     public static IApplicationBuilder UseMedia(this IApplicationBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
@@ -64,13 +75,27 @@ public static class CuratorEndpoints
         var options = app.ApplicationServices.GetRequiredService<IOptions<MediaOptions>>().Value;
         Directory.CreateDirectory(storage.RootPath);
 
+        app.Use(async (context, next) =>
+        {
+            var path = context.Request.Path;
+            if (path.StartsWithSegments(options.PublicPath)
+                && await context.RequestServices.GetRequiredService<HiddenMedia>().IsHiddenAsync(path.Value!, context.RequestAborted))
+            {
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                context.Response.Headers[HeaderNames.CacheControl] = "no-store";
+                return;
+            }
+
+            await next(context);
+        });
+
         return app.UseStaticFiles(new StaticFileOptions
         {
             FileProvider = new PhysicalFileProvider(storage.RootPath),
             RequestPath = options.PublicPath,
             OnPrepareResponse = ctx =>
             {
-                ctx.Context.Response.Headers[HeaderNames.CacheControl] = "public, max-age=31536000, immutable";
+                ctx.Context.Response.Headers[HeaderNames.CacheControl] = "public, max-age=600";
                 ctx.Context.Response.Headers[HeaderNames.XContentTypeOptions] = "nosniff";
             },
         });

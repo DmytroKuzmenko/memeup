@@ -21,7 +21,8 @@ internal sealed class LevelRunner(MemeUpDbContext db, TimeProvider clock, IOptio
     public async Task<List<TaskItem>> LoadPublishedTasksAsync(Guid levelId, CancellationToken ct)
     {
         var tasks = await db.Tasks
-            .Where(t => t.LevelId == levelId && t.Status == PublishStatus.Published)
+            .Where(t => t.LevelId == levelId)
+            .Where(PlayableTasks.Filter(db.Memes))
             .ToListAsync(ct);
 
         return [.. tasks.OrderBy(t => t.OrderIndex).ThenBy(t => t.CreatedAt)];
