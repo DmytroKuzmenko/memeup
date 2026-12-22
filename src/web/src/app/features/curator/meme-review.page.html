@@ -1,0 +1,316 @@
+<section *transloco="let t" class="space-y-6">
+  <a routerLink="/curator" class="text-sm text-muted hover:text-ink"
+    >← {{ t('curator.queueTitle') }}</a
+  >
+
+  @if (meme(); as m) {
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <!-- What the Pipeline saw and did -->
+      <div class="space-y-4">
+        <div class="card space-y-3 p-3">
+          @if (m.imageUrl) {
+            <img [src]="m.imageUrl" alt="" class="max-h-96 w-full rounded-xl object-contain" />
+          }
+          <p class="text-sm">
+            <span class="font-semibold" data-testid="meme-status">{{
+              t('curator.status.' + m.status)
+            }}</span>
+            @if (m.attribution) {
+              · {{ m.attribution }}
+            }
+            @if (m.sourceUrl) {
+              ·
+              <a [href]="m.sourceUrl" target="_blank" rel="noopener noreferrer" class="underline">{{
+                t('game.source')
+              }}</a>
+            }
+          </p>
+          <app-flag-chips [flags]="m.flags" />
+          @if (m.transcript) {
+            <blockquote class="rounded-lg bg-paper p-3 text-sm italic">
+              {{ m.transcript }}
+            </blockquote>
+          }
+          @if (m.reviewNote) {
+            <p class="text-sm text-muted">{{ t('curator.reviewNote') }}: {{ m.reviewNote }}</p>
+          }
+        </div>
+
+        @if (m.latestRun; as run) {
+          <div class="card space-y-2" data-testid="pipeline-steps">
+            <h2 class="font-semibold">
+              {{ t('curator.pipeline') }} · {{ t('curator.run.' + run.status) }}
+            </h2>
+            <ol class="space-y-2">
+              @for (step of run.steps; track $index) {
+                <li class="flex gap-2 text-sm" [attr.data-step]="step.name">
+                  <span aria-hidden="true">{{
+                    step.status === 'Succeeded' ? '✅' : step.status === 'Failed' ? '❌' : '⏳'
+                  }}</span>
+                  <div class="min-w-0">
+                    <p>
+                      <span class="font-mono">{{ step.name }}</span>
+                      <span class="text-muted">· {{ duration(step) }}</span>
+                    </p>
+                    @if (step.detail) {
+                      <p class="text-muted">{{ step.detail }}</p>
+                    }
+                    @if (step.error) {
+                      <p class="text-danger">{{ step.error }}</p>
+                    }
+                  </div>
+                </li>
+              } @empty {
+                <li class="text-sm text-muted">{{ t('curator.queued') }}</li>
+              }
+            </ol>
+            @if (m.status === 'Failed') {
+              <button type="button" class="btn-ghost text-sm" [disabled]="busy()" (click)="retry()">
+                {{ t('curator.retry') }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (m.criticNotes?.length) {
+          <div class="card space-y-2 border-accent">
+            <h2 class="font-semibold">{{ t('curator.criticNotes') }}</h2>
+            <ul class="list-disc space-y-1 pl-5 text-sm">
+              @for (note of m.criticNotes; track $index) {
+                <li>
+                  <span class="font-mono">{{ note.target }}</span>: {{ note.issue }}
+                  <span class="text-muted">→ {{ note.fix }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+
+      <!-- The teaching content, editable while in review -->
+      @if (card(); as c) {
+        <div class="space-y-4">
+          <div class="card space-y-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="font-semibold">Meme Card</h2>
+              <label class="ml-auto flex items-center gap-2 text-sm"
+                >CEFR
+                <select
+                  class="rounded-lg border border-line bg-surface px-2 py-1"
+                  [(ngModel)]="c.cefrLevel"
+                  [disabled]="!editable()"
+                >
+                  @for (level of ['A2', 'B1', 'B2', 'C1']; track level) {
+                    <option [value]="level">{{ level }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            <div class="flex gap-2 text-sm" role="tablist">
+              @for (lang of ['en', 'uk', 'de']; track lang) {
+                <button
+                  type="button"
+                  role="tab"
+                  class="rounded-lg border border-line px-2 py-1"
+                  [class.bg-accent]="language() === lang"
+                  (click)="language.set($any(lang))"
+                >
+                  {{ lang }}
+                </button>
+              }
+            </div>
+            @for (lang of [language()]; track lang) {
+              <label class="block text-sm"
+                >{{ t('curator.translation') }}
+                <textarea
+                  class="field mt-1"
+                  rows="2"
+                  [(ngModel)]="$any(c)[lang].translation"
+                  [disabled]="!editable()"
+                ></textarea>
+              </label>
+              <label class="block text-sm"
+                >{{ t('curator.humour') }}
+                <textarea
+                  class="field mt-1"
+                  rows="4"
+                  [(ngModel)]="$any(c)[lang].humour"
+                  [disabled]="!editable()"
+                  data-testid="humour"
+                ></textarea>
+              </label>
+              <label class="block text-sm"
+                >Kulturnotiz
+                <textarea
+                  class="field mt-1"
+                  rows="2"
+                  [(ngModel)]="$any(c)[lang].kulturnotiz"
+                  [disabled]="!editable()"
+                ></textarea>
+              </label>
+            }
+            <label class="block text-sm"
+              >{{ t('curator.grammar') }}
+              <input class="field mt-1" [(ngModel)]="c.grammarFocus" [disabled]="!editable()" />
+            </label>
+            <div class="text-sm">
+              <p class="mb-1">{{ t('curator.vocabulary') }}</p>
+              @for (item of c.vocabulary; track $index) {
+                <div class="mb-1 grid grid-cols-2 gap-2">
+                  <input class="field" [(ngModel)]="item.term" [disabled]="!editable()" />
+                  <input class="field" [(ngModel)]="item.meaning" [disabled]="!editable()" />
+                </div>
+              }
+            </div>
+            @for (e of fieldErrors('card'); track e) {
+              <p class="field-error">{{ e }}</p>
+            }
+          </div>
+
+          <div class="card space-y-3" data-testid="draft-tasks">
+            <h2 class="font-semibold">
+              {{ t('curator.tasks') }} ({{ selectedCount() }}/{{ tasks().length }})
+            </h2>
+            @for (task of tasks(); track $index; let i = $index) {
+              <fieldset
+                class="space-y-2 rounded-xl border border-line p-3"
+                [class.opacity-50]="!task.include"
+              >
+                <legend class="flex items-center gap-2 px-1 text-sm">
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="task.include"
+                    [disabled]="!editable()"
+                    [attr.aria-label]="t('curator.keepTask')"
+                  />
+                  <span class="font-mono">[{{ i }}] {{ task.type }}</span>
+                </legend>
+                <input class="field" [(ngModel)]="task.prompt" [disabled]="!editable()" />
+                @for (option of task.options; track $index) {
+                  <div class="flex items-center gap-2 text-sm">
+                    @if (task.type === 'TextChoice') {
+                      <input
+                        type="checkbox"
+                        [(ngModel)]="option.isCorrect"
+                        [disabled]="!editable()"
+                        [attr.aria-label]="t('curator.correct')"
+                      />
+                    }
+                    <input class="field" [(ngModel)]="option.label" [disabled]="!editable()" />
+                    @if (task.type !== 'TextChoice') {
+                      <input
+                        class="field"
+                        [(ngModel)]="option.correctAnswer"
+                        [disabled]="!editable()"
+                        [placeholder]="t('curator.answer')"
+                      />
+                    }
+                  </div>
+                }
+                <textarea
+                  class="field"
+                  rows="2"
+                  [(ngModel)]="task.explanation"
+                  [disabled]="!editable()"
+                ></textarea>
+              </fieldset>
+            }
+            @for (e of fieldErrors('draftTasks'); track e) {
+              <p class="field-error">{{ e }}</p>
+            }
+          </div>
+
+          @if (editable()) {
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                class="btn-ghost"
+                [disabled]="busy()"
+                (click)="saveDraft()"
+                data-testid="save-draft"
+              >
+                {{ t('curator.save') }}
+              </button>
+              @if (saved()) {
+                <span class="text-sm text-success">✓ {{ t('curator.saved') }}</span>
+              }
+            </div>
+
+            <div class="card space-y-3" data-testid="approve-panel">
+              <h2 class="font-semibold">{{ t('curator.approveTitle') }}</h2>
+              <div class="grid gap-2 sm:grid-cols-2">
+                <select
+                  class="field"
+                  [ngModel]="themeId"
+                  (ngModelChange)="chooseTheme($event)"
+                  data-testid="approve-theme"
+                >
+                  <option value="">{{ t('curator.chooseTheme') }}</option>
+                  @for (theme of themes(); track theme.id) {
+                    <option [value]="theme.id">{{ theme.name }}</option>
+                  }
+                </select>
+                <select
+                  class="field"
+                  [(ngModel)]="levelId"
+                  [disabled]="!themeId"
+                  data-testid="approve-level"
+                >
+                  <option value="">{{ t('curator.newLevel') }}</option>
+                  @for (level of levels(); track level.id) {
+                    <option [value]="level.id">{{ level.name }}</option>
+                  }
+                </select>
+              </div>
+              @if (themeId && !levelId) {
+                <input
+                  class="field"
+                  [(ngModel)]="newLevelName"
+                  [placeholder]="t('curator.newLevelName')"
+                  data-testid="new-level-name"
+                />
+              }
+              <label class="flex items-center gap-2 text-sm"
+                ><input type="checkbox" [(ngModel)]="publish" />
+                {{ t('curator.publishNow') }}</label
+              >
+              <button
+                type="button"
+                class="btn-primary"
+                data-testid="approve"
+                [disabled]="
+                  busy() || !themeId || (!levelId && !newLevelName.trim()) || selectedCount() === 0
+                "
+                (click)="approve()"
+              >
+                {{ t('curator.approve', { n: selectedCount() }) }}
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (m.status === 'ReadyForReview' || m.status === 'Failed') {
+      <div class="card flex flex-col gap-2 sm:flex-row">
+        <input
+          class="field"
+          [(ngModel)]="rejectNote"
+          [placeholder]="t('curator.rejectReason')"
+          maxlength="1000"
+        />
+        <button type="button" class="btn-ghost text-danger" [disabled]="busy()" (click)="reject()">
+          {{ t('curator.reject') }}
+        </button>
+      </div>
+    }
+
+    @if (problem(); as p) {
+      @if (p.code !== 'validation') {
+        <p class="field-error" role="alert">{{ t('errors.' + p.code) }}</p>
+      }
+    }
+  } @else {
+    <p class="text-muted">{{ t('common.loading') }}</p>
+  }
+</section>
