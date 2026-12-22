@@ -1680,6 +1680,18 @@
           "version": {
             "type": "integer",
             "format": "uint32"
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1690,6 +1702,8 @@
           "headerText",
           "imageUrl",
           "imageSourceUrl",
+          "memeId",
+          "attribution",
           "options",
           "matchTargets",
           "orderIndex",
@@ -1719,6 +1733,19 @@
             ]
           },
           "imageSourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "memeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "attribution": {
             "type": [
               "null",
               "string"
@@ -2260,6 +2287,7 @@
           "id",
           "status",
           "imageUrl",
+          "originalImageUrl",
           "sourceUrl",
           "attribution",
           "transcript",
@@ -2283,6 +2311,12 @@
             "$ref": "#/components/schemas/MemeStatus"
           },
           "imageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "originalImageUrl": {
             "type": [
               "null",
               "string"

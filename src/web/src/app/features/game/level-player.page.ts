@@ -74,6 +74,15 @@ export class LevelPlayerPage implements OnInit {
     await this.loadIntro();
   }
 
+  /** Fallback label for a Meme Source without attribution text, e.g. "reddit.com". */
+  protected sourceHost(url: string): string {
+    try {
+      return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+      return url;
+    }
+  }
+
   protected async begin(): Promise<void> {
     const intro = this.intro();
     await this.run(() =>

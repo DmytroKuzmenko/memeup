@@ -149,8 +149,12 @@ internal sealed class LevelRunner(MemeUpDbContext db, TimeProvider clock, IOptio
             Random.Shared.Shuffle(options);
         }
 
+        var attribution = next.MemeId is { } memeId
+            ? await db.Memes.Where(m => m.Id == memeId).Select(m => m.Attribution).FirstOrDefaultAsync(ct)
+            : null;
+
         var task = new GameTask(
-            next.Id, next.Type, next.HeaderText, next.ImageUrl, next.ImageSourceUrl, options, matchTargets,
+            next.Id, next.Type, next.HeaderText, next.ImageUrl, next.ImageSourceUrl, next.MemeId, attribution, options, matchTargets,
             next.OrderIndex, timeLimit, attempt.AttemptNumber, attempt.Token);
 
         return new TaskDelivery(level.Id, DeliveryStatus.TaskReady, task, Snapshot(tasks, taskProgress));

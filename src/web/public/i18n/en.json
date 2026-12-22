@@ -178,6 +178,9 @@
       "injection": "Injection attempt?",
       "critic": "Critic unresolved",
       "other": "Flag"
-    }
+    },
+    "enhancedCopy": "Enhanced Copy",
+    "original": "Original",
+    "sourceRequired": "Add a link to the Meme Source before approving."
   }
 }

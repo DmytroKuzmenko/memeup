@@ -27,8 +27,10 @@ public sealed record TaskDelivery(Guid LevelId, DeliveryStatus Status, GameTask?
 /// Matching only: the right-hand values, shuffled and de-duplicated, so the Learner can pair them with
 /// <paramref name="Options"/> without the response revealing which belongs to which.
 /// </param>
+/// <param name="MemeId">The Meme the Task is about, for attribution and "Melden / Entfernen"; null for hand-made Tasks.</param>
+/// <param name="Attribution">Who made the Meme, shown with <paramref name="ImageSourceUrl"/>.</param>
 public sealed record GameTask(
-    Guid Id, TaskType Type, string? HeaderText, string? ImageUrl, string? ImageSourceUrl,
+    Guid Id, TaskType Type, string? HeaderText, string? ImageUrl, string? ImageSourceUrl, Guid? MemeId, string? Attribution,
     IReadOnlyList<GameTaskOption> Options, IReadOnlyList<string>? MatchTargets,
     int OrderIndex, int? TimeLimitSec, int AttemptNumber, Guid AttemptToken);
 

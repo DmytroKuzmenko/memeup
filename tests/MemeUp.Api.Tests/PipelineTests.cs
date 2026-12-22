@@ -59,7 +59,7 @@ public sealed class PipelineTests : IDisposable
         Assert.Equal(MemeStatus.ReadyForReview, meme.Status);
         Assert.Equal("Wenn der Zug pünktlich kommt", meme.Transcript);
         Assert.Equal(("B1", "pünktlich"), (meme.Card!.CefrLevel, meme.Card.Vocabulary[0].Term));
-        Assert.Equal(["fetch", "analyze", "moderate", "card", "tasks", "critic"], meme.LatestRun!.Steps.Select(s => s.Name));
+        Assert.Equal(["fetch", "enhance", "analyze", "moderate", "card", "tasks", "critic"], meme.LatestRun!.Steps.Select(s => s.Name));
         Assert.Empty(meme.Flags);
         Assert.Empty(meme.CriticNotes!);
         Assert.Equal([TaskType.TextChoice, TaskType.GapFill, TaskType.Matching], meme.DraftTasks!.Select(t => t.Type));
@@ -75,7 +75,7 @@ public sealed class PipelineTests : IDisposable
         await DrainQueueAsync();
 
         var vision = _api.Analysis.Calls.Last();
-        Assert.Contains(vision[^1].Contents, c => c is DataContent { MediaType: "image/png" });
+        Assert.Contains(vision[^1].Contents, c => c is DataContent { MediaType: "image/webp" }); // the Enhanced Copy
         var card = string.Join("\n", _api.Cards.Calls.Last().Select(m => m.Text));
         Assert.Contains("Wenn der Zug pünktlich kommt", card, StringComparison.Ordinal);
         Assert.Contains("Loriot", card, StringComparison.Ordinal);
@@ -101,6 +101,40 @@ public sealed class PipelineTests : IDisposable
     }
 
     [Fact]
+    public async Task The_pipeline_stores_an_Enhanced_Copy_and_keeps_the_original()
+    {
+        var (curator, id) = await SubmitUploadedAsync();
+        var uploaded = (await GetAsync(curator, id)).ImageUrl;
+
+        await DrainQueueAsync();
+        var meme = await GetAsync(curator, id);
+
+        Assert.Equal(uploaded, meme.OriginalImageUrl);
+        Assert.EndsWith(".webp", meme.ImageUrl, StringComparison.Ordinal);
+        Assert.Contains("1×1 → 3×3, upscaled 3.0×", meme.LatestRun!.Steps.Single(s => s.Name == "enhance").Detail, StringComparison.Ordinal);
+        var stored = await curator.GetAsync(meme.ImageUrl);
+        Assert.Equal("image/webp", stored.Content.Headers.ContentType!.MediaType);
+    }
+
+    [Fact]
+    public async Task An_image_that_cannot_be_decoded_fails_before_any_model_call()
+    {
+        var curator = await _api.SignInAsCuratorAsync();
+        byte[] broken = [.. TestImages.TinyPng.Take(16), .. new byte[64]]; // PNG signature, garbage body
+        var image = await GameClient.ReadAsync<MediaDto>(await CuratorTests.Upload(curator, broken, "broken.png"));
+        var submitted = await GameClient.ReadAsync<MemeSummaryDto>(await curator.PostAsJsonAsync(
+            "/api/curator/memes", new SubmitMemeRequest(null, image.Url, null), GameClient.Json));
+        var visionCalls = _api.Analysis.Calls.Count;
+
+        await DrainQueueAsync();
+        var failed = await GetAsync(curator, submitted.Id);
+
+        Assert.Equal(MemeStatus.Failed, failed.Status);
+        Assert.Equal("The image could not be decoded.", failed.LatestRun!.Error);
+        Assert.Equal(visionCalls, _api.Analysis.Calls.Count);
+    }
+
+    [Fact]
     public async Task A_non_meme_fails_with_a_reason_and_can_be_retried()
     {
         var (curator, id) = await SubmitUploadedAsync();
@@ -111,7 +145,7 @@ public sealed class PipelineTests : IDisposable
 
         Assert.Equal(MemeStatus.Failed, failed.Status);
         Assert.Contains("does not look like a meme", failed.LatestRun!.Error, StringComparison.Ordinal);
-        Assert.Equal(["fetch", "analyze"], failed.LatestRun.Steps.Select(s => s.Name));
+        Assert.Equal(["fetch", "enhance", "analyze"], failed.LatestRun.Steps.Select(s => s.Name));
 
         _api.Analysis.Reset();
         Assert.Equal(HttpStatusCode.Accepted, (await curator.PostAsync($"/api/curator/memes/{id}/retry", null)).StatusCode);
@@ -228,7 +262,7 @@ public sealed class PipelineTests : IDisposable
 
         Assert.Equal(MemeStatus.Rejected, meme.Status);
         Assert.Contains("moderation:high:hate", meme.Flags);
-        Assert.Equal(["fetch", "analyze", "moderate"], meme.LatestRun!.Steps.Select(s => s.Name));
+        Assert.Equal(["fetch", "enhance", "analyze", "moderate"], meme.LatestRun!.Steps.Select(s => s.Name));
         Assert.Contains("Dehumanises", meme.LatestRun.Steps[^1].Detail, StringComparison.Ordinal);
         Assert.Empty(_api.Cards.Calls); // no money spent on a meme that will never be shown
     }
@@ -293,7 +327,7 @@ public sealed class PipelineTests : IDisposable
         await DrainQueueAsync();
         var meme = await GetAsync(curator, id);
 
-        Assert.Equal(["card", "tasks", "critic", "revise", "recheck"], meme.LatestRun!.Steps.Skip(3).Select(s => s.Name));
+        Assert.Equal(["card", "tasks", "critic", "revise", "recheck"], meme.LatestRun!.Steps.Skip(4).Select(s => s.Name));
         var rewrite = _api.Cards.Calls.Last()[^1].Text;
         Assert.Contains("A reviewer found these problems", rewrite, StringComparison.Ordinal);
         Assert.Contains("invents a statistic", rewrite, StringComparison.Ordinal);

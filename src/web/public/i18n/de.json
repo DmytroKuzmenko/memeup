@@ -178,6 +178,9 @@
       "injection": "Injection-Versuch?",
       "critic": "Kritik offen",
       "other": "Hinweis"
-    }
+    },
+    "enhancedCopy": "Verbesserte Kopie",
+    "original": "Original",
+    "sourceRequired": "Vor der Freigabe einen Link zur Quelle angeben."
   }
 }

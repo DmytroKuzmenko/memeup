@@ -21,7 +21,7 @@ public sealed record PipelineRunDto(
     string? Error, IReadOnlyList<PipelineStepDto> Steps);
 
 public sealed record MemeDetailDto(
-    Guid Id, MemeStatus Status, string? ImageUrl, string? SourceUrl, string? Attribution, string? Transcript, string? Scene,
+    Guid Id, MemeStatus Status, string? ImageUrl, string? OriginalImageUrl, string? SourceUrl, string? Attribution, string? Transcript, string? Scene,
     MemeCard? Card, IReadOnlyList<GeneratedTask>? DraftTasks, IReadOnlyList<CriticProblem>? CriticNotes, IReadOnlyList<string> Flags,
     Guid? LevelId, string? ReviewNote, PipelineRunDto? LatestRun, uint Version);
 
@@ -39,7 +39,7 @@ internal static class CuratorMemeEndpoints
             errors["sourceUrl"] = ["SourceOrImageRequired"];
         }
 
-        if (hasSource && !(Uri.TryCreate(request.SourceUrl, UriKind.Absolute, out var source) && source.Scheme is "http" or "https"))
+        if (hasSource && !MemeSource.IsValidUrl(request.SourceUrl))
         {
             errors["sourceUrl"] = ["InvalidUrl"];
         }
@@ -49,7 +49,7 @@ internal static class CuratorMemeEndpoints
             errors["imageUrl"] = ["MustBeUploadedMedia"];
         }
 
-        if (request.Attribution is { Length: > 500 })
+        if (request.Attribution is { Length: > MemeSource.MaxAttributionLength })
         {
             errors["attribution"] = ["TooLong"];
         }
@@ -100,7 +100,7 @@ internal static class CuratorMemeEndpoints
             .FirstOrDefaultAsync(ct);
 
         return new MemeDetailDto(
-            meme.Id, meme.Status, meme.ImageUrl, meme.SourceUrl, meme.Attribution, meme.Transcript, meme.Scene, meme.Card,
+            meme.Id, meme.Status, meme.ImageUrl, meme.OriginalImageUrl, meme.SourceUrl, meme.Attribution, meme.Transcript, meme.Scene, meme.Card,
             meme.DraftTasks, meme.CriticNotes, meme.Flags, meme.LevelId, meme.ReviewNote, run is null ? null : ToDto(run), meme.Version);
     }
 

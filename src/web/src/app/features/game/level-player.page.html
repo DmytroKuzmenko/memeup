@@ -88,13 +88,17 @@
             <figure class="overflow-hidden rounded-2xl border border-line bg-surface">
               <img [src]="current.imageUrl" alt="" class="max-h-96 w-full object-contain" />
               @if (current.imageSourceUrl) {
-                <figcaption class="px-3 py-2 text-right text-xs text-muted">
+                <figcaption
+                  class="px-3 py-2 text-right text-xs text-muted"
+                  data-testid="attribution"
+                >
+                  {{ t('game.source') }}:
                   <a
                     [href]="current.imageSourceUrl"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="underline"
-                    >{{ t('game.source') }}</a
+                    >{{ current.attribution || sourceHost(current.imageSourceUrl) }}</a
                   >
                 </figcaption>
               }
