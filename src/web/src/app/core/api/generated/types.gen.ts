@@ -275,11 +275,13 @@ export type MemeDetailDto = {
   flags: Array<string>;
   levelId: null | string;
   reviewNote: null | string;
+  hiddenAt: null | string;
   latestRun: null | PipelineRunDto;
   version: number;
 };
 
-export type MemeStatus = 'Processing' | 'ReadyForReview' | 'Approved' | 'Rejected' | 'Failed';
+export type MemeStatus =
+  'Processing' | 'ReadyForReview' | 'Approved' | 'Rejected' | 'Failed' | 'Removed';
 
 export type MemeSummaryDto = {
   id: string;
@@ -346,6 +348,23 @@ export type RejectMemeRequest = {
   version: number;
 };
 
+export type ReportMemeRequest = {
+  reason: TakedownReason;
+  message: null | string;
+  contact: null | string;
+};
+
+export type ResolvedTakedownDto = {
+  memeId: string;
+  decision: TakedownDecision;
+  resolvedRequests: number;
+};
+
+export type ResolveTakedownRequest = {
+  decision: TakedownDecision;
+  note: null | string;
+};
+
 export type SubmitAnswerRequest = {
   attemptToken: string;
   selectedOptionIds: null | Array<string>;
@@ -368,6 +387,28 @@ export type SubmitMemeRequest = {
   imageUrl: null | string;
   attribution: null | string;
 };
+
+export type TakedownDecision = 'Restore' | 'Remove';
+
+export type TakedownDto = {
+  id: string;
+  memeId: string;
+  reason: TakedownReason;
+  message: null | string;
+  contact: null | string;
+  status: TakedownStatus;
+  createdAt: string;
+  resolvedAt: null | string;
+  resolutionNote: null | string;
+  attribution: null | string;
+  sourceUrl: null | string;
+  memeStatus: MemeStatus;
+  memeHidden: boolean;
+};
+
+export type TakedownReason = 'Copyright' | 'Offensive' | 'Incorrect' | 'Other';
+
+export type TakedownStatus = 'Open' | 'Restored' | 'Removed';
 
 export type TaskDelivery = {
   levelId: string;
@@ -483,6 +524,35 @@ export type GetInfoResponses = {
 };
 
 export type GetInfoResponse = GetInfoResponses[keyof GetInfoResponses];
+
+export type ReportMemeData = {
+  body: ReportMemeRequest;
+  path: {
+    memeId: string;
+  };
+  query?: never;
+  url: '/api/memes/{memeId}/takedown';
+};
+
+export type ReportMemeErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpValidationProblemDetails;
+  /**
+   * Not Found
+   */
+  404: unknown;
+};
+
+export type ReportMemeError = ReportMemeErrors[keyof ReportMemeErrors];
+
+export type ReportMemeResponses = {
+  /**
+   * Accepted
+   */
+  202: unknown;
+};
 
 export type CreateGuestData = {
   body?: never;
@@ -1450,6 +1520,69 @@ export type PostApiCuratorMemesByMemeIdRejectResponses = {
 
 export type PostApiCuratorMemesByMemeIdRejectResponse =
   PostApiCuratorMemesByMemeIdRejectResponses[keyof PostApiCuratorMemesByMemeIdRejectResponses];
+
+export type GetApiCuratorMemesByMemeIdImageData = {
+  body?: never;
+  path: {
+    memeId: string;
+  };
+  query?: {
+    original?: boolean;
+  };
+  url: '/api/curator/memes/{memeId}/image';
+};
+
+export type GetApiCuratorMemesByMemeIdImageErrors = {
+  /**
+   * Not Found
+   */
+  404: unknown;
+};
+
+export type GetApiCuratorTakedownsData = {
+  body?: never;
+  path?: never;
+  query?: {
+    status?: TakedownStatus;
+  };
+  url: '/api/curator/takedowns';
+};
+
+export type GetApiCuratorTakedownsResponses = {
+  /**
+   * OK
+   */
+  200: Array<TakedownDto>;
+};
+
+export type GetApiCuratorTakedownsResponse =
+  GetApiCuratorTakedownsResponses[keyof GetApiCuratorTakedownsResponses];
+
+export type PostApiCuratorMemesByMemeIdTakedownResolveData = {
+  body: ResolveTakedownRequest;
+  path: {
+    memeId: string;
+  };
+  query?: never;
+  url: '/api/curator/memes/{memeId}/takedown/resolve';
+};
+
+export type PostApiCuratorMemesByMemeIdTakedownResolveErrors = {
+  /**
+   * Not Found
+   */
+  404: unknown;
+};
+
+export type PostApiCuratorMemesByMemeIdTakedownResolveResponses = {
+  /**
+   * OK
+   */
+  200: ResolvedTakedownDto;
+};
+
+export type PostApiCuratorMemesByMemeIdTakedownResolveResponse =
+  PostApiCuratorMemesByMemeIdTakedownResolveResponses[keyof PostApiCuratorMemesByMemeIdTakedownResolveResponses];
 
 export type PostApiCuratorMediaData = {
   body: {

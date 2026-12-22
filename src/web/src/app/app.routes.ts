@@ -53,6 +53,11 @@ export const routes: Routes = [
           import('./features/curator/curator-content.page').then((m) => m.CuratorContentPage),
       },
       {
+        path: 'takedowns',
+        loadComponent: () =>
+          import('./features/curator/curator-takedowns.page').then((m) => m.CuratorTakedownsPage),
+      },
+      {
         path: 'memes/:memeId',
         loadComponent: () =>
           import('./features/curator/meme-review.page').then((m) => m.MemeReviewPage),

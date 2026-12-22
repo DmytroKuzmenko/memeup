@@ -15,6 +15,9 @@ public enum MemeStatus
 
     /// <summary>The last Pipeline Run failed; a Curator can retry it.</summary>
     Failed = 4,
+
+    /// <summary>Taken down for good after a Takedown Request; its stored images are deleted.</summary>
+    Removed = 5,
 }
 
 /// <summary>A real piece of humour submitted for teaching, and everything the Pipeline learned about it (CONTEXT.md).</summary>
@@ -56,6 +59,9 @@ public sealed class Meme : ITimestamped
     public DateTimeOffset? ReviewedAt { get; set; }
 
     public string? ReviewNote { get; set; }
+
+    /// <summary>Set while a Takedown Request is open: learners no longer see the Meme or its image.</summary>
+    public DateTimeOffset? HiddenAt { get; set; }
 
     /// <summary>The Level the Meme's Tasks were approved into.</summary>
     public Guid? LevelId { get; set; }

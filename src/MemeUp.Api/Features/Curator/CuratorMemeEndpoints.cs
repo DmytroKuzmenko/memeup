@@ -23,7 +23,7 @@ public sealed record PipelineRunDto(
 public sealed record MemeDetailDto(
     Guid Id, MemeStatus Status, string? ImageUrl, string? OriginalImageUrl, string? SourceUrl, string? Attribution, string? Transcript, string? Scene,
     MemeCard? Card, IReadOnlyList<GeneratedTask>? DraftTasks, IReadOnlyList<CriticProblem>? CriticNotes, IReadOnlyList<string> Flags,
-    Guid? LevelId, string? ReviewNote, PipelineRunDto? LatestRun, uint Version);
+    Guid? LevelId, string? ReviewNote, DateTimeOffset? HiddenAt, PipelineRunDto? LatestRun, uint Version);
 
 /// <summary>Submitting Memes to the Pipeline and following their Pipeline Runs.</summary>
 internal static class CuratorMemeEndpoints
@@ -101,7 +101,7 @@ internal static class CuratorMemeEndpoints
 
         return new MemeDetailDto(
             meme.Id, meme.Status, meme.ImageUrl, meme.OriginalImageUrl, meme.SourceUrl, meme.Attribution, meme.Transcript, meme.Scene, meme.Card,
-            meme.DraftTasks, meme.CriticNotes, meme.Flags, meme.LevelId, meme.ReviewNote, run is null ? null : ToDto(run), meme.Version);
+            meme.DraftTasks, meme.CriticNotes, meme.Flags, meme.LevelId, meme.ReviewNote, meme.HiddenAt, run is null ? null : ToDto(run), meme.Version);
     }
 
     /// <summary>Queues a new Pipeline Run for a Meme whose last run failed.</summary>

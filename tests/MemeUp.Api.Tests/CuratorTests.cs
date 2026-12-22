@@ -138,7 +138,7 @@ public sealed class CuratorTests(ApiFactory api)
     }
 
     [Fact]
-    public async Task Uploaded_images_are_content_addressed_and_served_immutably()
+    public async Task Uploaded_images_are_content_addressed_and_cached_briefly_so_takedowns_reach_caches()
     {
         var curator = await api.SignInAsCuratorAsync();
 
@@ -149,7 +149,7 @@ public sealed class CuratorTests(ApiFactory api)
         Assert.Equal(first.Url, again.Url); // same bytes, same file
         Assert.Equal("image/png", first.ContentType);
         Assert.Equal(TinyPng, await served.Content.ReadAsByteArrayAsync());
-        Assert.Contains("immutable", served.Headers.CacheControl!.ToString(), StringComparison.Ordinal);
+        Assert.Equal("public, max-age=600", served.Headers.CacheControl!.ToString());
     }
 
     [Fact]

@@ -50,7 +50,7 @@ internal static class SubmitAnswerEndpoint
             return GameProblems.AttemptFinalized();
         }
 
-        var task = await db.Tasks.FirstOrDefaultAsync(t => t.Id == taskId && t.Status == PublishStatus.Published, ct);
+        var task = await db.Tasks.Where(PlayableTasks.Filter(db.Memes)).FirstOrDefaultAsync(t => t.Id == taskId, ct);
         if (task is null)
         {
             return TypedResults.NotFound();

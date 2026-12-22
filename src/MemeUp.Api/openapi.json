@@ -25,6 +25,53 @@
         }
       }
     },
+    "/api/memes/{memeId}/takedown": {
+      "post": {
+        "tags": [
+          "Takedown"
+        ],
+        "operationId": "ReportMeme",
+        "parameters": [
+          {
+            "name": "memeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportMemeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/guest": {
       "post": {
         "tags": [
@@ -1419,6 +1466,110 @@
         }
       }
     },
+    "/api/curator/memes/{memeId}/image": {
+      "get": {
+        "tags": [
+          "Curator"
+        ],
+        "parameters": [
+          {
+            "name": "memeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "original",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/curator/takedowns": {
+      "get": {
+        "tags": [
+          "Curator"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TakedownStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TakedownDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/curator/memes/{memeId}/takedown/resolve": {
+      "post": {
+        "tags": [
+          "Curator"
+        ],
+        "parameters": [
+          {
+            "name": "memeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveTakedownRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolvedTakedownDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/curator/media": {
       "post": {
         "tags": [
@@ -2298,6 +2449,7 @@
           "flags",
           "levelId",
           "reviewNote",
+          "hiddenAt",
           "latestRun",
           "version"
         ],
@@ -2393,6 +2545,13 @@
               "string"
             ]
           },
+          "hiddenAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
           "latestRun": {
             "oneOf": [
               {
@@ -2415,7 +2574,8 @@
           "ReadyForReview",
           "Approved",
           "Rejected",
-          "Failed"
+          "Failed",
+          "Removed"
         ]
       },
       "MemeSummaryDto": {
@@ -2694,6 +2854,70 @@
           }
         }
       },
+      "ReportMemeRequest": {
+        "required": [
+          "reason",
+          "message",
+          "contact"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/TakedownReason"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "contact": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ResolvedTakedownDto": {
+        "required": [
+          "memeId",
+          "decision",
+          "resolvedRequests"
+        ],
+        "type": "object",
+        "properties": {
+          "memeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/TakedownDecision"
+          },
+          "resolvedRequests": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ResolveTakedownRequest": {
+        "required": [
+          "decision",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/TakedownDecision"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "SubmitAnswerRequest": {
         "required": [
           "attemptToken",
@@ -2799,6 +3023,108 @@
             ]
           }
         }
+      },
+      "TakedownDecision": {
+        "enum": [
+          "Restore",
+          "Remove"
+        ]
+      },
+      "TakedownDto": {
+        "required": [
+          "id",
+          "memeId",
+          "reason",
+          "message",
+          "contact",
+          "status",
+          "createdAt",
+          "resolvedAt",
+          "resolutionNote",
+          "attribution",
+          "sourceUrl",
+          "memeStatus",
+          "memeHidden"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "memeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/TakedownReason"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "contact": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/TakedownStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolvedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "resolutionNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "memeStatus": {
+            "$ref": "#/components/schemas/MemeStatus"
+          },
+          "memeHidden": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TakedownReason": {
+        "enum": [
+          "Copyright",
+          "Offensive",
+          "Incorrect",
+          "Other"
+        ]
+      },
+      "TakedownStatus": {
+        "enum": [
+          "Open",
+          "Restored",
+          "Removed"
+        ]
       },
       "TaskDelivery": {
         "required": [
@@ -3218,6 +3544,9 @@
   "tags": [
     {
       "name": "System"
+    },
+    {
+      "name": "Takedown"
     },
     {
       "name": "Auth"

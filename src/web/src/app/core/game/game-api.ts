@@ -6,6 +6,7 @@ import {
   LeaderboardPeriod,
   LevelIntro,
   LevelSummary,
+  ReportMemeRequest,
   SubmitAnswerRequest,
   SubmitAnswerResponse,
   TaskDelivery,
@@ -39,6 +40,11 @@ export class GameApi {
 
   replay(levelId: string): Observable<TaskDelivery> {
     return this.http.post<TaskDelivery>(`/api/game/levels/${levelId}/replay`, null);
+  }
+
+  /** "Melden / Entfernen": hides the Meme at once until a Curator decides. */
+  report(memeId: string, request: ReportMemeRequest): Observable<void> {
+    return this.http.post<void>(`/api/memes/${memeId}/takedown`, request);
   }
 
   submit(taskId: string, request: SubmitAnswerRequest): Observable<SubmitAnswerResponse> {

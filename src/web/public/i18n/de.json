@@ -110,7 +110,21 @@
       "InProgress": "Läuft",
       "Completed": "Geschafft",
       "Locked": "Gesperrt"
-    }
+    },
+    "report": "Melden / Entfernen",
+    "reportTitle": "Warum soll dieses Meme weg?",
+    "reportReason": {
+      "Copyright": "Es ist mein Werk, oder ich vertrete die Rechteinhaber",
+      "Offensive": "Beleidigend oder verletzend",
+      "Incorrect": "Die Erklärung ist falsch",
+      "Other": "Etwas anderes"
+    },
+    "reportMessage": "Details (optional)",
+    "reportContact": "E-Mail für eine Antwort (optional)",
+    "reportContactHint": "Nur für die Antwort; wird nach unserer Entscheidung gelöscht.",
+    "reportSend": "Melden und ausblenden",
+    "reportCancel": "Abbrechen",
+    "reportThanks": "Danke. Das Meme ist ausgeblendet, bis wir es geprüft haben."
   },
   "leaderboard": {
     "AllTime": "Gesamt",
@@ -160,7 +174,8 @@
       "Processing": "In Arbeit",
       "Failed": "Fehlgeschlagen",
       "Approved": "Freigegeben",
-      "Rejected": "Abgelehnt"
+      "Rejected": "Abgelehnt",
+      "Removed": "Entfernt"
     },
     "run": {
       "Queued": "wartet",
@@ -181,6 +196,13 @@
     },
     "enhancedCopy": "Verbesserte Kopie",
     "original": "Original",
-    "sourceRequired": "Vor der Freigabe einen Link zur Quelle angeben."
+    "sourceRequired": "Vor der Freigabe einen Link zur Quelle angeben.",
+    "takedowns": "Meldungen",
+    "takedownsEmpty": "Keine offenen Meldungen.",
+    "restore": "Wieder anzeigen",
+    "remove": "Endgültig entfernen",
+    "decisionNote": "Notiz zur Entscheidung (optional)",
+    "contact": "Kontakt",
+    "open": "Meme öffnen"
   }
 }

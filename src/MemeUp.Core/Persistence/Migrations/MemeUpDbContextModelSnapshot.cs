@@ -385,6 +385,9 @@ namespace MemeUp.Core.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
+                    b.Property<DateTimeOffset?>("HiddenAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(1024)
                         .HasColumnType("character varying(1024)");
@@ -393,7 +396,8 @@ namespace MemeUp.Core.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("OriginalImageUrl")
-                        .HasColumnType("text");
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
 
                     b.Property<string>("ReviewNote")
                         .HasMaxLength(1000)
@@ -512,6 +516,61 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("PipelineRuns");
+                });
+
+            modelBuilder.Entity("MemeUp.Core.Memes.TakedownRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Contact")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MemeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid?>("ReporterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ResolvedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemeId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("TakedownRequests");
                 });
 
             modelBuilder.Entity("MemeUp.Core.Progress.AttemptLog", b =>
@@ -982,6 +1041,15 @@ namespace MemeUp.Core.Persistence.Migrations
                         });
 
                     b.Navigation("Steps");
+                });
+
+            modelBuilder.Entity("MemeUp.Core.Memes.TakedownRequest", b =>
+                {
+                    b.HasOne("MemeUp.Core.Memes.Meme", null)
+                        .WithMany()
+                        .HasForeignKey("MemeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MemeUp.Core.Progress.AttemptLog", b =>

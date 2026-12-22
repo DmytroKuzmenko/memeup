@@ -15,6 +15,7 @@ internal sealed class MemeConfiguration : IEntityTypeConfiguration<Meme>
         b.Property(m => m.SourceUrl).HasMaxLength(2048);
         b.Property(m => m.Attribution).HasMaxLength(500);
         b.Property(m => m.ImageUrl).HasMaxLength(1024);
+        b.Property(m => m.OriginalImageUrl).HasMaxLength(1024);
         b.Property(m => m.Transcript).HasMaxLength(4000);
         b.Property(m => m.Scene).HasMaxLength(4000);
         b.Property(m => m.Version).IsRowVersion();
@@ -54,6 +55,20 @@ internal sealed class MemeConfiguration : IEntityTypeConfiguration<Meme>
                     (a, b) => JsonSerializer.Serialize(a, StructuredOutput.JsonOptions) == JsonSerializer.Serialize(b, StructuredOutput.JsonOptions),
                     t => JsonSerializer.Serialize(t, StructuredOutput.JsonOptions).GetHashCode(StringComparison.Ordinal),
                     t => t));
+    }
+}
+
+internal sealed class TakedownRequestConfiguration : IEntityTypeConfiguration<TakedownRequest>
+{
+    public void Configure(EntityTypeBuilder<TakedownRequest> b)
+    {
+        b.Property(r => r.Reason).HasConversion<string>().HasMaxLength(32);
+        b.Property(r => r.Status).HasConversion<string>().HasMaxLength(32);
+        b.Property(r => r.Message).HasMaxLength(TakedownRequest.MaxMessageLength);
+        b.Property(r => r.Contact).HasMaxLength(TakedownRequest.MaxContactLength);
+        b.Property(r => r.ResolutionNote).HasMaxLength(1000);
+        b.HasOne<Meme>().WithMany().HasForeignKey(r => r.MemeId).OnDelete(DeleteBehavior.Cascade);
+        b.HasIndex(r => new { r.Status, r.CreatedAt });
     }
 }
 

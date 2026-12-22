@@ -17,7 +17,15 @@ import { FlagChips } from './flag-chips';
     <section *transloco="let t" class="space-y-6">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <h1 class="font-display text-3xl font-extrabold">{{ t('curator.queueTitle') }}</h1>
-        <a routerLink="/curator/content" class="btn-ghost text-sm">{{ t('curator.content') }}</a>
+        <div class="flex gap-2">
+          <a
+            routerLink="/curator/takedowns"
+            class="btn-ghost text-sm"
+            data-testid="nav-takedowns"
+            >{{ t('curator.takedowns') }}</a
+          >
+          <a routerLink="/curator/content" class="btn-ghost text-sm">{{ t('curator.content') }}</a>
+        </div>
       </div>
 
       <form class="card space-y-3" (ngSubmit)="submit()" data-testid="submit-meme">

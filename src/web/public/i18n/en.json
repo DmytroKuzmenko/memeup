@@ -110,7 +110,21 @@
       "InProgress": "In progress",
       "Completed": "Completed",
       "Locked": "Locked"
-    }
+    },
+    "report": "Report / remove",
+    "reportTitle": "Why should this meme go?",
+    "reportReason": {
+      "Copyright": "It is my work, or I represent the rights holder",
+      "Offensive": "Offensive or hurtful",
+      "Incorrect": "The explanation is wrong",
+      "Other": "Something else"
+    },
+    "reportMessage": "Details (optional)",
+    "reportContact": "E-mail for a reply (optional)",
+    "reportContactHint": "Only used to answer you; deleted once we have decided.",
+    "reportSend": "Report and hide",
+    "reportCancel": "Cancel",
+    "reportThanks": "Thanks. This meme is hidden until we have checked it."
   },
   "leaderboard": {
     "AllTime": "All time",
@@ -160,7 +174,8 @@
       "Processing": "Processing",
       "Failed": "Failed",
       "Approved": "Approved",
-      "Rejected": "Rejected"
+      "Rejected": "Rejected",
+      "Removed": "Removed"
     },
     "run": {
       "Queued": "queued",
@@ -181,6 +196,13 @@
     },
     "enhancedCopy": "Enhanced Copy",
     "original": "Original",
-    "sourceRequired": "Add a link to the Meme Source before approving."
+    "sourceRequired": "Add a link to the Meme Source before approving.",
+    "takedowns": "Reports",
+    "takedownsEmpty": "No open reports.",
+    "restore": "Show again",
+    "remove": "Remove for good",
+    "decisionNote": "Note on the decision (optional)",
+    "contact": "Contact",
+    "open": "Open meme"
   }
 }
