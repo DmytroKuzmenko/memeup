@@ -32,7 +32,7 @@
     "@angular/compiler-cli": "^22.3.0",
     "@hey-api/openapi-ts": "0.99.0",
     "@tailwindcss/postcss": "4.3.5",
-    "jsdom": "^31.0.0",
+    "jsdom": "^31.3.0",
     "postcss": "8.5.34",
     "prettier": "^3.10.3",
     "tailwindcss": "4.3.5",
