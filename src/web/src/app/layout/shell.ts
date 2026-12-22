@@ -24,6 +24,15 @@ import { Logo } from './logo';
               class="text-muted hover:text-ink"
               >{{ t('shell.leaderboard') }}</a
             >
+            @if (auth.isCurator()) {
+              <a
+                routerLink="/curator"
+                routerLinkActive="text-ink"
+                class="text-muted hover:text-ink"
+                data-testid="nav-curator"
+                >{{ t('shell.curator') }}</a
+              >
+            }
           }
 
           <div class="ml-auto flex items-center gap-3">
