@@ -66,7 +66,9 @@
     "not-failed": "Повторно запустити можна лише мем із помилкою.",
     "validation": "Виправте позначені поля.",
     "media-unsupported": "Лише зображення PNG, JPEG, WebP і GIF.",
-    "media-too-large": "Зображення завелике."
+    "media-too-large": "Зображення завелике.",
+    "ai-rate-limited": "Забагато запитів до ШІ. Зроби коротку паузу й спробуй за хвилину.",
+    "ai-unavailable": "Оцінювання ШІ зараз недоступне. Відповідь не втрачено: спробуй пізніше."
   },
   "validation": {
     "InvalidEmail": "Введи правильну електронну адресу.",
@@ -127,7 +129,17 @@
     "reportThanks": "Дякуємо. Мем приховано, доки ми його не перевіримо.",
     "whyFunny": "Чому це смішно?",
     "kulturnotiz": "Kulturnotiz",
-    "explainInGerman": "Erklär's auf Deutsch (простою німецькою)"
+    "explainInGerman": "Erklär's auf Deutsch (простою німецькою)",
+    "freeAnswer": {
+      "CaptionIt": "Напиши новий підпис до мему німецькою.",
+      "ExplainJoke": "Поясни німецькою, чому мем смішний."
+    },
+    "grade": {
+      "title": "Оцінка ШІ",
+      "correction": "Виправлено",
+      "reference": "Одна гарна відповідь",
+      "cached": "Саме цю відповідь уже оцінювали, тому виклик ШІ не знадобився."
+    }
   },
   "leaderboard": {
     "AllTime": "За весь час",
@@ -214,6 +226,8 @@
     "fallbackCreate": "Створити ілюстрацію",
     "fallbackWorking": "Малюємо…",
     "useFallback": "Учні бачать ілюстрацію замість зображення",
-    "explanationIn": "Пояснення ({{lang}})"
+    "explanationIn": "Пояснення ({{lang}})",
+    "rubric": "Критерії для оцінювання ШІ",
+    "referenceAnswer": "Зразкова відповідь (німецькою)"
   }
 }

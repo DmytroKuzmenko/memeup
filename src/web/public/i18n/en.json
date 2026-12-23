@@ -66,7 +66,9 @@
     "not-failed": "Only failed memes can be run again.",
     "validation": "Please fix the highlighted fields.",
     "media-unsupported": "Only PNG, JPEG, WebP and GIF images.",
-    "media-too-large": "The image is too large."
+    "media-too-large": "The image is too large.",
+    "ai-rate-limited": "Too many AI requests. Take a short break and try again in a minute.",
+    "ai-unavailable": "AI grading is taking a break. Your answer is not lost: try again later."
   },
   "validation": {
     "InvalidEmail": "Enter a valid email address.",
@@ -127,7 +129,17 @@
     "reportThanks": "Thanks. This meme is hidden until we have checked it.",
     "whyFunny": "Why is it funny?",
     "kulturnotiz": "Kulturnotiz",
-    "explainInGerman": "Erklär's auf Deutsch (simple German)"
+    "explainInGerman": "Erklär's auf Deutsch (simple German)",
+    "freeAnswer": {
+      "CaptionIt": "Write a new German caption for the meme.",
+      "ExplainJoke": "Explain in German why the meme is funny."
+    },
+    "grade": {
+      "title": "AI grade",
+      "correction": "Corrected",
+      "reference": "One good answer",
+      "cached": "Graded before for exactly this answer, so no AI call was needed."
+    }
   },
   "leaderboard": {
     "AllTime": "All time",
@@ -214,6 +226,8 @@
     "fallbackCreate": "Create illustration",
     "fallbackWorking": "Drawing…",
     "useFallback": "Learners see the illustration instead of the image",
-    "explanationIn": "Explanation ({{lang}})"
+    "explanationIn": "Explanation ({{lang}})",
+    "rubric": "Rubric for the AI grader",
+    "referenceAnswer": "Reference answer (German)"
   }
 }

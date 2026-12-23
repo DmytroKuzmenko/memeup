@@ -43,7 +43,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {"tasks":[
           {"type":"TextChoice","prompt":"Was bedeutet „pünktlich“?","options":[{"label":"on time","isCorrect":true,"correctAnswer":null},{"label":"late","isCorrect":false,"correctAnswer":null},{"label":"full","isCorrect":false,"correctAnswer":null}],"explanation":{"en":"Trains are rarely on time.","uk":"Потяги рідко приходять вчасно.","de":"Züge sind selten pünktlich."}},
           {"type":"GapFill","prompt":"Wenn der Zug ___ kommt.","options":[{"label":"___","isCorrect":false,"correctAnswer":"pünktlich"}],"explanation":{"en":"The punchline word.","uk":"Ключове слово жарту.","de":"Das Wort der Pointe."}},
-          {"type":"Matching","prompt":"Was passt zusammen?","options":[{"label":"Zug","isCorrect":false,"correctAnswer":"train"},{"label":"pünktlich","isCorrect":false,"correctAnswer":"on time"}],"explanation":{"en":"Both words are in the meme.","uk":"Обидва слова є в мемі.","de":"Beide Wörter stehen im Meme."}}
+          {"type":"Matching","prompt":"Was passt zusammen?","options":[{"label":"Zug","isCorrect":false,"correctAnswer":"train"},{"label":"pünktlich","isCorrect":false,"correctAnswer":"on time"}],"explanation":{"en":"Both words are in the meme.","uk":"Обидва слова є в мемі.","de":"Beide Wörter stehen im Meme."}},
+          {"type":"CaptionIt","prompt":"Schreib eine neue Bildunterschrift zum Meme.","options":[],"explanation":{"en":"A caption keeps the joke about lateness.","uk":"Підпис зберігає жарт про запізнення.","de":"Die Unterschrift behält den Witz über Verspätung."},"rubric":"In German; keeps the joke that DB trains are late.","referenceAnswer":"Ein pünktlicher ICE? Ich muss träumen."}
         ]}
         """;
 
@@ -57,6 +58,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string Approve = """{"approve":true,"problems":[]}""";
 
     public ScriptedChatClient Critic { get; } = new(_ => Approve);
+
+    public const string GradePass = """{"score":85,"feedback":"Nice: the caption keeps the joke about late trains.","correction":null}""";
+
+    /// <summary>Stand-in for the Free-Answer grading model.</summary>
+    public ScriptedChatClient Grader { get; } = new(_ => GradePass);
 
     public ScriptedImageGenerator Images { get; } = new();
 
@@ -170,6 +176,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.CardGeneration, Cards);
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.TaskGeneration, Tasks);
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.Critic, Critic);
+            services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.AnswerGrading, Grader);
 #pragma warning disable MEAI001
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IImageGenerator>(MemeUp.AI.AiFeature.Illustration, Images);
 #pragma warning restore MEAI001

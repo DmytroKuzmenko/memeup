@@ -17,6 +17,7 @@ import { AnagramTask } from './task/anagram-task';
 import { AnswerDraft, EMPTY_DRAFT, toRequest } from './task/answer';
 import { ChoiceTask } from './task/choice-task';
 import { GapFillTask } from './task/gap-fill-task';
+import { FreeAnswerTask } from './task/free-answer-task';
 import { MatchingTask } from './task/matching-task';
 import { ReportMeme } from './report-meme';
 
@@ -36,6 +37,7 @@ type Phase = 'loading' | 'intro' | 'task' | 'feedback' | 'completed' | 'error';
     GapFillTask,
     AnagramTask,
     MatchingTask,
+    FreeAnswerTask,
     ReportMeme,
   ],
   templateUrl: './level-player.page.html',

@@ -7,7 +7,7 @@ namespace MemeUp.Api.Tests.Infrastructure;
 public static class PlayableMemes
 {
     /// <summary>A Meme approved into its own published Level, as learners see it.</summary>
-    public static async Task<(HttpClient Curator, MemeDetailDto Meme, Guid LevelId)> PlayableMemeAsync(this ApiFactory api)
+    public static async Task<(HttpClient Curator, MemeDetailDto Meme, Guid LevelId)> PlayableMemeAsync(this ApiFactory api, int taskIndex = 0)
     {
         api.Analysis.Reset();
         api.Cards.Reset();
@@ -23,7 +23,7 @@ public static class PlayableMemes
         var theme = await GameClient.ReadAsync<ThemeDto>(await curator.PostAsJsonAsync("/api/curator/themes", new ThemeRequest("Bahn", null, PublishStatus.Published), GameClient.Json));
         var level = await GameClient.ReadAsync<LevelDto>(await curator.PostAsJsonAsync($"/api/curator/themes/{theme.Id}/levels", new LevelRequest("Pünktlich", null, null, null, PublishStatus.Draft), GameClient.Json));
         await GameClient.ReadAsync<ApprovedMemeDto>(await curator.PostAsJsonAsync($"/api/curator/memes/{meme.Id}/approve",
-            new ApproveMemeRequest(level.Id, [0], Publish: true, meme.Version), GameClient.Json));
+            new ApproveMemeRequest(level.Id, [taskIndex], Publish: true, meme.Version), GameClient.Json));
         await GameClient.ReadAsync<LevelDto>(await curator.PutAsJsonAsync($"/api/curator/levels/{level.Id}",
             new LevelRequest("Pünktlich", null, null, null, PublishStatus.Published, level.Version), GameClient.Json));
 

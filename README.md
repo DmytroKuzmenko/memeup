@@ -46,6 +46,8 @@ Spending is capped before any call is made: a kill switch (`AI:Budget:Enabled`),
 
 **Langfuse**: set `Langfuse:PublicKey` and `Langfuse:SecretKey` (optionally `Langfuse:BaseUrl`), and AI spans are also exported to Langfuse over OTLP/HTTP, with the model, tokens, prompt version, failovers and repairs ([ADR-0008](docs/adr/0008-observability-otel-langfuse.md)). Only `MemeUp.AI` spans go there; HTTP and SQL spans stay in the Aspire dashboard or your default OTLP backend.
 
+**Free-Answer grading** (`AnswerGrading`, *Caption It* and *Explain the Joke*): a cheap model grades the Learner's German answer against the Task's rubric (0–100, 60 passes) and gives feedback in their Explanation Language. Before any model call: answers that try to instruct the grader score 0 without a call, and the exact-match cache answers repeats (whitespace and Unicode normalised, case kept; the key is a hash of Task, rubric, prompt version, language and answer, so the Learner's text is not stored). Only real model calls count against the per-Learner AI rate limit, and if AI is unavailable the attempt stays open ([ADR-0006](docs/adr/0006-tiered-cache-with-pgvector.md)).
+
 `Illustration` is the one image feature: it goes to an OpenAI-compatible `/images/generations` endpoint (OpenAI, Together, …) and is priced per image (`AI:Pricing:Models:<model>:PerImage`). It draws Fallback Illustrations; without it, Curators still get a plain typographic version.
 
 In production the same settings come from environment variables (`AI__Providers__deepseek__ApiKey`, …). Every call emits an OpenTelemetry `gen_ai` span (model, tokens, latency, no message content).

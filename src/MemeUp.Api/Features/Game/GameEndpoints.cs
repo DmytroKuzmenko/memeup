@@ -8,6 +8,8 @@ public static class GameEndpoints
     {
         services.AddOptions<GameOptions>().Bind(configuration.GetSection(GameOptions.SectionName));
         services.AddScoped<LevelRunner>();
+        services.AddScoped<Core.Grading.AnswerGrader>();
+        services.AddSingleton<AiLearnerQuota>();
         return services;
     }
 

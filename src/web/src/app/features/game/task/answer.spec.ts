@@ -51,4 +51,21 @@ describe('toRequest', () => {
       textAnswers: [{ optionId: 'o1', text: 'Gleis' }],
     });
   });
+
+  it('sends a free answer as freeText', () => {
+    const task = { attemptToken: 't2' } as GameTask;
+    expect(
+      toRequest(task, {
+        selectedOptionIds: [],
+        textAnswers: {},
+        freeText: 'Pünktlich?',
+        complete: true,
+      }),
+    ).toEqual({
+      attemptToken: 't2',
+      selectedOptionIds: [],
+      textAnswers: [],
+      freeText: 'Pünktlich?',
+    });
+  });
 });

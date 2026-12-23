@@ -1,4 +1,5 @@
 using MemeUp.Core.Content;
+using MemeUp.Core.Rules;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -38,6 +39,8 @@ internal sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
         b.Property(t => t.ImageUrl).HasMaxLength(1024);
         b.Property(t => t.ImageSourceUrl).HasMaxLength(1024);
         b.Property(t => t.ExplanationText).HasMaxLength(4000);
+        b.Property(t => t.Rubric).HasMaxLength(TaskValidator.MaxRubricLength);
+        b.Property(t => t.ReferenceAnswer).HasMaxLength(TaskValidator.MaxReferenceAnswerLength);
         b.Property(t => t.ExplanationTranslations)
             .HasColumnType("jsonb")
             .HasConversion(

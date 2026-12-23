@@ -10,6 +10,8 @@ public static class TaskValidator
 {
     public const int MinTimeLimitSec = 5;
     public const int MaxTimeLimitSec = 600;
+    public const int MaxRubricLength = 2000;
+    public const int MaxReferenceAnswerLength = 1000;
 
     public static IReadOnlyDictionary<string, string[]> Validate(TaskItem task)
     {
@@ -88,6 +90,28 @@ public static class TaskValidator
                 if (task.Options.Any(o => string.IsNullOrWhiteSpace(o.CorrectAnswer)))
                 {
                     Add("options", "CorrectAnswerRequired");
+                }
+
+                break;
+
+            case TaskType.CaptionIt or TaskType.ExplainJoke:
+                if (task.Options.Count > 0)
+                {
+                    Add("options", "NotAllowedForFreeAnswer");
+                }
+
+                if (string.IsNullOrWhiteSpace(task.Rubric))
+                {
+                    Add("rubric", "Required");
+                }
+                else if (task.Rubric.Length > MaxRubricLength)
+                {
+                    Add("rubric", "TooLong");
+                }
+
+                if (task.ReferenceAnswer is { Length: > MaxReferenceAnswerLength })
+                {
+                    Add("referenceAnswer", "TooLong");
                 }
 
                 break;

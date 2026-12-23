@@ -15,6 +15,12 @@ public sealed class TaskItem : ITimestamped, IOrdered
     /// <summary>Attribution link to the Meme Source of the image.</summary>
     public string? ImageSourceUrl { get; set; }
 
+    /// <summary>Free-Answer Tasks: what a good answer does, for the grader. Never sent to Learners before they answer.</summary>
+    public string? Rubric { get; set; }
+
+    /// <summary>Free-Answer Tasks: one good answer, shown once the Task is settled.</summary>
+    public string? ReferenceAnswer { get; set; }
+
     /// <summary>The explanation shown after answering; for Pipeline Tasks the English one.</summary>
     public string? ExplanationText { get; set; }
 

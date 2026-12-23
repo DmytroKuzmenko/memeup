@@ -289,6 +289,14 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.Property<int>("PointsAttempt3")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ReferenceAnswer")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Rubric")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -360,6 +368,45 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.HasIndex("Status", "OrderIndex");
 
                     b.ToTable("Themes");
+                });
+
+            modelBuilder.Entity("MemeUp.Core.Grading.GradeCacheEntry", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Correction")
+                        .HasMaxLength(1100)
+                        .HasColumnType("character varying(1100)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Feedback")
+                        .IsRequired()
+                        .HasMaxLength(800)
+                        .HasColumnType("character varying(800)");
+
+                    b.Property<int>("Hits")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PromptVersion")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Key");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("GradeCache", (string)null);
                 });
 
             modelBuilder.Entity("MemeUp.Core.Memes.Meme", b =>
@@ -990,6 +1037,15 @@ namespace MemeUp.Core.Persistence.Migrations
                     b.Navigation("Level");
 
                     b.Navigation("Options");
+                });
+
+            modelBuilder.Entity("MemeUp.Core.Grading.GradeCacheEntry", b =>
+                {
+                    b.HasOne("MemeUp.Core.Content.TaskItem", null)
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MemeUp.Core.Memes.Meme", b =>

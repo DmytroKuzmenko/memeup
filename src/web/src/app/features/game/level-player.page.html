@@ -161,6 +161,20 @@
                   (draftChange)="draft.set($event)"
                 />
               }
+              @case ('CaptionIt') {
+                <app-free-answer-task
+                  [task]="attempt"
+                  [disabled]="busy()"
+                  (draftChange)="draft.set($event)"
+                />
+              }
+              @case ('ExplainJoke') {
+                <app-free-answer-task
+                  [task]="attempt"
+                  [disabled]="busy()"
+                  (draftChange)="draft.set($event)"
+                />
+              }
             }
           }
 
@@ -196,6 +210,49 @@
           >
             {{ t('game.outcome.' + r.outcome) }}
           </p>
+          @if (r.grade; as g) {
+            <div class="space-y-2 rounded-xl border border-line p-4" data-testid="grade">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-sm font-semibold uppercase tracking-wide text-muted">
+                  {{ t('game.grade.title') }}
+                </span>
+                <span class="font-display text-xl font-bold" data-testid="grade-score"
+                  >{{ g.score }}<span class="text-sm text-muted"> / 100</span></span
+                >
+              </div>
+              <div
+                class="h-2 overflow-hidden rounded-full bg-paper"
+                role="meter"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="g.score"
+                [attr.aria-label]="t('game.grade.title')"
+              >
+                <div
+                  class="h-full"
+                  [class.bg-success]="g.score >= g.passScore"
+                  [class.bg-danger]="g.score < g.passScore"
+                  [style.width.%]="g.score"
+                ></div>
+              </div>
+              <p data-testid="grade-feedback">{{ g.feedback }}</p>
+              @if (g.correction) {
+                <p class="text-sm">
+                  <span class="font-semibold">{{ t('game.grade.correction') }}:</span>
+                  <span lang="de">{{ g.correction }}</span>
+                </p>
+              }
+              @if (g.referenceAnswer) {
+                <p class="text-sm">
+                  <span class="font-semibold">{{ t('game.grade.reference') }}:</span>
+                  <span lang="de">{{ g.referenceAnswer }}</span>
+                </p>
+              }
+              @if (g.cached) {
+                <p class="text-xs text-muted">{{ t('game.grade.cached') }}</p>
+              }
+            </div>
+          }
           @if (r.pointsEarned > 0) {
             <p>{{ t('game.points', { n: r.pointsEarned }) }}</p>
           }

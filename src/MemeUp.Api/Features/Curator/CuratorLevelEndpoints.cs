@@ -76,11 +76,8 @@ internal static class CuratorLevelEndpoints
         }
 
         if (!db.ExpectVersion(level, request.Version))
-
         {
-
             return CuratorProblems.VersionConflict();
-
         }
 
         Apply(level, request);

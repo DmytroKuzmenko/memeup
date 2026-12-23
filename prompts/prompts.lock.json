@@ -1,4 +1,8 @@
 {
+  "answer-grading": {
+    "version": 1,
+    "hash": "478f86c3a610"
+  },
   "critic": {
     "version": 1,
     "hash": "6330965bad5d"
@@ -24,7 +28,7 @@
     "hash": "3da5eeaf6a1d"
   },
   "task-generation": {
-    "version": 2,
-    "hash": "93606a64877d"
+    "version": 3,
+    "hash": "0483ab6b00b1"
   }
 }

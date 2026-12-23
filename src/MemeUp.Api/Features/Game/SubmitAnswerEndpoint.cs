@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using MemeUp.Api.Infrastructure;
 using MemeUp.Core.Content;
+using MemeUp.Core.Grading;
 using MemeUp.Core.Persistence;
 using MemeUp.Core.Progress;
 using MemeUp.Core.Rules;
@@ -23,6 +24,8 @@ internal static class SubmitAnswerEndpoint
         HttpContext http,
         MemeUpDbContext db,
         LevelRunner runner,
+        AnswerGrader grader,
+        AiLearnerQuota quota,
         TimeProvider clock,
         IOptions<GameOptions> options,
         CancellationToken ct)
@@ -58,11 +61,37 @@ internal static class SubmitAnswerEndpoint
 
         var now = clock.GetUtcNow();
         var answer = ToAnswer(request);
+        var language = request.ExplanationLanguage ?? ExplanationLanguage.En;
+        var freeText = task.Type.IsFreeAnswer() ? AnswerGrader.Normalize(request.FreeText) : null;
+        var empty = freeText is null ? IsEmpty(answer) : freeText.Length == 0;
         AttemptOutcome outcome;
-        if (attempt.IsExpiredAt(now) || (IsEmpty(answer) && IsAtDeadline(attempt, now, options.Value.TimerGrace)))
+        AnswerGrade? grade = null;
+        if (attempt.IsExpiredAt(now) || (empty && IsAtDeadline(attempt, now, options.Value.TimerGrace)))
         {
             // Past the grace period, or the client's timer ran out before anything was entered.
             outcome = AttemptOutcome.Timeout;
+        }
+        else if (freeText is not null)
+        {
+            if (freeText.Length is 0 or > AnswerGrader.MaxAnswerLength)
+            {
+                return GameProblems.InvalidAnswer($"Write an answer of 1 to {AnswerGrader.MaxAnswerLength} characters.");
+            }
+
+            // Guard and exact cache first: both are free. Only a real model call spends the Learner's AI quota.
+            // Grading happens before anything is saved, so if AI is unavailable (503) the attempt stays open.
+            grade = AnswerGrader.Guard(freeText, language) ?? await grader.FindCachedAsync(task, freeText, language, ct);
+            if (grade is null)
+            {
+                if (!quota.TryAcquire(user))
+                {
+                    return GameProblems.AiRateLimited(http);
+                }
+
+                grade = await grader.GradeAsync(task, freeText, language, ct);
+            }
+
+            outcome = grade.Passed ? AttemptOutcome.Correct : AttemptOutcome.Incorrect;
         }
         else
         {
@@ -130,7 +159,6 @@ internal static class SubmitAnswerEndpoint
         }
 
         // The explanation is the teaching moment: show it once the Task is settled, right or wrong.
-        var language = request.ExplanationLanguage ?? ExplanationLanguage.En;
         var meme = current.IsCompleted ? await ExplanationEndpoint.MemeExplanationAsync(db, task, language, ct) : null;
 
         return TypedResults.Ok(new SubmitAnswerResponse(
@@ -142,7 +170,10 @@ internal static class SubmitAnswerEndpoint
             LevelCompleted: levelCompleted,
             Progress: LevelRunner.Snapshot(tasks, taskProgress),
             ExplanationText: current.IsCompleted ? task.ExplanationFor(language) : null,
-            Meme: meme));
+            Meme: meme,
+            Grade: grade is null ? null : new AnswerGradeDto(
+                grade.Score, AnswerGrader.PassScore, grade.Feedback, grade.Correction, grade.Source == GradeSource.Cache,
+                current.IsCompleted ? task.ReferenceAnswer : null)));
     }
 
     private static Answer ToAnswer(SubmitAnswerRequest request) => new(

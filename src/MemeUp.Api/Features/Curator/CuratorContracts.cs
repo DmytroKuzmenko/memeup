@@ -27,13 +27,15 @@ public sealed record TaskRequest(
     int PointsAttempt3,
     PublishStatus Status,
     IReadOnlyList<TaskOptionDto> Options,
-    uint Version = 0);
+    uint Version = 0,
+    string? Rubric = null,
+    string? ReferenceAnswer = null);
 
 /// <summary>The full Task including correct answers. Only ever returned to Curators.</summary>
 public sealed record TaskDto(
     Guid Id, Guid LevelId, TaskType Type, string? HeaderText, string? ImageUrl, string? ImageSourceUrl, string? ExplanationText,
     int OrderIndex, int? TimeLimitSec, int PointsAttempt1, int PointsAttempt2, int PointsAttempt3, PublishStatus Status,
-    IReadOnlyList<TaskOptionDto> Options, uint Version);
+    IReadOnlyList<TaskOptionDto> Options, uint Version, string? Rubric, string? ReferenceAnswer);
 
 /// <summary>The complete new order of siblings, by id.</summary>
 public sealed record OrderRequest(IReadOnlyList<Guid> Ids);

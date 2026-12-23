@@ -1745,6 +1745,45 @@
           }
         }
       },
+      "AnswerGradeDto": {
+        "required": [
+          "score",
+          "passScore",
+          "feedback",
+          "correction",
+          "cached",
+          "referenceAnswer"
+        ],
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "passScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "correction": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cached": {
+            "type": "boolean"
+          },
+          "referenceAnswer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "AppInfo": {
         "required": [
           "name",
@@ -2140,7 +2179,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "description": "TextChoice, GapFill, Anagram or Matching.",
+            "description": "TextChoice, GapFill, Anagram, Matching, or for the free-answer task CaptionIt or ExplainJoke.",
             "$ref": "#/components/schemas/TaskType"
           },
           "prompt": {
@@ -2152,11 +2191,25 @@
             "items": {
               "$ref": "#/components/schemas/GeneratedOption"
             },
-            "description": "TextChoice: 3-4 answers, exactly one correct. GapFill: one option per ___ in order, label '___', correctAnswer filled. Anagram: one option whose label is the scrambled letters and correctAnswer the word. Matching: 2-4 options, label = German term, correctAnswer = its partner."
+            "description": "TextChoice: 3-4 answers, exactly one correct. GapFill: one option per ___ in order, label '___', correctAnswer filled. Anagram: one option whose label is the scrambled letters and correctAnswer the word. Matching: 2-4 options, label = German term, correctAnswer = its partner. CaptionIt and ExplainJoke: no options."
           },
           "explanation": {
             "description": "One or two sentences shown after answering: why this answer, linked to the joke. In English, Ukrainian and simple German.",
             "$ref": "#/components/schemas/LocalizedText"
+          },
+          "rubric": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "CaptionIt and ExplainJoke only: what a passing answer must do, as 2-4 checkable points in English. Null otherwise."
+          },
+          "referenceAnswer": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "CaptionIt and ExplainJoke only: one good answer in German. Null otherwise."
           }
         }
       },
@@ -3161,6 +3214,12 @@
                 "$ref": "#/components/schemas/ExplanationLanguage"
               }
             ]
+          },
+          "freeText": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -3214,6 +3273,16 @@
               },
               {
                 "$ref": "#/components/schemas/MemeExplanationDto"
+              }
+            ]
+          },
+          "grade": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AnswerGradeDto"
               }
             ]
           }
@@ -3396,7 +3465,9 @@
           "pointsAttempt3",
           "status",
           "options",
-          "version"
+          "version",
+          "rubric",
+          "referenceAnswer"
         ],
         "type": "object",
         "properties": {
@@ -3470,6 +3541,18 @@
           "version": {
             "type": "integer",
             "format": "uint32"
+          },
+          "rubric": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "referenceAnswer": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -3610,6 +3693,18 @@
             "type": "integer",
             "format": "uint32",
             "default": 0
+          },
+          "rubric": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "referenceAnswer": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -3619,7 +3714,9 @@
           "ImageChoice",
           "TextChoice",
           "GapFill",
-          "Matching"
+          "Matching",
+          "CaptionIt",
+          "ExplainJoke"
         ]
       },
       "TextAnswerDto": {

@@ -33,6 +33,12 @@ internal static class GameProblems
     public static ProblemHttpResult InvalidAnswer(string detail) =>
         Problem(StatusCodes.Status422UnprocessableEntity, "invalid-answer", "Invalid answer", detail);
 
+    public static ProblemHttpResult AiRateLimited(HttpContext http)
+    {
+        http.Response.Headers.RetryAfter = "60";
+        return Problem(StatusCodes.Status429TooManyRequests, "ai-rate-limited", "Too many AI requests", "Take a short break; AI grading is available again in a minute.");
+    }
+
     private static ProblemHttpResult Problem(int status, string type, string title, string detail) =>
         Problems.Create(status, type, title, detail);
 }

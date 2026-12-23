@@ -2,6 +2,7 @@
 
 export type {
   AccountDto,
+  AnswerGradeDto,
   AppInfo,
   ApprovedMemeDto,
   ApproveMemeRequest,
