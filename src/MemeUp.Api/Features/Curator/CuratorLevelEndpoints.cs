@@ -75,7 +75,14 @@ internal static class CuratorLevelEndpoints
             return CuratorProblems.LevelHasNoPublishedTasks();
         }
 
-        db.ExpectVersion(level, request.Version);
+        if (!db.ExpectVersion(level, request.Version))
+
+        {
+
+            return CuratorProblems.VersionConflict();
+
+        }
+
         Apply(level, request);
 
         return await db.TrySaveAsync(ct)
