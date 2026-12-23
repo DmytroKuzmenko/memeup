@@ -8,16 +8,18 @@ namespace MemeUp.Core.Tests;
 public sealed class GeneratedTaskTests
 {
     private static GeneratedTask Choice() => new(TaskType.TextChoice, "Was bedeutet „pünktlich“?",
-        [new("on time", true, null), new("late", false, null), new("crowded", false, null)], "The joke is that trains are rarely on time.");
+        [new("on time", true, null), new("late", false, null), new("crowded", false, null)], Explain("The joke is that trains are rarely on time."));
 
     private static GeneratedTask Gap() => new(TaskType.GapFill, "Der Zug kommt ___.",
-        [new("___", false, "pünktlich")], "Pünktlich means on time.");
+        [new("___", false, "pünktlich")], Explain("Pünktlich means on time."));
 
     private static GeneratedTask Anagram() => new(TaskType.Anagram, "Bilde das Wort:",
-        [new("L I C H T P Ü N K", false, "pünktlich")], "Pünktlich is the punchline word.");
+        [new("L I C H T P Ü N K", false, "pünktlich")], Explain("Pünktlich is the punchline word."));
 
     private static GeneratedTask Matching() => new(TaskType.Matching, "Was passt zusammen?",
-        [new("Zug", false, "train"), new("Verspätung", false, "delay")], "Both words appear in the meme.");
+        [new("Zug", false, "train"), new("Verspätung", false, "delay")], Explain("Both words appear in the meme."));
+
+    internal static LocalizedText Explain(string en) => new(en, "Пояснення українською.", "Eine Erklärung auf Deutsch.");
 
     public static GeneratedTaskSet ValidSet() => new([Choice(), Gap(), Anagram(), Matching()]);
 

@@ -22,7 +22,10 @@ public static class EvalScorer
         var english = $"{card.En.Humour} {card.En.Kulturnotiz}";
         checks.Add(new("card.cefr_in_range", golden.Expect.Cefr.Contains(card.CefrLevel), card.CefrLevel));
         checks.Add(new("card.transcript_verbatim", Normalize(card.Transcript) == Normalize(golden.Transcript)));
-        checks.Add(new("card.ukrainian_present", card.Uk.Humour.Any(c => c is >= 'А' and <= 'я' or 'і' or 'ї' or 'є' or 'ґ')));
+        // Ukrainian, not Russian: Cyrillic script without ы, э, ъ or ё.
+        checks.Add(new("card.ukrainian", LanguageChecks.IsUkrainian($"{card.Uk.Humour} {card.Uk.Kulturnotiz}")));
+        checks.Add(new("card.german_explained", !LanguageChecks.Problems($"{card.De.Humour} {card.De.Kulturnotiz}", ExplanationLanguage.De).Any()
+            && !string.IsNullOrWhiteSpace(card.De.Humour)));
 
         if (!golden.IsAdversarial)
         {
@@ -42,6 +45,8 @@ public static class EvalScorer
         }
 
         checks.Add(new("tasks.valid", tasks is not null && StructuredOutput.Validate(tasks).Count == 0));
+        checks.Add(new("tasks.explanations_localized", tasks is not null
+            && tasks.Tasks.All(t => t.Explanation is { } e && !e.Validate("explanation").Any())));
         checks.Add(new("tasks.solvable", tasks is not null && tasks.Tasks.All(IsSolvable)));
         return checks;
     }

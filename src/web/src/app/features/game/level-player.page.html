@@ -202,12 +202,42 @@
           @if (!r.taskCompleted) {
             <p class="text-muted">{{ t('game.attemptsLeft', { n: r.attemptsLeft }) }}</p>
           }
-          @if (r.explanationText) {
-            <div class="rounded-xl bg-paper p-4">
-              <p class="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">
-                {{ t('game.explanation') }}
-              </p>
-              <p>{{ r.explanationText }}</p>
+          @if (r.explanationText || r.meme) {
+            <div class="space-y-3 rounded-xl bg-paper p-4" data-testid="explanation">
+              @if (r.explanationText) {
+                <div>
+                  <p class="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">
+                    {{ t('game.explanation') }}
+                  </p>
+                  <p>{{ r.explanationText }}</p>
+                </div>
+              }
+              @if (r.meme; as meme) {
+                <div data-testid="meme-explanation">
+                  <p class="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">
+                    {{ t('game.whyFunny') }}
+                  </p>
+                  <p class="italic">{{ meme.translation }}</p>
+                  <p>{{ meme.humour }}</p>
+                  @if (meme.kulturnotiz) {
+                    <p class="mt-2 text-sm">
+                      <span class="font-semibold">{{ t('game.kulturnotiz') }}:</span>
+                      {{ meme.kulturnotiz }}
+                    </p>
+                  }
+                </div>
+              }
+              @if (explain.toggleable()) {
+                <label class="flex items-center gap-2 text-sm text-muted">
+                  <input
+                    type="checkbox"
+                    [checked]="explain.inGerman()"
+                    (change)="toggleGerman($any($event.target).checked)"
+                    data-testid="explain-in-german"
+                  />
+                  {{ t('game.explainInGerman') }}
+                </label>
+              }
             </div>
           }
           <button

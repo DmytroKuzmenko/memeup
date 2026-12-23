@@ -42,7 +42,7 @@ public sealed record GeneratedTask(
     [property: Description("The question shown to the learner, in German. For GapFill: the sentence with one ___ per gap.")] string Prompt,
     [property: Description("TextChoice: 3-4 answers, exactly one correct. GapFill: one option per ___ in order, label '___', correctAnswer filled. Anagram: one option whose label is the scrambled letters and correctAnswer the word. Matching: 2-4 options, label = German term, correctAnswer = its partner.")]
     IReadOnlyList<GeneratedOption> Options,
-    [property: Description("One or two sentences shown after answering: why this answer, linked to the joke.")] string Explanation)
+    [property: Description("One or two sentences shown after answering: why this answer, linked to the joke. In English, Ukrainian and simple German.")] LocalizedText Explanation)
 {
     /// <summary>Generation-specific rules on top of <see cref="TaskValidator"/>, which every Task must pass.</summary>
     public IEnumerable<string> Validate()
@@ -58,9 +58,16 @@ public sealed record GeneratedTask(
             yield return "prompt is required.";
         }
 
-        if (string.IsNullOrWhiteSpace(Explanation))
+        if (Explanation is null)
         {
             yield return "explanation is required.";
+        }
+        else
+        {
+            foreach (var problem in Explanation.Validate("explanation"))
+            {
+                yield return problem;
+            }
         }
 
         foreach (var (field, codes) in TaskValidator.Validate(ToTaskItem()))
@@ -100,7 +107,8 @@ public sealed record GeneratedTask(
         {
             Type = Type,
             HeaderText = Prompt,
-            ExplanationText = Explanation,
+            ExplanationText = Explanation?.En,
+            ExplanationTranslations = Explanation?.ToDictionary() is { } all ? new Dictionary<string, string>(all) : null,
             PointsAttempt1 = 10,
             PointsAttempt2 = 5,
             PointsAttempt3 = Type == TaskType.TextChoice ? 0 : 2, // a third guess among 3-4 options says little

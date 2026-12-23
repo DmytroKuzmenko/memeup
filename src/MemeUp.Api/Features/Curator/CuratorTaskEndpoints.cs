@@ -119,6 +119,12 @@ internal static class CuratorTaskEndpoints
         task.HeaderText = request.HeaderText;
         task.ImageUrl = request.ImageUrl;
         task.ImageSourceUrl = request.ImageSourceUrl;
+        if (task.ExplanationText != request.ExplanationText)
+        {
+            // Translations describe the old text; the Learner sees the edited English until they are regenerated.
+            task.ExplanationTranslations = null;
+        }
+
         task.ExplanationText = request.ExplanationText;
         task.TimeLimitSec = request.TimeLimitSec;
         task.PointsAttempt1 = request.PointsAttempt1;

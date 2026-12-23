@@ -19,7 +19,12 @@ internal static class DemoContentSeed
 
         var bahn = PublishedTheme("Deutsche Bahn", 0,
             PublishedLevel("Verspätung", 0,
-                Choice("Was bedeutet „Verspätung“?", ("delay", true), ("platform", false), ("ticket inspection", false)),
+                Explained(
+                    Choice("Was bedeutet „Verspätung“?", ("delay", true), ("platform", false), ("ticket inspection", false)),
+                    new LocalizedText(
+                        "„Verspätung“ is the delay of a train. Deutsche Bahn delays are a national running joke.",
+                        "„Verspätung“ — це запізнення потяга. Запізнення Deutsche Bahn — улюблений жарт німців.",
+                        "„Verspätung“ heißt: Der Zug kommt zu spät. Über die Bahn lachen alle Deutschen.")),
                 GapFill("Der ICE hat heute wieder 40 Minuten ___.", "Verspätung"),
                 Anagram("Wo hält der Zug? Ordne die Buchstaben: S L E G I", "Gleis")),
             PublishedLevel("Schienenersatzverkehr", 1,
@@ -64,6 +69,13 @@ internal static class DemoContentSeed
         PointsAttempt3 = 2,
         Status = PublishStatus.Published,
     };
+
+    private static TaskItem Explained(TaskItem task, LocalizedText explanation)
+    {
+        task.ExplanationText = explanation.En;
+        task.ExplanationTranslations = new Dictionary<string, string>(explanation.ToDictionary());
+        return task;
+    }
 
     private static TaskItem Choice(string header, params (string Label, bool IsCorrect)[] options)
     {

@@ -15,7 +15,18 @@ public sealed class TaskItem : ITimestamped, IOrdered
     /// <summary>Attribution link to the Meme Source of the image.</summary>
     public string? ImageSourceUrl { get; set; }
 
+    /// <summary>The explanation shown after answering; for Pipeline Tasks the English one.</summary>
     public string? ExplanationText { get; set; }
+
+    /// <summary>The explanation per Explanation Language ("en", "uk", "de"), when the Pipeline wrote them all.</summary>
+    public Dictionary<string, string>? ExplanationTranslations { get; set; }
+
+    /// <summary>The explanation in the Learner's Explanation Language, falling back to <see cref="ExplanationText"/>.</summary>
+    public string? ExplanationFor(ExplanationLanguage language) =>
+        language != ExplanationLanguage.En
+        && ExplanationTranslations?.GetValueOrDefault(language.ToString().ToLowerInvariant()) is { Length: > 0 } text
+            ? text
+            : ExplanationText; // English is the source text; a missing translation falls back to it.
 
     /// <summary>The Meme this Task was made from, when it came through the Pipeline (the Tutor uses its Meme Card).</summary>
     public Guid? MemeId { get; set; }

@@ -19,6 +19,13 @@ public sealed record MemeCard(
 {
     public static readonly string[] CefrLevels = ["A2", "B1", "B2", "C1"];
 
+    public CardExplanation For(Content.ExplanationLanguage language) => language switch
+    {
+        Content.ExplanationLanguage.Uk => Uk,
+        Content.ExplanationLanguage.De => De,
+        _ => En,
+    };
+
     public IEnumerable<string> Validate()
     {
         if (string.IsNullOrWhiteSpace(Transcript))
@@ -41,11 +48,19 @@ public sealed record MemeCard(
             if (explanation is null || string.IsNullOrWhiteSpace(explanation.Humour) || string.IsNullOrWhiteSpace(explanation.Translation))
             {
                 yield return $"{lang}: translation and humour are required.";
+                continue;
+            }
+
+            var language = lang switch { "uk" => Content.ExplanationLanguage.Uk, "de" => Content.ExplanationLanguage.De, _ => Content.ExplanationLanguage.En };
+            foreach (var problem in Content.LanguageChecks.Problems($"{explanation.Humour} {explanation.Kulturnotiz}", language))
+            {
+                yield return $"{lang}.humour: {problem}";
             }
         }
     }
 }
 
+/// <summary>The Meme Card in one Explanation Language.</summary>
 public sealed record CardExplanation(
     [property: Description("Natural translation of the transcript.")] string Translation,
     [property: Description("Why Germans find this funny: wordplay, reference or shared frustration. 2-4 sentences.")] string Humour,

@@ -129,6 +129,10 @@ internal static class SubmitAnswerEndpoint
             return GameProblems.AttemptFinalized();
         }
 
+        // The explanation is the teaching moment: show it once the Task is settled, right or wrong.
+        var language = request.ExplanationLanguage ?? ExplanationLanguage.En;
+        var meme = current.IsCompleted ? await ExplanationEndpoint.MemeExplanationAsync(db, task, language, ct) : null;
+
         return TypedResults.Ok(new SubmitAnswerResponse(
             outcome,
             attemptNumber,
@@ -137,8 +141,8 @@ internal static class SubmitAnswerEndpoint
             TaskCompleted: current.IsCompleted,
             LevelCompleted: levelCompleted,
             Progress: LevelRunner.Snapshot(tasks, taskProgress),
-            // The explanation is the teaching moment: show it once the Task is settled, right or wrong.
-            ExplanationText: current.IsCompleted ? task.ExplanationText : null));
+            ExplanationText: current.IsCompleted ? task.ExplanationFor(language) : null,
+            Meme: meme));
     }
 
     private static Answer ToAnswer(SubmitAnswerRequest request) => new(

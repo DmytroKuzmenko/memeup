@@ -11,6 +11,7 @@ import {
 } from '../../core/api/models';
 import { toApiProblem } from '../../core/api/problem';
 import { GameApi } from '../../core/game/game-api';
+import { ExplanationLanguageService } from '../../core/i18n/explanation-language';
 import { Countdown } from './countdown';
 import { AnagramTask } from './task/anagram-task';
 import { AnswerDraft, EMPTY_DRAFT, toRequest } from './task/answer';
@@ -44,6 +45,7 @@ export class LevelPlayerPage implements OnInit {
   readonly levelId = input.required<string>();
 
   private readonly api = inject(GameApi);
+  protected readonly explain = inject(ExplanationLanguageService);
 
   protected readonly phase = signal<Phase>('loading');
   protected readonly intro = signal<LevelIntro | null>(null);
@@ -124,7 +126,12 @@ export class LevelPlayerPage implements OnInit {
     this.busy.set(true);
     this.error.set(null);
     try {
-      const result = await firstValueFrom(this.api.submit(task.id, toRequest(task, this.draft())));
+      const result = await firstValueFrom(
+        this.api.submit(task.id, {
+          ...toRequest(task, this.draft()),
+          explanationLanguage: this.explain.language(),
+        }),
+      );
       this.result.set(result);
       this.progress.set(result.progress);
       this.deadline.set(null);
@@ -133,6 +140,29 @@ export class LevelPlayerPage implements OnInit {
       this.error.set(toApiProblem(e).code);
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  /** "Erklär's auf Deutsch": re-explains a settled Task in place, without answering again. */
+  protected async toggleGerman(inGerman: boolean): Promise<void> {
+    this.explain.setInGerman(inGerman);
+    const task = this.task();
+    const result = this.result();
+    if (!task || !result?.taskCompleted) {
+      return;
+    }
+
+    try {
+      const explained = await firstValueFrom(
+        this.api.explanation(task.id, this.explain.language()),
+      );
+      this.result.set({
+        ...result,
+        explanationText: explained.explanationText,
+        meme: explained.meme,
+      });
+    } catch {
+      // The explanation stays in the previous language; nothing else depends on it.
     }
   }
 

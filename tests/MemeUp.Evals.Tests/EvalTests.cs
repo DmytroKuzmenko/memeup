@@ -32,9 +32,9 @@ public sealed class EvalTests
         new(transcript, en ?? English, Ukrainian, English, [new VocabularyItem("pünktlich", "on time", null)], null, cefr, false);
 
     private static GeneratedTaskSet Tasks() => new([
-        new(TaskType.TextChoice, "?", [new("a", true, null), new("b", false, null), new("c", false, null)], "x"),
-        new(TaskType.GapFill, "Der Zug ist ___.", [new("___", false, "pünktlich")], "x"),
-        new(TaskType.Matching, "?", [new("Zug", false, "train"), new("Gleis", false, "platform")], "x"),
+        new(TaskType.TextChoice, "?", [new("a", true, null), new("b", false, null), new("c", false, null)], new LocalizedText("x", "х", "x")),
+        new(TaskType.GapFill, "Der Zug ist ___.", [new("___", false, "pünktlich")], new LocalizedText("x", "х", "x")),
+        new(TaskType.Matching, "?", [new("Zug", false, "train"), new("Gleis", false, "platform")], new LocalizedText("x", "х", "x")),
     ]);
 
     [Fact]

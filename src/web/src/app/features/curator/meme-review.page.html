@@ -281,12 +281,16 @@
                     }
                   </div>
                 }
-                <textarea
-                  class="field"
-                  rows="2"
-                  [(ngModel)]="task.explanation"
-                  [disabled]="!editable()"
-                ></textarea>
+                <label class="block text-sm"
+                  >{{ t('curator.explanationIn', { lang: language() }) }}
+                  <textarea
+                    class="field mt-1"
+                    rows="2"
+                    [(ngModel)]="task.explanation[language()]"
+                    [disabled]="!editable()"
+                    data-testid="task-explanation"
+                  ></textarea>
+                </label>
               </fieldset>
             }
             @for (e of fieldErrors('draftTasks'); track e) {
