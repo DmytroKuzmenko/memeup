@@ -66,7 +66,11 @@ internal static class CuratorTaskEndpoints
             return CuratorProblems.LevelHasNoPublishedTasks();
         }
 
-        db.ExpectVersion(task, request.Version);
+        if (!db.ExpectVersion(task, request.Version))
+        {
+            return CuratorProblems.VersionConflict();
+        }
+
         Apply(task, request);
 
         if (Validate(task, request) is { Count: > 0 } errors)

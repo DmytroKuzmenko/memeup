@@ -74,9 +74,13 @@ public sealed class ReviewTests(ApiFactory api)
         var first = await curator.PutAsJsonAsync($"/api/curator/memes/{meme.Id}/draft", new EditDraftRequest(meme.Card!, meme.DraftTasks!, meme.Version), GameClient.Json);
         Assert.True(first.IsSuccessStatusCode, await first.Content.ReadAsStringAsync());
 
+        var edited = await GameClient.ReadAsync<MemeDetailDto>(first);
+        Assert.NotEqual(meme.Version, edited.Version);
+
         var stale = await curator.PutAsJsonAsync($"/api/curator/memes/{meme.Id}/draft", new EditDraftRequest(meme.Card!, meme.DraftTasks!, meme.Version), GameClient.Json);
 
-        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        Assert.True(stale.StatusCode == HttpStatusCode.Conflict,
+            $"v0={meme.Version} v1={edited.Version} -> {stale.StatusCode}: {await stale.Content.ReadAsStringAsync()}");
     }
 
     [Fact]

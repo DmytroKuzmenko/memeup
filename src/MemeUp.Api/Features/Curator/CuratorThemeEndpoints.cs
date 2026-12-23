@@ -49,7 +49,14 @@ internal static class CuratorThemeEndpoints
             return TypedResults.NotFound();
         }
 
-        db.ExpectVersion(theme, request.Version);
+        if (!db.ExpectVersion(theme, request.Version))
+
+        {
+
+            return CuratorProblems.VersionConflict();
+
+        }
+
         theme.Name = request.Name.Trim();
         theme.ImageUrl = request.ImageUrl;
         theme.Status = request.Status;

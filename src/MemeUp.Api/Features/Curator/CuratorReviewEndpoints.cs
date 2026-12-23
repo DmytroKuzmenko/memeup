@@ -92,7 +92,14 @@ internal static class CuratorReviewEndpoints
             AfterJson = Snapshot(request.Card, request.DraftTasks),
         });
 
-        db.ExpectVersion(meme, request.Version);
+        if (!db.ExpectVersion(meme, request.Version))
+
+        {
+
+            return CuratorProblems.VersionConflict();
+
+        }
+
         meme.Card = request.Card;
         meme.DraftTasks = [.. request.DraftTasks!];
         if (request.SourceUrl is not null)
@@ -164,7 +171,14 @@ internal static class CuratorReviewEndpoints
         }).ToList();
         db.Tasks.AddRange(tasks);
 
-        db.ExpectVersion(meme, request.Version);
+        if (!db.ExpectVersion(meme, request.Version))
+
+        {
+
+            return CuratorProblems.VersionConflict();
+
+        }
+
         meme.Status = MemeStatus.Approved;
         meme.LevelId = request.LevelId;
         meme.ReviewedBy = user.GetLearnerId();
@@ -192,7 +206,14 @@ internal static class CuratorReviewEndpoints
             return NotReviewable();
         }
 
-        db.ExpectVersion(meme, request.Version);
+        if (!db.ExpectVersion(meme, request.Version))
+
+        {
+
+            return CuratorProblems.VersionConflict();
+
+        }
+
         meme.Status = MemeStatus.Rejected;
         meme.ReviewNote = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim()[..Math.Min(request.Note.Trim().Length, 1000)];
         meme.ReviewedBy = user.GetLearnerId();
