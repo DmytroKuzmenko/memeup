@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import type {
   ApproveMemeRequest,
   ApprovedMemeDto,
+  CreateFallbackRequest,
+  FallbackIllustrationDto,
   EditDraftRequest,
   LevelDto,
   LevelRequest,
@@ -51,6 +53,10 @@ export class CuratorApi {
 
   reject(id: string, note: string | null, version: number): Observable<MemeDetailDto> {
     return this.http.post<MemeDetailDto>(`/api/curator/memes/${id}/reject`, { note, version });
+  }
+
+  createFallback(id: string, request: CreateFallbackRequest): Observable<FallbackIllustrationDto> {
+    return this.http.post<FallbackIllustrationDto>(`/api/curator/memes/${id}/fallback`, request);
   }
 
   takedowns(): Observable<TakedownDto[]> {

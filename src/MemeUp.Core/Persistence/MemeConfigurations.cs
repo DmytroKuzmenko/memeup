@@ -16,6 +16,9 @@ internal sealed class MemeConfiguration : IEntityTypeConfiguration<Meme>
         b.Property(m => m.Attribution).HasMaxLength(500);
         b.Property(m => m.ImageUrl).HasMaxLength(1024);
         b.Property(m => m.OriginalImageUrl).HasMaxLength(1024);
+        b.Property(m => m.FallbackImageUrl).HasMaxLength(1024);
+        b.Ignore(m => m.DisplayImageUrl);
+        b.Ignore(m => m.StoredImages);
         b.Property(m => m.Transcript).HasMaxLength(4000);
         b.Property(m => m.Scene).HasMaxLength(4000);
         b.Property(m => m.Version).IsRowVersion();

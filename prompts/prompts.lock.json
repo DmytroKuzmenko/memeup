@@ -7,6 +7,14 @@
     "version": 1,
     "hash": "8fe13651451a"
   },
+  "fallback-illustration": {
+    "version": 1,
+    "hash": "3ebbad0519b5"
+  },
+  "illustration-brief": {
+    "version": 1,
+    "hash": "eec93865d849"
+  },
   "meme-analysis": {
     "version": 2,
     "hash": "acacd6a2378b"

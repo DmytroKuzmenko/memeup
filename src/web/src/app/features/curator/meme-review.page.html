@@ -66,6 +66,50 @@
           }
         </div>
 
+        @if (editable() || m.fallbackImageUrl) {
+          <div class="card space-y-3" data-testid="fallback-panel">
+            <h2 class="font-semibold">{{ t('curator.fallbackTitle') }}</h2>
+            <p class="text-xs text-muted">{{ t('curator.fallbackHint') }}</p>
+            @if (m.fallbackImageUrl) {
+              <img
+                [src]="m.fallbackImageUrl"
+                alt=""
+                class="max-h-72 w-full rounded-xl object-contain"
+                data-testid="fallback-image"
+              />
+              @if (fallbackNote()) {
+                <p class="text-xs text-muted">{{ fallbackNote() }}</p>
+              }
+              @if (editable()) {
+                <label class="flex items-center gap-2 text-sm">
+                  <input type="checkbox" [(ngModel)]="useFallback" data-testid="use-fallback" />
+                  {{ t('curator.useFallback') }}
+                </label>
+              }
+            }
+            @if (editable()) {
+              <input
+                class="field"
+                maxlength="120"
+                [(ngModel)]="fallbackCaption"
+                [placeholder]="t('curator.fallbackCaption')"
+              />
+              @if (fieldErrors('caption').length) {
+                <p class="field-error">{{ t('curator.fallbackCaptionRequired') }}</p>
+              }
+              <button
+                type="button"
+                class="btn-ghost"
+                [disabled]="busy()"
+                (click)="createFallback()"
+                data-testid="create-fallback"
+              >
+                {{ busy() ? t('curator.fallbackWorking') : t('curator.fallbackCreate') }}
+              </button>
+            }
+          </div>
+        }
+
         @if (m.latestRun; as run) {
           <div class="card space-y-2" data-testid="pipeline-steps">
             <h2 class="font-semibold">

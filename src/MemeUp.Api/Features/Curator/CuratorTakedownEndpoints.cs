@@ -79,7 +79,7 @@ internal static class CuratorTakedownEndpoints
             takedown.Contact = null; // only needed to answer the reporter; not kept after the decision
         }
 
-        string?[] images = [meme.ImageUrl, meme.OriginalImageUrl];
+        string?[] images = [.. meme.StoredImages];
         if (request.Decision == TakedownDecision.Restore)
         {
             meme.HiddenAt = null;
@@ -102,7 +102,7 @@ internal static class CuratorTakedownEndpoints
 
             // Files are content-addressed: another Meme may use the same image.
             var stillUsed = await db.Memes.Where(m => m.Id != memeId && m.Status != MemeStatus.Removed)
-                .Select(m => new[] { m.ImageUrl, m.OriginalImageUrl })
+                .Select(m => new[] { m.ImageUrl, m.OriginalImageUrl, m.FallbackImageUrl })
                 .ToListAsync(ct);
             var inUse = stillUsed.SelectMany(u => u).ToHashSet(StringComparer.Ordinal);
             foreach (var url in images.OfType<string>().Where(u => !inUse.Contains(u)))
@@ -115,12 +115,14 @@ internal static class CuratorTakedownEndpoints
         return TypedResults.Ok(new ResolvedTakedownDto(memeId, request.Decision, open.Count));
     }
 
-    /// <summary>A Meme's image for Curators, including hidden ones (the public media path refuses those).</summary>
+    /// <summary>The image learners see (or the original), for Curators, including hidden Memes (the public media path refuses those).</summary>
     public static async Task<Results<FileContentHttpResult, NotFound>> Image(
         Guid memeId, bool? original, MemeUpDbContext db, IMediaStorage media, CancellationToken ct)
     {
-        var urls = await db.Memes.Where(m => m.Id == memeId).Select(m => new { m.ImageUrl, m.OriginalImageUrl }).FirstOrDefaultAsync(ct);
-        var url = original == true ? urls?.OriginalImageUrl ?? urls?.ImageUrl : urls?.ImageUrl;
+        var urls = await db.Memes.Where(m => m.Id == memeId)
+            .Select(m => new { m.ImageUrl, m.OriginalImageUrl, Shown = m.UseFallbackIllustration && m.FallbackImageUrl != null ? m.FallbackImageUrl : m.ImageUrl })
+            .FirstOrDefaultAsync(ct);
+        var url = original == true ? urls?.OriginalImageUrl ?? urls?.ImageUrl : urls?.Shown;
         var file = url is null ? null : await media.ReadAsync(url, ct);
         return file is { } f ? TypedResults.File(f.Bytes, f.ContentType) : TypedResults.NotFound();
     }

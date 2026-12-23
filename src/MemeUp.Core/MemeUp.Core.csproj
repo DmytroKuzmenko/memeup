@@ -11,6 +11,10 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Caption font for Fallback Illustrations: Anton, SIL Open Font License 1.1 (Assets/Fonts/OFL.txt). -->
+    <EmbeddedResource Include="Assets\Fonts\Anton-Regular.ttf" LogicalName="fonts/Anton-Regular.ttf" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\MemeUp.AI\MemeUp.AI.csproj" />
   </ItemGroup>
 </Project>

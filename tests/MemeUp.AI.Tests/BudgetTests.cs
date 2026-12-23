@@ -20,6 +20,9 @@ public sealed class BudgetTests
         ["AI:Features:Tutor:Fallback:Model"] = "steady-model",
         ["AI:Features:AnswerGrading:Provider"] = "primary",
         ["AI:Features:AnswerGrading:Model"] = "cheap-model",
+        ["AI:Features:Illustration:Provider"] = "primary",
+        ["AI:Features:Illustration:Model"] = "image-model",
+        ["AI:Pricing:Models:image-model:PerImage"] = "0.04",
         ["AI:Resilience:MaxRetries"] = "0",
         // The fake provider reports 12 input + 3 output tokens per call.
         ["AI:Pricing:Models:cheap-model:InputPerMillion"] = "1000",
@@ -52,6 +55,41 @@ public sealed class BudgetTests
         builder.Services.AddHttpClient(AiRegistration.HttpClientName("backup")).ConfigurePrimaryHttpMessageHandler(() => backup);
         return new Setup(builder.Build(), primary, backup, usage);
     }
+
+#pragma warning disable MEAI001 // IImageGenerator is experimental
+    [Fact]
+    public async Task Images_are_charged_per_image_and_count_against_the_budget()
+    {
+        using var s = Build(c => c["AI:Budget:DailyUsd:Illustration"] = "0.04");
+        var images = s.Host.Services.GetRequiredKeyedService<IImageGenerator>(AiFeature.Illustration);
+        var request = new ImageGenerationRequest("a commuter on an empty platform");
+        var options = new ImageGenerationOptions { ResponseFormat = ImageGenerationResponseFormat.Data };
+
+        var response = await images.GenerateAsync(request, options);
+        var refused = await Assert.ThrowsAsync<AiFeatureUnavailableException>(() => images.GenerateAsync(request, options));
+
+        Assert.Equal(FakeProviderHandler.TinyPng, Assert.IsType<DataContent>(Assert.Single(response.Contents)).Data.ToArray());
+        Assert.Equal((AiFeature.Illustration, "image-model", 0.04m), (s.Usage.Records[0].Feature, s.Usage.Records[0].Model, s.Usage.Records[0].CostUsd));
+        Assert.Equal(AiUnavailableReason.BudgetExhausted, refused.Reason);
+        Assert.Single(s.Primary.Requests); // the refused call never reached the provider
+        Assert.EndsWith("/images/generations", s.Primary.Requests[0].Uri.AbsolutePath, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_unconfigured_image_feature_fails_only_when_used()
+    {
+        using var s = Build(c =>
+        {
+            c.Remove("AI:Features:Illustration:Provider");
+            c.Remove("AI:Features:Illustration:Model");
+        });
+        var images = s.Host.Services.GetRequiredKeyedService<IImageGenerator>(AiFeature.Illustration);
+
+        var error = await Assert.ThrowsAsync<AiFeatureUnavailableException>(() => images.GenerateAsync(new ImageGenerationRequest("x")));
+
+        Assert.Equal(AiUnavailableReason.NotConfigured, error.Reason);
+    }
+#pragma warning restore MEAI001
 
     [Fact]
     public async Task Each_call_is_charged_at_the_answering_models_price()

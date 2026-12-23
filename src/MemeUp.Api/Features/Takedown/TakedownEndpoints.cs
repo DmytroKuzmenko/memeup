@@ -73,7 +73,7 @@ public static class TakedownEndpoints
 
         meme.HiddenAt ??= clock.GetUtcNow();
         await db.SaveChangesAsync(ct);
-        hiddenMedia.Forget(meme.ImageUrl, meme.OriginalImageUrl);
+        hiddenMedia.Forget([.. meme.StoredImages]);
 
         return TypedResults.Accepted((string?)null);
     }

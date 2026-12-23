@@ -46,6 +46,7 @@ public static class AiRegistration
         services.AddOptions<AiBudgetOptions>().Bind(builder.Configuration.GetSection(AiBudgetOptions.SectionName));
         services.AddOptions<AiPricingOptions>().Bind(builder.Configuration.GetSection(AiPricingOptions.SectionName));
         services.TryAddSingleton<IAiUsageStore, InMemoryAiUsageStore>(); // the app registers a PostgreSQL store
+        services.AddSingleton<AiBudgetGate>();
 
         // One HttpClient per provider. Model calls take far longer than the 10 s attempt timeout of the
         // standard resilience handler that ServiceDefaults adds to every client, so it is removed here;
@@ -59,7 +60,7 @@ public static class AiRegistration
 #pragma warning restore EXTEXP0001
         }
 
-        foreach (var feature in Enum.GetValues<AiFeature>())
+        foreach (var feature in Enum.GetValues<AiFeature>().Where(f => !ImageFeatures.Contains(f)))
         {
             // ChatClientBuilder: the first Use is the outermost layer.
             services.AddKeyedChatClient(feature, sp => CreateClient(sp, feature))
@@ -69,7 +70,48 @@ public static class AiRegistration
                 .Use((inner, sp) => ActivatorUtilities.CreateInstance<BudgetGuardChatClient>(sp, inner, feature));
         }
 
+#pragma warning disable MEAI001 // IImageGenerator is experimental in Microsoft.Extensions.AI 10.x
+        foreach (var feature in ImageFeatures)
+        {
+            // budget guard → per target: resilience + span → OpenAI-compatible images endpoint
+            services.AddKeyedSingleton<IImageGenerator>(feature, (sp, _) => CreateImageGenerator(sp, feature));
+        }
+#pragma warning restore MEAI001
+
         return builder;
+    }
+
+    /// <summary>Features routed to an image model (OpenAI-compatible <c>/images/generations</c>), not a chat model.</summary>
+    public static readonly IReadOnlySet<AiFeature> ImageFeatures = new HashSet<AiFeature> { AiFeature.Illustration };
+
+#pragma warning disable MEAI001
+    private static IImageGenerator CreateImageGenerator(IServiceProvider sp, AiFeature feature)
+    {
+        var options = sp.GetRequiredService<IOptions<AiOptions>>().Value;
+        if (!options.Features.TryGetValue(feature, out var route))
+        {
+            return new UnavailableImageGenerator(feature);
+        }
+
+        var generator = CreateOpenAIClient(sp, options, route).GetImageClient(route.Model).AsIImageGenerator();
+        var resilient = new ResilientImageGenerator(
+            generator, sp.GetRequiredService<AiResiliencePipelines>().For(route.Provider, route.Model), feature, route.Provider, route.Model);
+        return ActivatorUtilities.CreateInstance<BudgetGuardImageGenerator>(sp, resilient, feature, route.Model);
+    }
+#pragma warning restore MEAI001
+
+    private static OpenAIClient CreateOpenAIClient(IServiceProvider sp, AiOptions options, AiTarget target)
+    {
+        var provider = options.Providers[target.Provider];
+        var http = sp.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName(target.Provider));
+        return new OpenAIClient(
+            new ApiKeyCredential(string.IsNullOrEmpty(provider.ApiKey) ? "unset" : provider.ApiKey),
+            new OpenAIClientOptions
+            {
+                Endpoint = provider.Endpoint,
+                Transport = new HttpClientPipelineTransport(http),
+                RetryPolicy = new ClientRetryPolicy(maxRetries: 0), // retries live in our pipeline, not twice
+            });
     }
 
     private static IChatClient CreateClient(IServiceProvider sp, AiFeature feature)
@@ -87,16 +129,7 @@ public static class AiRegistration
 
     private static ResilientChatClient CreateTargetClient(IServiceProvider sp, AiOptions options, AiTarget target)
     {
-        var provider = options.Providers[target.Provider];
-        var http = sp.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName(target.Provider));
-        var client = new OpenAIClient(
-            new ApiKeyCredential(string.IsNullOrEmpty(provider.ApiKey) ? "unset" : provider.ApiKey),
-            new OpenAIClientOptions
-            {
-                Endpoint = provider.Endpoint,
-                Transport = new HttpClientPipelineTransport(http),
-                RetryPolicy = new ClientRetryPolicy(maxRetries: 0), // retries live in our pipeline, not twice
-            });
+        var client = CreateOpenAIClient(sp, options, target);
 
         // The gen_ai span sits inside the resilience pipeline: every attempt, retry or fallback is its own span.
         var traced = client.GetChatClient(target.Model).AsIChatClient()

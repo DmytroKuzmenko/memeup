@@ -56,6 +56,10 @@ export type CardExplanation = {
   kulturnotiz: null | string;
 };
 
+export type CreateFallbackRequest = {
+  caption: null | string;
+};
+
 export type CriticProblem = {
   /**
    * "card" or "tasks[i]" (0-based index).
@@ -79,6 +83,14 @@ export type EditDraftRequest = {
   version: number;
   sourceUrl?: null | string;
   attribution?: null | string;
+  useFallbackIllustration?: null | boolean;
+};
+
+export type FallbackIllustrationDto = {
+  imageUrl: string;
+  caption: string;
+  generated: boolean;
+  summary: string;
 };
 
 export type GameTask = {
@@ -265,6 +277,8 @@ export type MemeDetailDto = {
   status: MemeStatus;
   imageUrl: null | string;
   originalImageUrl: null | string;
+  fallbackImageUrl: null | string;
+  useFallbackIllustration: boolean;
   sourceUrl: null | string;
   attribution: null | string;
   transcript: null | string;
@@ -1538,6 +1552,39 @@ export type GetApiCuratorMemesByMemeIdImageErrors = {
    */
   404: unknown;
 };
+
+export type PostApiCuratorMemesByMemeIdFallbackData = {
+  body: CreateFallbackRequest;
+  path: {
+    memeId: string;
+  };
+  query?: never;
+  url: '/api/curator/memes/{memeId}/fallback';
+};
+
+export type PostApiCuratorMemesByMemeIdFallbackErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpValidationProblemDetails;
+  /**
+   * Not Found
+   */
+  404: unknown;
+};
+
+export type PostApiCuratorMemesByMemeIdFallbackError =
+  PostApiCuratorMemesByMemeIdFallbackErrors[keyof PostApiCuratorMemesByMemeIdFallbackErrors];
+
+export type PostApiCuratorMemesByMemeIdFallbackResponses = {
+  /**
+   * OK
+   */
+  200: FallbackIllustrationDto;
+};
+
+export type PostApiCuratorMemesByMemeIdFallbackResponse =
+  PostApiCuratorMemesByMemeIdFallbackResponses[keyof PostApiCuratorMemesByMemeIdFallbackResponses];
 
 export type GetApiCuratorTakedownsData = {
   body?: never;

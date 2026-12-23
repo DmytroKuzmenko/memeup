@@ -203,6 +203,13 @@
     "remove": "Endgültig entfernen",
     "decisionNote": "Notiz zur Entscheidung (optional)",
     "contact": "Kontakt",
-    "open": "Meme öffnen"
+    "open": "Meme öffnen",
+    "fallbackTitle": "Ersatzillustration",
+    "fallbackHint": "Wenn das Original nicht nutzbar ist: ein neutrales neues Bild der Situation mit dem deutschen Satz darauf. Ahmt nie Figuren oder Stile nach.",
+    "fallbackCaption": "Bildunterschrift (Standard: der Kernsatz aus dem Transkript)",
+    "fallbackCaptionRequired": "Bitte eine Bildunterschrift angeben: Dieses Meme hat kein Transkript.",
+    "fallbackCreate": "Illustration erstellen",
+    "fallbackWorking": "Wird gezeichnet…",
+    "useFallback": "Lernende sehen die Illustration statt des Bildes"
   }
 }

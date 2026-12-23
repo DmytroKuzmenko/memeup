@@ -52,6 +52,22 @@ public static class PipelinePrompts
             ["tasks"] = UntrustedText.Fence(JsonSerializer.Serialize(tasks, StructuredOutput.JsonOptions), maxLength: 12000),
         });
 
+    public static RenderedPrompt IllustrationBrief(IPromptLibrary prompts, string? transcript, string? scene, string? source) =>
+        Find(prompts, "illustration-brief").Render(new Dictionary<string, string>
+        {
+            ["transcript"] = UntrustedText.Fence(transcript),
+            ["scene"] = UntrustedText.Fence(scene),
+            ["source"] = source is null ? "unknown" : UntrustedText.Fence(source, 500),
+        });
+
+    /// <summary>The image prompt: a fixed neutral style around the brief's scene (the System section is documentation only).</summary>
+    public static (PromptTemplate Template, string Prompt) FallbackIllustration(IPromptLibrary prompts, IllustrationBrief brief)
+    {
+        ArgumentNullException.ThrowIfNull(brief);
+        var rendered = Find(prompts, "fallback-illustration").Render(new Dictionary<string, string> { ["scene"] = brief.Scene });
+        return (rendered.Template, rendered.Messages[^1].Text);
+    }
+
     /// <summary>The original prompt plus the reviewer's feedback: a rewrite keeps the same instructions and data.</summary>
     public static RenderedPrompt WithReviewerFeedback(RenderedPrompt prompt, string feedback)
     {

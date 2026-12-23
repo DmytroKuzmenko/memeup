@@ -53,6 +53,7 @@ public static class CuratorEndpoints
         curator.MapPost("/memes/{memeId:guid}/approve", CuratorReviewEndpoints.Approve);
         curator.MapPost("/memes/{memeId:guid}/reject", CuratorReviewEndpoints.Reject);
         curator.MapGet("/memes/{memeId:guid}/image", CuratorTakedownEndpoints.Image);
+        curator.MapPost("/memes/{memeId:guid}/fallback", CuratorReviewEndpoints.CreateFallback);
 
         curator.MapGet("/takedowns", CuratorTakedownEndpoints.List);
         curator.MapPost("/memes/{memeId:guid}/takedown/resolve", CuratorTakedownEndpoints.Resolve);

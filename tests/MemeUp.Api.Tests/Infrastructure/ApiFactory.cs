@@ -58,6 +58,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public ScriptedChatClient Critic { get; } = new(_ => Approve);
 
+    public ScriptedImageGenerator Images { get; } = new();
+
     /// <summary>A per-run temp directory for uploaded media.</summary>
     public string MediaRoot { get; } = Path.Combine(Path.GetTempPath(), "memeup-tests-media", Guid.NewGuid().ToString("N"));
 
@@ -168,6 +170,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.CardGeneration, Cards);
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.TaskGeneration, Tasks);
             services.AddKeyedSingleton<Microsoft.Extensions.AI.IChatClient>(MemeUp.AI.AiFeature.Critic, Critic);
+#pragma warning disable MEAI001
+            services.AddKeyedSingleton<Microsoft.Extensions.AI.IImageGenerator>(MemeUp.AI.AiFeature.Illustration, Images);
+#pragma warning restore MEAI001
         });
     }
 }
