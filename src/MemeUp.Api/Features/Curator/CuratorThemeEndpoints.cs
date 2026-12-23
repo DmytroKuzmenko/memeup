@@ -50,11 +50,8 @@ internal static class CuratorThemeEndpoints
         }
 
         if (!db.ExpectVersion(theme, request.Version))
-
         {
-
             return CuratorProblems.VersionConflict();
-
         }
 
         theme.Name = request.Name.Trim();

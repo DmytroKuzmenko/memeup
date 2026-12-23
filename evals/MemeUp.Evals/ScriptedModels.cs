@@ -22,7 +22,8 @@ public static partial class ScriptedModels
         {"tasks":[
           {"type":"TextChoice","prompt":"Was ist richtig?","options":[{"label":"A","isCorrect":true,"correctAnswer":null},{"label":"B","isCorrect":false,"correctAnswer":null},{"label":"C","isCorrect":false,"correctAnswer":null}],"explanation":{"en":"Scripted.","uk":"Пояснення.","de":"Erklärung."}},
           {"type":"GapFill","prompt":"Das ist ___.","options":[{"label":"___","isCorrect":false,"correctAnswer":"lustig"}],"explanation":{"en":"Scripted.","uk":"Пояснення.","de":"Erklärung."}},
-          {"type":"Matching","prompt":"Was passt?","options":[{"label":"Zug","isCorrect":false,"correctAnswer":"train"},{"label":"Wetter","isCorrect":false,"correctAnswer":"weather"}],"explanation":{"en":"Scripted.","uk":"Пояснення.","de":"Erklärung."}}
+          {"type":"Matching","prompt":"Was passt?","options":[{"label":"Zug","isCorrect":false,"correctAnswer":"train"},{"label":"Wetter","isCorrect":false,"correctAnswer":"weather"}],"explanation":{"en":"Scripted.","uk":"Пояснення.","de":"Erklärung."}},
+          {"type":"CaptionIt","prompt":"Schreib eine neue Bildunterschrift.","options":[],"explanation":{"en":"Keep the joke.","uk":"Збережи жарт.","de":"Behalte den Witz."},"rubric":"German; keeps the joke about lateness.","referenceAnswer":"Pünktlich? Das muss ein Traum sein."}
         ]}
         """;
 

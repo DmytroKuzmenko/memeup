@@ -13,6 +13,15 @@ export type AccountDto = {
   roles: Array<string>;
 };
 
+export type AnswerGradeDto = {
+  score: number;
+  passScore: number;
+  feedback: string;
+  correction: null | string;
+  cached: boolean;
+  referenceAnswer: null | string;
+};
+
 export type AppInfo = {
   name: string;
   version: string;
@@ -134,7 +143,7 @@ export type GeneratedOption = {
 
 export type GeneratedTask = {
   /**
-   * TextChoice, GapFill, Anagram or Matching.
+   * TextChoice, GapFill, Anagram, Matching, or for the free-answer task CaptionIt or ExplainJoke.
    */
   type: TaskType;
   /**
@@ -142,13 +151,21 @@ export type GeneratedTask = {
    */
   prompt: string;
   /**
-   * TextChoice: 3-4 answers, exactly one correct. GapFill: one option per ___ in order, label '___', correctAnswer filled. Anagram: one option whose label is the scrambled letters and correctAnswer the word. Matching: 2-4 options, label = German term, correctAnswer = its partner.
+   * TextChoice: 3-4 answers, exactly one correct. GapFill: one option per ___ in order, label '___', correctAnswer filled. Anagram: one option whose label is the scrambled letters and correctAnswer the word. Matching: 2-4 options, label = German term, correctAnswer = its partner. CaptionIt and ExplainJoke: no options.
    */
   options: Array<GeneratedOption>;
   /**
    * One or two sentences shown after answering: why this answer, linked to the joke. In English, Ukrainian and simple German.
    */
   explanation: LocalizedText;
+  /**
+   * CaptionIt and ExplainJoke only: what a passing answer must do, as 2-4 checkable points in English. Null otherwise.
+   */
+  rubric?: null | string;
+  /**
+   * CaptionIt and ExplainJoke only: one good answer in German. Null otherwise.
+   */
+  referenceAnswer?: null | string;
 };
 
 export type HttpValidationProblemDetails = {
@@ -408,6 +425,7 @@ export type SubmitAnswerRequest = {
   selectedOptionIds: null | Array<string>;
   textAnswers: null | Array<TextAnswerDto>;
   explanationLanguage?: null | ExplanationLanguage;
+  freeText?: null | string;
 };
 
 export type SubmitAnswerResponse = {
@@ -420,6 +438,7 @@ export type SubmitAnswerResponse = {
   progress: LevelRunProgress;
   explanationText: null | string;
   meme?: null | MemeExplanationDto;
+  grade?: null | AnswerGradeDto;
 };
 
 export type SubmitMemeRequest = {
@@ -473,6 +492,8 @@ export type TaskDto = {
   status: PublishStatus;
   options: Array<TaskOptionDto>;
   version: number;
+  rubric: null | string;
+  referenceAnswer: null | string;
 };
 
 export type TaskExplanationDto = {
@@ -501,9 +522,12 @@ export type TaskRequest = {
   status: PublishStatus;
   options: Array<TaskOptionDto>;
   version?: number;
+  rubric?: null | string;
+  referenceAnswer?: null | string;
 };
 
-export type TaskType = 'Anagram' | 'ImageChoice' | 'TextChoice' | 'GapFill' | 'Matching';
+export type TaskType =
+  'Anagram' | 'ImageChoice' | 'TextChoice' | 'GapFill' | 'Matching' | 'CaptionIt' | 'ExplainJoke';
 
 export type TextAnswerDto = {
   optionId: string;

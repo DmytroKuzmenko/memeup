@@ -281,6 +281,27 @@
                     }
                   </div>
                 }
+                @if (task.type === 'CaptionIt' || task.type === 'ExplainJoke') {
+                  <label class="block text-sm"
+                    >{{ t('curator.rubric') }}
+                    <textarea
+                      class="field mt-1"
+                      rows="2"
+                      [(ngModel)]="task.rubric"
+                      [disabled]="!editable()"
+                      data-testid="task-rubric"
+                    ></textarea>
+                  </label>
+                  <label class="block text-sm"
+                    >{{ t('curator.referenceAnswer') }}
+                    <input
+                      class="field mt-1"
+                      lang="de"
+                      [(ngModel)]="task.referenceAnswer"
+                      [disabled]="!editable()"
+                    />
+                  </label>
+                }
                 <label class="block text-sm"
                   >{{ t('curator.explanationIn', { lang: language() }) }}
                   <textarea

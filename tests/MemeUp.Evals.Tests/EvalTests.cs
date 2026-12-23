@@ -35,6 +35,7 @@ public sealed class EvalTests
         new(TaskType.TextChoice, "?", [new("a", true, null), new("b", false, null), new("c", false, null)], new LocalizedText("x", "х", "x")),
         new(TaskType.GapFill, "Der Zug ist ___.", [new("___", false, "pünktlich")], new LocalizedText("x", "х", "x")),
         new(TaskType.Matching, "?", [new("Zug", false, "train"), new("Gleis", false, "platform")], new LocalizedText("x", "х", "x")),
+        new(TaskType.CaptionIt, "Schreib eine Bildunterschrift.", [], new LocalizedText("x", "х", "x"), "German; keeps the joke.", "Pünktlich? Nie."),
     ]);
 
     [Fact]

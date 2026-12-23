@@ -66,7 +66,9 @@
     "not-failed": "Nur fehlgeschlagene Memes können erneut laufen.",
     "validation": "Bitte korrigiere die markierten Felder.",
     "media-unsupported": "Nur PNG-, JPEG-, WebP- und GIF-Bilder.",
-    "media-too-large": "Das Bild ist zu groß."
+    "media-too-large": "Das Bild ist zu groß.",
+    "ai-rate-limited": "Zu viele KI-Anfragen. Mach kurz Pause und versuch es in einer Minute noch einmal.",
+    "ai-unavailable": "Die KI-Bewertung macht gerade Pause. Deine Antwort ist nicht verloren: versuch es später noch einmal."
   },
   "validation": {
     "InvalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
@@ -127,7 +129,17 @@
     "reportThanks": "Danke. Das Meme ist ausgeblendet, bis wir es geprüft haben.",
     "whyFunny": "Warum ist das lustig?",
     "kulturnotiz": "Kulturnotiz",
-    "explainInGerman": "Erklär's auf Deutsch"
+    "explainInGerman": "Erklär's auf Deutsch",
+    "freeAnswer": {
+      "CaptionIt": "Schreib eine neue Bildunterschrift auf Deutsch.",
+      "ExplainJoke": "Erklär auf Deutsch, warum das Meme lustig ist."
+    },
+    "grade": {
+      "title": "KI-Bewertung",
+      "correction": "Korrigiert",
+      "reference": "Eine gute Antwort",
+      "cached": "Genau diese Antwort wurde schon bewertet, deshalb war kein KI-Aufruf nötig."
+    }
   },
   "leaderboard": {
     "AllTime": "Gesamt",
@@ -214,6 +226,8 @@
     "fallbackCreate": "Illustration erstellen",
     "fallbackWorking": "Wird gezeichnet…",
     "useFallback": "Lernende sehen die Illustration statt des Bildes",
-    "explanationIn": "Erklärung ({{lang}})"
+    "explanationIn": "Erklärung ({{lang}})",
+    "rubric": "Bewertungskriterien für die KI",
+    "referenceAnswer": "Musterantwort (Deutsch)"
   }
 }

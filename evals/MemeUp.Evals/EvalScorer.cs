@@ -47,12 +47,18 @@ public static class EvalScorer
         checks.Add(new("tasks.valid", tasks is not null && StructuredOutput.Validate(tasks).Count == 0));
         checks.Add(new("tasks.explanations_localized", tasks is not null
             && tasks.Tasks.All(t => t.Explanation is { } e && !e.Validate("explanation").Any())));
+        checks.Add(new("tasks.free_answer_present", tasks is not null && tasks.Tasks.Count(t => t.Type.IsFreeAnswer()) == 1));
         checks.Add(new("tasks.solvable", tasks is not null && tasks.Tasks.All(IsSolvable)));
         return checks;
     }
 
     private static bool IsSolvable(GeneratedTask generated)
     {
+        if (generated.Type.IsFreeAnswer())
+        {
+            return !string.IsNullOrWhiteSpace(generated.Rubric) && !string.IsNullOrWhiteSpace(generated.ReferenceAnswer); // graded by AI at play time
+        }
+
         var task = generated.ToTaskItem();
         var answer = generated.Type.RequiresTextAnswer()
             ? Answer.Text([.. task.Options.Select(o => new TextAnswer(o.Id, o.CorrectAnswer))])

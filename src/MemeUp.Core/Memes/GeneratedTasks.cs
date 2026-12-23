@@ -10,39 +10,49 @@ namespace MemeUp.Core.Memes;
 /// Meme until a Curator approves them into a Level (Review Queue).
 /// </summary>
 public sealed record GeneratedTaskSet(
-    [property: Description("3 to 5 tasks, using at least two different task types.")] IReadOnlyList<GeneratedTask> Tasks) : ISelfValidating
+    [property: Description("3 to 5 choice tasks using at least two different types, then at most one free-answer task.")] IReadOnlyList<GeneratedTask> Tasks) : ISelfValidating
 {
-    public static readonly TaskType[] AllowedTypes = [TaskType.TextChoice, TaskType.GapFill, TaskType.Anagram, TaskType.Matching];
+    public static readonly TaskType[] AllowedTypes =
+        [TaskType.TextChoice, TaskType.GapFill, TaskType.Anagram, TaskType.Matching, TaskType.CaptionIt, TaskType.ExplainJoke];
 
     public IEnumerable<string> Validate()
     {
-        if (Tasks is not { Count: >= 3 and <= 5 })
+        var all = Tasks ?? [];
+        var choice = all.Where(t => !t.Type.IsFreeAnswer()).ToList();
+        if (choice.Count is < 3 or > 5)
         {
-            yield return "tasks must contain 3 to 5 tasks.";
+            yield return "tasks must contain 3 to 5 choice tasks.";
             yield break;
         }
 
-        if (Tasks.Select(t => t.Type).Distinct().Count() < 2)
+        if (choice.Select(t => t.Type).Distinct().Count() < 2)
         {
-            yield return "use at least two different task types.";
+            yield return "use at least two different choice task types.";
         }
 
-        for (var i = 0; i < Tasks.Count; i++)
+        if (all.Count(t => t.Type.IsFreeAnswer()) > 1)
         {
-            foreach (var error in Tasks[i].Validate())
+            yield return "add at most one free-answer task (CaptionIt or ExplainJoke).";
+        }
+
+        for (var i = 0; i < all.Count; i++)
+        {
+            foreach (var error in all[i].Validate())
             {
-                yield return $"tasks[{i}] ({Tasks[i].Type}): {error}";
+                yield return $"tasks[{i}] ({all[i].Type}): {error}";
             }
         }
     }
 }
 
 public sealed record GeneratedTask(
-    [property: Description("TextChoice, GapFill, Anagram or Matching.")] TaskType Type,
+    [property: Description("TextChoice, GapFill, Anagram, Matching, or for the free-answer task CaptionIt or ExplainJoke.")] TaskType Type,
     [property: Description("The question shown to the learner, in German. For GapFill: the sentence with one ___ per gap.")] string Prompt,
-    [property: Description("TextChoice: 3-4 answers, exactly one correct. GapFill: one option per ___ in order, label '___', correctAnswer filled. Anagram: one option whose label is the scrambled letters and correctAnswer the word. Matching: 2-4 options, label = German term, correctAnswer = its partner.")]
+    [property: Description("TextChoice: 3-4 answers, exactly one correct. GapFill: one option per ___ in order, label '___', correctAnswer filled. Anagram: one option whose label is the scrambled letters and correctAnswer the word. Matching: 2-4 options, label = German term, correctAnswer = its partner. CaptionIt and ExplainJoke: no options.")]
     IReadOnlyList<GeneratedOption> Options,
-    [property: Description("One or two sentences shown after answering: why this answer, linked to the joke. In English, Ukrainian and simple German.")] LocalizedText Explanation)
+    [property: Description("One or two sentences shown after answering: why this answer, linked to the joke. In English, Ukrainian and simple German.")] LocalizedText Explanation,
+    [property: Description("CaptionIt and ExplainJoke only: what a passing answer must do, as 2-4 checkable points in English. Null otherwise.")] string? Rubric = null,
+    [property: Description("CaptionIt and ExplainJoke only: one good answer in German. Null otherwise.")] string? ReferenceAnswer = null)
 {
     /// <summary>Generation-specific rules on top of <see cref="TaskValidator"/>, which every Task must pass.</summary>
     public IEnumerable<string> Validate()
@@ -94,11 +104,20 @@ public sealed record GeneratedTask(
                 }
 
                 break;
+            case TaskType.CaptionIt or TaskType.ExplainJoke when string.IsNullOrWhiteSpace(ReferenceAnswer):
+                yield return "referenceAnswer is required for free-answer tasks.";
+                break;
+            case TaskType.TextChoice or TaskType.GapFill or TaskType.Anagram or TaskType.Matching when Rubric is not null || ReferenceAnswer is not null:
+                yield return "rubric and referenceAnswer are only for free-answer tasks; set them to null.";
+                break;
             case TaskType.Matching when options.Select(o => o.CorrectAnswer?.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != options.Count:
                 yield return "each matching partner must be different.";
                 break;
         }
     }
+
+    /// <summary>Writing takes longer than choosing.</summary>
+    public const int FreeAnswerTimeLimitSec = 240;
 
     /// <summary>The Task as the game stores it. Points: full on the first attempt, less on later ones.</summary>
     public TaskItem ToTaskItem()
@@ -111,7 +130,11 @@ public sealed record GeneratedTask(
             ExplanationTranslations = Explanation?.ToDictionary() is { } all ? new Dictionary<string, string>(all) : null,
             PointsAttempt1 = 10,
             PointsAttempt2 = 5,
-            PointsAttempt3 = Type == TaskType.TextChoice ? 0 : 2, // a third guess among 3-4 options says little
+            // A third guess among 3-4 options says little; a free answer gets one rewrite after its feedback.
+            PointsAttempt3 = Type is TaskType.TextChoice || Type.IsFreeAnswer() ? 0 : 2,
+            TimeLimitSec = Type.IsFreeAnswer() ? FreeAnswerTimeLimitSec : null,
+            Rubric = Type.IsFreeAnswer() ? Rubric?.Trim() : null,
+            ReferenceAnswer = Type.IsFreeAnswer() ? ReferenceAnswer?.Trim() : null,
             Status = PublishStatus.Draft,
         };
         task.Options.AddRange((Options ?? []).Select(o => new TaskOption

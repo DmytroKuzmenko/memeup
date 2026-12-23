@@ -4,8 +4,13 @@ import { GameTask, SubmitAnswerRequest } from '../../../core/api/models';
 export interface AnswerDraft {
   selectedOptionIds: string[];
   textAnswers: Record<string, string>;
+  /** Free-Answer Tasks: the Learner's own text. */
+  freeText?: string;
   complete: boolean;
 }
+
+/** Matches the API's limit for Free-Answer Tasks. */
+export const FREE_ANSWER_MAX = 500;
 
 export const EMPTY_DRAFT: AnswerDraft = { selectedOptionIds: [], textAnswers: {}, complete: false };
 
@@ -18,6 +23,7 @@ export function toRequest(task: GameTask, draft: AnswerDraft): SubmitAnswerReque
     attemptToken: task.attemptToken,
     selectedOptionIds: draft.selectedOptionIds,
     textAnswers,
+    ...(draft.freeText !== undefined ? { freeText: draft.freeText } : {}),
   };
 }
 

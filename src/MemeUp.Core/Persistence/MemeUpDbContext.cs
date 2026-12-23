@@ -25,6 +25,7 @@ public sealed class MemeUpDbContext(DbContextOptions<MemeUpDbContext> options)
     public DbSet<PipelineRun> PipelineRuns => Set<PipelineRun>();
     public DbSet<MemeEdit> MemeEdits => Set<MemeEdit>();
     public DbSet<TakedownRequest> TakedownRequests => Set<TakedownRequest>();
+    public DbSet<Grading.GradeCacheEntry> GradeCache => Set<Grading.GradeCacheEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

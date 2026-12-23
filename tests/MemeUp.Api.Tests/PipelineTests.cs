@@ -62,7 +62,7 @@ public sealed class PipelineTests : IDisposable
         Assert.Equal(["fetch", "enhance", "analyze", "moderate", "card", "tasks", "critic"], meme.LatestRun!.Steps.Select(s => s.Name));
         Assert.Empty(meme.Flags);
         Assert.Empty(meme.CriticNotes!);
-        Assert.Equal([TaskType.TextChoice, TaskType.GapFill, TaskType.Matching], meme.DraftTasks!.Select(t => t.Type));
+        Assert.Equal([TaskType.TextChoice, TaskType.GapFill, TaskType.Matching, TaskType.CaptionIt], meme.DraftTasks!.Select(t => t.Type));
         Assert.All(meme.LatestRun.Steps, s => Assert.Equal(PipelineStepStatus.Succeeded, s.Status));
         Assert.Equal(PipelineRunStatus.Succeeded, meme.LatestRun.Status);
     }

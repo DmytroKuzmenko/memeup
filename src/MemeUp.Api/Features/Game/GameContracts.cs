@@ -43,11 +43,18 @@ public sealed record TextAnswerDto(Guid OptionId, string? Text);
 /// <param name="ExplanationLanguage">
 /// The Learner's Explanation Language: the UI language, or De for "Erklär's auf Deutsch". Defaults to En.
 /// </param>
+/// <param name="FreeText">Free-Answer Tasks only: the Learner's own answer, at most 500 characters.</param>
 public sealed record SubmitAnswerRequest(
     Guid AttemptToken,
     IReadOnlyList<Guid>? SelectedOptionIds,
     IReadOnlyList<TextAnswerDto>? TextAnswers,
-    ExplanationLanguage? ExplanationLanguage = null);
+    ExplanationLanguage? ExplanationLanguage = null,
+    string? FreeText = null);
+
+/// <summary>AI grading of a Free-Answer Task, with feedback in the Learner's Explanation Language.</summary>
+/// <param name="Cached">True when the same answer had been graded before (exact match), so no model was called.</param>
+/// <param name="ReferenceAnswer">One good answer, once the Task is settled.</param>
+public sealed record AnswerGradeDto(int Score, int PassScore, string Feedback, string? Correction, bool Cached, string? ReferenceAnswer);
 
 /// <summary>Why the Meme is funny, from its Meme Card, in the requested Explanation Language.</summary>
 public sealed record MemeExplanationDto(ExplanationLanguage Language, string Translation, string Humour, string? Kulturnotiz);
@@ -63,4 +70,5 @@ public sealed record SubmitAnswerResponse(
     bool LevelCompleted,
     LevelRunProgress Progress,
     string? ExplanationText,
-    MemeExplanationDto? Meme = null);
+    MemeExplanationDto? Meme = null,
+    AnswerGradeDto? Grade = null);

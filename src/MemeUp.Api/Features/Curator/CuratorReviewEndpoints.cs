@@ -93,11 +93,8 @@ internal static class CuratorReviewEndpoints
         });
 
         if (!db.ExpectVersion(meme, request.Version))
-
         {
-
             return CuratorProblems.VersionConflict();
-
         }
 
         meme.Card = request.Card;
@@ -172,11 +169,8 @@ internal static class CuratorReviewEndpoints
         db.Tasks.AddRange(tasks);
 
         if (!db.ExpectVersion(meme, request.Version))
-
         {
-
             return CuratorProblems.VersionConflict();
-
         }
 
         meme.Status = MemeStatus.Approved;
@@ -207,11 +201,8 @@ internal static class CuratorReviewEndpoints
         }
 
         if (!db.ExpectVersion(meme, request.Version))
-
         {
-
             return CuratorProblems.VersionConflict();
-
         }
 
         meme.Status = MemeStatus.Rejected;

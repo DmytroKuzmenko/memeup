@@ -131,6 +131,8 @@ internal static class CuratorTaskEndpoints
 
         task.ExplanationText = request.ExplanationText;
         task.TimeLimitSec = request.TimeLimitSec;
+        task.Rubric = request.Type.IsFreeAnswer() && !string.IsNullOrWhiteSpace(request.Rubric) ? request.Rubric.Trim() : null;
+        task.ReferenceAnswer = request.Type.IsFreeAnswer() && !string.IsNullOrWhiteSpace(request.ReferenceAnswer) ? request.ReferenceAnswer.Trim() : null;
         task.PointsAttempt1 = request.PointsAttempt1;
         task.PointsAttempt2 = request.PointsAttempt2;
         task.PointsAttempt3 = request.PointsAttempt3;
@@ -165,5 +167,5 @@ internal static class CuratorTaskEndpoints
         t.Id, t.LevelId, t.Type, t.HeaderText, t.ImageUrl, t.ImageSourceUrl, t.ExplanationText, t.OrderIndex, t.TimeLimitSec,
         t.PointsAttempt1, t.PointsAttempt2, t.PointsAttempt3, t.Status,
         [.. t.Options.Select(o => new TaskOptionDto(o.Id, o.Label, o.ImageUrl, o.IsCorrect, o.CorrectAnswer))],
-        t.Version);
+        t.Version, t.Rubric, t.ReferenceAnswer);
 }
