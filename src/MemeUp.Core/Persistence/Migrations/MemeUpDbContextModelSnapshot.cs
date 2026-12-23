@@ -256,6 +256,9 @@ namespace MemeUp.Core.Persistence.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
 
+                    b.Property<string>("ExplanationTranslations")
+                        .HasColumnType("jsonb");
+
                     b.Property<string>("HeaderText")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");

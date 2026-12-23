@@ -29,6 +29,7 @@ public static class GameEndpoints
         game.MapPost("/levels/{levelId:guid}/replay", LevelEndpoints.Replay).WithName("ReplayLevel");
 
         game.MapPost("/tasks/{taskId:guid}/submit", SubmitAnswerEndpoint.Submit).WithName("SubmitAnswer");
+        game.MapGet("/tasks/{taskId:guid}/explanation", ExplanationEndpoint.Get).WithName("GetTaskExplanation");
 
         game.MapGet("/leaderboard", Leaderboard.Get).WithName("GetLeaderboard");
 

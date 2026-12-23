@@ -545,6 +545,47 @@
         }
       }
     },
+    "/api/game/tasks/{taskId}/explanation": {
+      "get": {
+        "tags": [
+          "Game"
+        ],
+        "operationId": "GetTaskExplanation",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ExplanationLanguage"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskExplanationDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/game/leaderboard": {
       "get": {
         "tags": [
@@ -1919,6 +1960,13 @@
           }
         }
       },
+      "ExplanationLanguage": {
+        "enum": [
+          "En",
+          "Uk",
+          "De"
+        ]
+      },
       "FallbackIllustrationDto": {
         "required": [
           "imageUrl",
@@ -2107,8 +2155,8 @@
             "description": "TextChoice: 3-4 answers, exactly one correct. GapFill: one option per ___ in order, label '___', correctAnswer filled. Anagram: one option whose label is the scrambled letters and correctAnswer the word. Matching: 2-4 options, label = German term, correctAnswer = its partner."
           },
           "explanation": {
-            "type": "string",
-            "description": "One or two sentences shown after answering: why this answer, linked to the joke."
+            "description": "One or two sentences shown after answering: why this answer, linked to the joke. In English, Ukrainian and simple German.",
+            "$ref": "#/components/schemas/LocalizedText"
           }
         }
       },
@@ -2441,6 +2489,28 @@
           }
         }
       },
+      "LocalizedText": {
+        "required": [
+          "en",
+          "uk",
+          "de"
+        ],
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "string",
+            "description": "In English."
+          },
+          "uk": {
+            "type": "string",
+            "description": "In Ukrainian (not Russian)."
+          },
+          "de": {
+            "type": "string",
+            "description": "In simple German, CEFR B1."
+          }
+        }
+      },
       "LoginRequest": {
         "required": [
           "email",
@@ -2672,6 +2742,32 @@
           "version": {
             "type": "integer",
             "format": "uint32"
+          }
+        }
+      },
+      "MemeExplanationDto": {
+        "required": [
+          "language",
+          "translation",
+          "humour",
+          "kulturnotiz"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/ExplanationLanguage"
+          },
+          "translation": {
+            "type": "string"
+          },
+          "humour": {
+            "type": "string"
+          },
+          "kulturnotiz": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -3055,6 +3151,16 @@
             "items": {
               "$ref": "#/components/schemas/TextAnswerDto"
             }
+          },
+          "explanationLanguage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExplanationLanguage"
+              }
+            ]
           }
         }
       },
@@ -3099,6 +3205,16 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "meme": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MemeExplanationDto"
+              }
             ]
           }
         }
@@ -3354,6 +3470,31 @@
           "version": {
             "type": "integer",
             "format": "uint32"
+          }
+        }
+      },
+      "TaskExplanationDto": {
+        "required": [
+          "explanationText",
+          "meme"
+        ],
+        "type": "object",
+        "properties": {
+          "explanationText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "meme": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MemeExplanationDto"
+              }
+            ]
           }
         }
       },

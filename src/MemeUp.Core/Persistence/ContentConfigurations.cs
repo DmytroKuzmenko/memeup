@@ -38,6 +38,15 @@ internal sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
         b.Property(t => t.ImageUrl).HasMaxLength(1024);
         b.Property(t => t.ImageSourceUrl).HasMaxLength(1024);
         b.Property(t => t.ExplanationText).HasMaxLength(4000);
+        b.Property(t => t.ExplanationTranslations)
+            .HasColumnType("jsonb")
+            .HasConversion(
+                d => d == null ? null : System.Text.Json.JsonSerializer.Serialize(d, (System.Text.Json.JsonSerializerOptions?)null),
+                json => json == null ? null : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(json, (System.Text.Json.JsonSerializerOptions?)null),
+                new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<Dictionary<string, string>?>(
+                    (a, c) => a == null ? c == null : c != null && a.Count == c.Count && !a.Except(c).Any(),
+                    d => d == null ? 0 : d.Aggregate(0, (h, kv) => HashCode.Combine(h, kv.Key, kv.Value)),
+                    d => d == null ? null : new Dictionary<string, string>(d)));
         b.HasIndex(t => new { t.LevelId, t.Status, t.OrderIndex });
         b.HasOne<Memes.Meme>().WithMany().HasForeignKey(t => t.MemeId).OnDelete(DeleteBehavior.SetNull);
         b.Property(t => t.Version).IsRowVersion();

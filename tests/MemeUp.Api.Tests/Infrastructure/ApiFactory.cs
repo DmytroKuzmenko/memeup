@@ -41,9 +41,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public const string TasksReply = """
         {"tasks":[
-          {"type":"TextChoice","prompt":"Was bedeutet „pünktlich“?","options":[{"label":"on time","isCorrect":true,"correctAnswer":null},{"label":"late","isCorrect":false,"correctAnswer":null},{"label":"full","isCorrect":false,"correctAnswer":null}],"explanation":"Trains are rarely on time."},
-          {"type":"GapFill","prompt":"Wenn der Zug ___ kommt.","options":[{"label":"___","isCorrect":false,"correctAnswer":"pünktlich"}],"explanation":"The punchline word."},
-          {"type":"Matching","prompt":"Was passt zusammen?","options":[{"label":"Zug","isCorrect":false,"correctAnswer":"train"},{"label":"pünktlich","isCorrect":false,"correctAnswer":"on time"}],"explanation":"Both words are in the meme."}
+          {"type":"TextChoice","prompt":"Was bedeutet „pünktlich“?","options":[{"label":"on time","isCorrect":true,"correctAnswer":null},{"label":"late","isCorrect":false,"correctAnswer":null},{"label":"full","isCorrect":false,"correctAnswer":null}],"explanation":{"en":"Trains are rarely on time.","uk":"Потяги рідко приходять вчасно.","de":"Züge sind selten pünktlich."}},
+          {"type":"GapFill","prompt":"Wenn der Zug ___ kommt.","options":[{"label":"___","isCorrect":false,"correctAnswer":"pünktlich"}],"explanation":{"en":"The punchline word.","uk":"Ключове слово жарту.","de":"Das Wort der Pointe."}},
+          {"type":"Matching","prompt":"Was passt zusammen?","options":[{"label":"Zug","isCorrect":false,"correctAnswer":"train"},{"label":"pünktlich","isCorrect":false,"correctAnswer":"on time"}],"explanation":{"en":"Both words are in the meme.","uk":"Обидва слова є в мемі.","de":"Beide Wörter stehen im Meme."}}
         ]}
         """;
 

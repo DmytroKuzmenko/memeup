@@ -86,6 +86,8 @@ export type EditDraftRequest = {
   useFallbackIllustration?: null | boolean;
 };
 
+export type ExplanationLanguage = 'En' | 'Uk' | 'De';
+
 export type FallbackIllustrationDto = {
   imageUrl: string;
   caption: string;
@@ -144,9 +146,9 @@ export type GeneratedTask = {
    */
   options: Array<GeneratedOption>;
   /**
-   * One or two sentences shown after answering: why this answer, linked to the joke.
+   * One or two sentences shown after answering: why this answer, linked to the joke. In English, Ukrainian and simple German.
    */
-  explanation: string;
+  explanation: LocalizedText;
 };
 
 export type HttpValidationProblemDetails = {
@@ -226,6 +228,21 @@ export type LevelSummary = {
   maxScore: number;
 };
 
+export type LocalizedText = {
+  /**
+   * In English.
+   */
+  en: string;
+  /**
+   * In Ukrainian (not Russian).
+   */
+  uk: string;
+  /**
+   * In simple German, CEFR B1.
+   */
+  de: string;
+};
+
 export type LoginRequest = {
   email: string;
   password: string;
@@ -292,6 +309,13 @@ export type MemeDetailDto = {
   hiddenAt: null | string;
   latestRun: null | PipelineRunDto;
   version: number;
+};
+
+export type MemeExplanationDto = {
+  language: ExplanationLanguage;
+  translation: string;
+  humour: string;
+  kulturnotiz: null | string;
 };
 
 export type MemeStatus =
@@ -383,6 +407,7 @@ export type SubmitAnswerRequest = {
   attemptToken: string;
   selectedOptionIds: null | Array<string>;
   textAnswers: null | Array<TextAnswerDto>;
+  explanationLanguage?: null | ExplanationLanguage;
 };
 
 export type SubmitAnswerResponse = {
@@ -394,6 +419,7 @@ export type SubmitAnswerResponse = {
   levelCompleted: boolean;
   progress: LevelRunProgress;
   explanationText: null | string;
+  meme?: null | MemeExplanationDto;
 };
 
 export type SubmitMemeRequest = {
@@ -447,6 +473,11 @@ export type TaskDto = {
   status: PublishStatus;
   options: Array<TaskOptionDto>;
   version: number;
+};
+
+export type TaskExplanationDto = {
+  explanationText: null | string;
+  meme: null | MemeExplanationDto;
 };
 
 export type TaskOptionDto = {
@@ -891,6 +922,34 @@ export type SubmitAnswerResponses = {
 };
 
 export type SubmitAnswerResponse2 = SubmitAnswerResponses[keyof SubmitAnswerResponses];
+
+export type GetTaskExplanationData = {
+  body?: never;
+  path: {
+    taskId: string;
+  };
+  query?: {
+    language?: ExplanationLanguage;
+  };
+  url: '/api/game/tasks/{taskId}/explanation';
+};
+
+export type GetTaskExplanationErrors = {
+  /**
+   * Not Found
+   */
+  404: unknown;
+};
+
+export type GetTaskExplanationResponses = {
+  /**
+   * OK
+   */
+  200: TaskExplanationDto;
+};
+
+export type GetTaskExplanationResponse =
+  GetTaskExplanationResponses[keyof GetTaskExplanationResponses];
 
 export type GetLeaderboardData = {
   body?: never;

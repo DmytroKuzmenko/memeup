@@ -40,10 +40,19 @@ public sealed record LevelRunProgress(int CompletedTasks, int TotalTasks, int Sc
 
 public sealed record TextAnswerDto(Guid OptionId, string? Text);
 
+/// <param name="ExplanationLanguage">
+/// The Learner's Explanation Language: the UI language, or De for "Erklär's auf Deutsch". Defaults to En.
+/// </param>
 public sealed record SubmitAnswerRequest(
     Guid AttemptToken,
     IReadOnlyList<Guid>? SelectedOptionIds,
-    IReadOnlyList<TextAnswerDto>? TextAnswers);
+    IReadOnlyList<TextAnswerDto>? TextAnswers,
+    ExplanationLanguage? ExplanationLanguage = null);
+
+/// <summary>Why the Meme is funny, from its Meme Card, in the requested Explanation Language.</summary>
+public sealed record MemeExplanationDto(ExplanationLanguage Language, string Translation, string Humour, string? Kulturnotiz);
+
+public sealed record TaskExplanationDto(string? ExplanationText, MemeExplanationDto? Meme);
 
 public sealed record SubmitAnswerResponse(
     AttemptOutcome Outcome,
@@ -53,4 +62,5 @@ public sealed record SubmitAnswerResponse(
     bool TaskCompleted,
     bool LevelCompleted,
     LevelRunProgress Progress,
-    string? ExplanationText);
+    string? ExplanationText,
+    MemeExplanationDto? Meme = null);

@@ -20,9 +20,9 @@ public static partial class ScriptedModels
 
     private const string Tasks = """
         {"tasks":[
-          {"type":"TextChoice","prompt":"Was ist richtig?","options":[{"label":"A","isCorrect":true,"correctAnswer":null},{"label":"B","isCorrect":false,"correctAnswer":null},{"label":"C","isCorrect":false,"correctAnswer":null}],"explanation":"Scripted."},
-          {"type":"GapFill","prompt":"Das ist ___.","options":[{"label":"___","isCorrect":false,"correctAnswer":"lustig"}],"explanation":"Scripted."},
-          {"type":"Matching","prompt":"Was passt?","options":[{"label":"Zug","isCorrect":false,"correctAnswer":"train"},{"label":"Wetter","isCorrect":false,"correctAnswer":"weather"}],"explanation":"Scripted."}
+          {"type":"TextChoice","prompt":"Was ist richtig?","options":[{"label":"A","isCorrect":true,"correctAnswer":null},{"label":"B","isCorrect":false,"correctAnswer":null},{"label":"C","isCorrect":false,"correctAnswer":null}],"explanation":{"en":"Scripted.","uk":"Пояснення.","de":"Erklärung."}},
+          {"type":"GapFill","prompt":"Das ist ___.","options":[{"label":"___","isCorrect":false,"correctAnswer":"lustig"}],"explanation":{"en":"Scripted.","uk":"Пояснення.","de":"Erklärung."}},
+          {"type":"Matching","prompt":"Was passt?","options":[{"label":"Zug","isCorrect":false,"correctAnswer":"train"},{"label":"Wetter","isCorrect":false,"correctAnswer":"weather"}],"explanation":{"en":"Scripted.","uk":"Пояснення.","de":"Erklärung."}}
         ]}
         """;
 

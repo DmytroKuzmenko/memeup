@@ -124,7 +124,10 @@
     "reportContactHint": "Лише для відповіді; видаляється після нашого рішення.",
     "reportSend": "Поскаржитися й приховати",
     "reportCancel": "Скасувати",
-    "reportThanks": "Дякуємо. Мем приховано, доки ми його не перевіримо."
+    "reportThanks": "Дякуємо. Мем приховано, доки ми його не перевіримо.",
+    "whyFunny": "Чому це смішно?",
+    "kulturnotiz": "Kulturnotiz",
+    "explainInGerman": "Erklär's auf Deutsch (простою німецькою)"
   },
   "leaderboard": {
     "AllTime": "За весь час",
@@ -210,6 +213,7 @@
     "fallbackCaptionRequired": "Додай підпис: у цього мема немає транскрипту.",
     "fallbackCreate": "Створити ілюстрацію",
     "fallbackWorking": "Малюємо…",
-    "useFallback": "Учні бачать ілюстрацію замість зображення"
+    "useFallback": "Учні бачать ілюстрацію замість зображення",
+    "explanationIn": "Пояснення ({{lang}})"
   }
 }

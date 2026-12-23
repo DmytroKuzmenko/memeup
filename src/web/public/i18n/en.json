@@ -124,7 +124,10 @@
     "reportContactHint": "Only used to answer you; deleted once we have decided.",
     "reportSend": "Report and hide",
     "reportCancel": "Cancel",
-    "reportThanks": "Thanks. This meme is hidden until we have checked it."
+    "reportThanks": "Thanks. This meme is hidden until we have checked it.",
+    "whyFunny": "Why is it funny?",
+    "kulturnotiz": "Kulturnotiz",
+    "explainInGerman": "Erklär's auf Deutsch (simple German)"
   },
   "leaderboard": {
     "AllTime": "All time",
@@ -210,6 +213,7 @@
     "fallbackCaptionRequired": "Add a caption: this meme has no transcript.",
     "fallbackCreate": "Create illustration",
     "fallbackWorking": "Drawing…",
-    "useFallback": "Learners see the illustration instead of the image"
+    "useFallback": "Learners see the illustration instead of the image",
+    "explanationIn": "Explanation ({{lang}})"
   }
 }

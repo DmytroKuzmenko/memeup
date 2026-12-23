@@ -124,7 +124,10 @@
     "reportContactHint": "Nur für die Antwort; wird nach unserer Entscheidung gelöscht.",
     "reportSend": "Melden und ausblenden",
     "reportCancel": "Abbrechen",
-    "reportThanks": "Danke. Das Meme ist ausgeblendet, bis wir es geprüft haben."
+    "reportThanks": "Danke. Das Meme ist ausgeblendet, bis wir es geprüft haben.",
+    "whyFunny": "Warum ist das lustig?",
+    "kulturnotiz": "Kulturnotiz",
+    "explainInGerman": "Erklär's auf Deutsch"
   },
   "leaderboard": {
     "AllTime": "Gesamt",
@@ -210,6 +213,7 @@
     "fallbackCaptionRequired": "Bitte eine Bildunterschrift angeben: Dieses Meme hat kein Transkript.",
     "fallbackCreate": "Illustration erstellen",
     "fallbackWorking": "Wird gezeichnet…",
-    "useFallback": "Lernende sehen die Illustration statt des Bildes"
+    "useFallback": "Lernende sehen die Illustration statt des Bildes",
+    "explanationIn": "Erklärung ({{lang}})"
   }
 }

@@ -23,9 +23,18 @@ test('a guest plays the first seeded level through all task types and unlocks th
   await levels.nth(0).click();
   await page.getByTestId('start-level').click();
 
-  // 1. TextChoice
+  // 1. TextChoice, then "Erklär's auf Deutsch" switches the explanation in place
   await expect(page.getByTestId('task')).toHaveAttribute('data-task-type', 'TextChoice');
-  expect(await answerAndContinue(page, () => page.getByTestId('choice-option').filter({ hasText: 'delay' }).click())).toBe('Correct');
+  await page.getByTestId('choice-option').filter({ hasText: 'delay' }).click();
+  await page.getByTestId('submit-answer').click();
+  const explanation = page.getByTestId('explanation');
+  await expect(explanation).toContainText(/running joke|улюблений жарт|lachen alle/);
+  if (await page.getByTestId('explain-in-german').isVisible()) {
+    await page.getByTestId('explain-in-german').check();
+    await expect(explanation).toContainText('Über die Bahn lachen alle Deutschen.');
+    await page.getByTestId('explain-in-german').uncheck(); // the choice is remembered; leave it off
+  }
+  await page.getByTestId('continue').click();
 
   // 2. GapFill, typed into the sentence
   await expect(page.getByTestId('task')).toHaveAttribute('data-task-type', 'GapFill');

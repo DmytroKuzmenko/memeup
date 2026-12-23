@@ -6,10 +6,12 @@ import {
   LeaderboardPeriod,
   LevelIntro,
   LevelSummary,
+  ExplanationLanguage,
   ReportMemeRequest,
   SubmitAnswerRequest,
   SubmitAnswerResponse,
   TaskDelivery,
+  TaskExplanationDto,
   ThemeSummary,
 } from '../api/models';
 
@@ -49,6 +51,13 @@ export class GameApi {
 
   submit(taskId: string, request: SubmitAnswerRequest): Observable<SubmitAnswerResponse> {
     return this.http.post<SubmitAnswerResponse>(`/api/game/tasks/${taskId}/submit`, request);
+  }
+
+  /** A settled Task's explanation in another language ("Erklär's auf Deutsch"). */
+  explanation(taskId: string, language: ExplanationLanguage): Observable<TaskExplanationDto> {
+    return this.http.get<TaskExplanationDto>(`/api/game/tasks/${taskId}/explanation`, {
+      params: { language },
+    });
   }
 
   leaderboard(period: LeaderboardPeriod, themeId?: string): Observable<LeaderboardEntry[]> {
