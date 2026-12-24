@@ -19,6 +19,10 @@ public sealed class ModelRoutingTests
         ["AI:Features:TaskGeneration:Model"] = "deepseek-chat",
         ["AI:Features:Tutor:Provider"] = "openrouter",
         ["AI:Features:Tutor:Model"] = "vendor/small-model",
+        ["AI:Pricing:Models:deepseek-chat:InputPerMillion"] = "0",
+        ["AI:Pricing:Models:deepseek-chat:OutputPerMillion"] = "0",
+        ["AI:Pricing:Models:vendor/small-model:InputPerMillion"] = "0",
+        ["AI:Pricing:Models:vendor/small-model:OutputPerMillion"] = "0",
     };
 
     private static (IHost Host, Dictionary<string, FakeProviderHandler> Handlers) Build(Dictionary<string, string?> settings)

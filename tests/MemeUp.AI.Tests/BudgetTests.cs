@@ -24,6 +24,7 @@ public sealed class BudgetTests
         ["AI:Features:Illustration:Model"] = "image-model",
         ["AI:Pricing:Models:image-model:PerImage"] = "0.04",
         ["AI:Resilience:MaxRetries"] = "0",
+        ["AI:Budget:MaxOutputTokens"] = "3",
         // The fake provider reports 12 input + 3 output tokens per call.
         ["AI:Pricing:Models:cheap-model:InputPerMillion"] = "1000",
         ["AI:Pricing:Models:cheap-model:OutputPerMillion"] = "2000",
@@ -111,7 +112,7 @@ public sealed class BudgetTests
 
         await s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?");
 
-        var record = Assert.Single(s.Usage.Records);
+        var record = s.Usage.Records[^1];
         Assert.Equal(("steady-model", 0.09m), (record.Model, record.CostUsd));
     }
 
@@ -154,19 +155,206 @@ public sealed class BudgetTests
         Assert.Equal(2, s.Primary.Requests.Count);
     }
 
-    [Fact]
-    public async Task Models_without_a_price_are_tracked_by_tokens()
+    [Theory]
+    [InlineData("InputPerMillion", "OutputPerMillion")]
+    [InlineData("OutputPerMillion")]
+    public async Task A_model_without_a_full_price_is_never_called(params string[] missing)
     {
-        using var unpriced = Build(c =>
+        using var s = Build(c => Array.ForEach(missing, key => c.Remove($"AI:Pricing:Models:cheap-model:{key}")));
+
+        var error = await Assert.ThrowsAsync<AiFeatureUnavailableException>(() => s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?"));
+
+        Assert.Equal(AiUnavailableReason.NotConfigured, error.Reason);
+        Assert.Empty(s.Primary.Requests);
+        Assert.Empty(s.Backup.Requests); // a refusal is not a provider failure: no failover
+    }
+
+    [Fact]
+    public async Task A_fallback_without_a_price_is_never_called()
+    {
+        using var s = Build(c =>
         {
-            c.Remove("AI:Pricing:Models:cheap-model:InputPerMillion");
-            c.Remove("AI:Pricing:Models:cheap-model:OutputPerMillion");
+            c.Remove("AI:Pricing:Models:steady-model:InputPerMillion");
+            c.Remove("AI:Pricing:Models:steady-model:OutputPerMillion");
+        });
+        s.Primary.Script = _ => HttpStatusCode.ServiceUnavailable;
+
+        var error = await Assert.ThrowsAsync<AiFeatureUnavailableException>(() => s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?"));
+
+        Assert.Equal(AiUnavailableReason.NotConfigured, error.Reason);
+        Assert.Empty(s.Backup.Requests);
+    }
+
+    [Fact]
+    public async Task A_model_priced_at_zero_is_free_and_works()
+    {
+        using var s = Build(c =>
+        {
+            c["AI:Pricing:Models:cheap-model:InputPerMillion"] = "0";
+            c["AI:Pricing:Models:cheap-model:OutputPerMillion"] = "0";
         });
 
-        await unpriced.Client(AiFeature.Tutor).GetResponseAsync("Hallo?");
+        await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?")));
 
-        var record = Assert.Single(unpriced.Usage.Records);
-        Assert.Null(record.CostUsd);
-        Assert.Equal(15, record.InputTokens + record.OutputTokens);
+        Assert.Equal(5, s.Primary.Requests.Count);
+        Assert.All(s.Usage.Records, r => Assert.Equal(0m, r.CostUsd));
+    }
+
+    [Fact]
+    public async Task An_answer_under_another_model_name_is_charged_at_the_configured_price()
+    {
+        using var s = Build();
+        s.Primary.AnswerModel = "cheap-model-2026-01-01";
+
+        await s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?");
+
+        Assert.Equal(("cheap-model-2026-01-01", 0.018m), (s.Usage.Records[0].Model, s.Usage.Records[0].CostUsd));
+    }
+
+    [Fact]
+    public async Task Parallel_calls_cannot_together_pass_the_cap()
+    {
+        using var s = Build();
+        s.Primary.Delay = TimeSpan.FromSeconds(1);
+
+        var calls = Enumerable.Range(0, 20).Select(_ => s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?")).ToArray();
+        await Assert.ThrowsAsync<AiFeatureUnavailableException>(() => Task.WhenAll(calls));
+
+        Assert.Equal(8, s.Primary.Requests.Count); // 8 × 0.028 reserved fits the 0.25 cap, the 9th does not
+        Assert.True(s.Usage.Records.Sum(r => r.CostUsd) <= 0.25m);
+
+        await s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?"); // reservations were replaced by the real cost
+    }
+
+    [Fact]
+    public async Task Parallel_calls_of_different_features_share_the_total_cap()
+    {
+        using var s = Build(c => c["AI:Budget:DailyUsdTotal"] = "0.06");
+        s.Primary.Delay = TimeSpan.FromSeconds(1);
+
+        var calls = new[] { AiFeature.Tutor, AiFeature.AnswerGrading, AiFeature.Tutor, AiFeature.AnswerGrading }
+            .Select(f => s.Client(f).GetResponseAsync("Hallo?")).ToArray();
+        await Assert.ThrowsAsync<AiFeatureUnavailableException>(() => Task.WhenAll(calls));
+
+        Assert.Equal(2, s.Primary.Requests.Count);
+    }
+
+    [Fact]
+    public async Task A_cancelled_call_is_charged_the_upper_estimate()
+    {
+        using var s = Build();
+        s.Primary.Delay = TimeSpan.FromSeconds(30);
+        using var cancel = new CancellationTokenSource();
+
+        var call = s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?", cancellationToken: cancel.Token);
+        await Sent(s.Primary);
+        await cancel.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => call);
+
+        // input: 6 bytes of text + 16 for the message; output: the 3-token limit
+        Assert.Equal(("cheap-model", 0.028m), (Assert.Single(s.Usage.Records).Model, s.Usage.Records[0].CostUsd));
+        Assert.Empty(s.Backup.Requests);
+    }
+
+    [Fact]
+    public async Task Every_failed_attempt_that_may_be_billed_is_charged()
+    {
+        using var s = Build(c =>
+        {
+            c["AI:Resilience:MaxRetries"] = "2";
+            c["AI:Resilience:RetryBaseDelay"] = "00:00:00.001";
+            c["AI:Resilience:BreakMinimumThroughput"] = "100";
+        });
+        s.Primary.Script = _ => HttpStatusCode.InternalServerError;
+
+        await s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?");
+
+        Assert.Equal([0.028m, 0.028m, 0.028m, 0.09m], s.Usage.Records.Select(r => r.CostUsd!.Value));
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    public async Task A_call_the_provider_rejects_is_not_charged(HttpStatusCode status)
+    {
+        using var s = Build();
+        s.Primary.Script = _ => status;
+
+        await s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?");
+
+        Assert.Equal("steady-model", Assert.Single(s.Usage.Records).Model);
+    }
+
+    [Fact]
+    public async Task An_answer_without_token_counts_is_charged_the_upper_estimate()
+    {
+        using var s = Build();
+        s.Primary.ReportUsage = false;
+
+        await s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?");
+
+        Assert.Equal(0.028m, Assert.Single(s.Usage.Records).CostUsd);
+    }
+
+    [Fact]
+    public async Task An_abandoned_stream_is_charged()
+    {
+        using var s = Build();
+
+        await foreach (var _ in s.Client(AiFeature.Tutor).GetStreamingResponseAsync("Hallo?"))
+        {
+            break;
+        }
+
+        Assert.Equal(0.028m, Assert.Single(s.Usage.Records).CostUsd);
+    }
+
+    [Fact]
+    public async Task A_call_without_an_output_limit_gets_one()
+    {
+        using var s = Build(c => c["AI:Budget:MaxOutputTokens"] = "700");
+
+        await s.Client(AiFeature.Tutor).GetResponseAsync("Hallo?");
+
+        Assert.Equal(700, s.Primary.Requests[0].Body["max_completion_tokens"]!.GetValue<int>());
+    }
+
+#pragma warning disable MEAI001 // IImageGenerator is experimental
+    [Fact]
+    public async Task An_image_model_without_a_price_is_never_called()
+    {
+        using var s = Build(c => c.Remove("AI:Pricing:Models:image-model:PerImage"));
+        var images = s.Host.Services.GetRequiredKeyedService<IImageGenerator>(AiFeature.Illustration);
+
+        var error = await Assert.ThrowsAsync<AiFeatureUnavailableException>(() => images.GenerateAsync(new ImageGenerationRequest("x")));
+
+        Assert.Equal(AiUnavailableReason.NotConfigured, error.Reason);
+        Assert.Empty(s.Primary.Requests);
+    }
+
+    [Fact]
+    public async Task A_cancelled_image_call_is_charged()
+    {
+        using var s = Build();
+        s.Primary.Delay = TimeSpan.FromSeconds(30);
+        var images = s.Host.Services.GetRequiredKeyedService<IImageGenerator>(AiFeature.Illustration);
+        using var cancel = new CancellationTokenSource();
+
+        var call = images.GenerateAsync(new ImageGenerationRequest("x"), cancellationToken: cancel.Token);
+        await Sent(s.Primary);
+        await cancel.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => call);
+
+        Assert.Equal(0.04m, Assert.Single(s.Usage.Records).CostUsd);
+    }
+#pragma warning restore MEAI001
+
+    private static async Task Sent(FakeProviderHandler provider)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        while (provider.Requests.Count == 0)
+        {
+            await Task.Delay(10, timeout.Token);
+        }
     }
 }

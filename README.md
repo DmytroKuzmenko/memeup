@@ -42,7 +42,17 @@ A feature can name a fallback (`AI:Features:TaskGeneration:Fallback:Provider` / 
 
 Typed answers come from `GetObjectAsync<T>(prompt)`. The JSON schema is generated from `T`; the answer is parsed and validated (DataAnnotations plus the type's own `ISelfValidating` checks); and invalid output is sent back to the model with the list of problems, up to two repair rounds. For providers without `json_schema` support, set `AI:Features:<feature>:NativeJsonSchema=false` and the schema goes into the prompt instead.
 
-Spending is capped before any call is made: a kill switch (`AI:Budget:Enabled`), a daily cap per feature and a total daily cap (default $0.70, about $20 a month). Prices per model come from `AI:Pricing:Models:<model>`, and every call is recorded in the `AiUsage` table. When a cap is hit, the API answers with a 503 `ai-unavailable` problem instead of calling the provider.
+Spending is capped before any call is made: a kill switch (`AI:Budget:Enabled`), a daily cap per feature and a total daily cap (default $0.70, about $20 a month). Every call is recorded in the `AiUsage` table. When a cap is hit, the API answers with a 503 `ai-unavailable` problem instead of calling the provider.
+
+**Every model needs a price** (`AI:Pricing:Models:<model>`), fallbacks included: a model without one is never called, and the feature answers 503 `ai-unavailable`. A free model, such as a local server, needs an explicit `0`. The numbers below are placeholders; take real ones from your provider's price list.
+
+```bash
+dotnet user-secrets set "AI:Pricing:Models:<model>:InputPerMillion"  "1.00"   # example, USD per million tokens
+dotnet user-secrets set "AI:Pricing:Models:<model>:OutputPerMillion" "2.00"   # example
+dotnet user-secrets set "AI:Pricing:Models:<image model>:PerImage"   "0.05"   # example, USD per image
+```
+
+Each call reserves an upper estimate of its cost first, so parallel calls in one process cannot together pass a cap. Chat calls are sent with an output limit of `AI:Budget:MaxOutputTokens` (8192) unless the caller sets one. A call that was cancelled or failed after sending is charged the estimate. The Api and the Worker do not see each other's calls in flight, and a single call may still cross a cap by its own cost.
 
 **Langfuse**: set `Langfuse:PublicKey` and `Langfuse:SecretKey` (optionally `Langfuse:BaseUrl`), and AI spans are also exported to Langfuse over OTLP/HTTP, with the model, tokens, prompt version, failovers and repairs ([ADR-0008](docs/adr/0008-observability-otel-langfuse.md)). Only `MemeUp.AI` spans go there; HTTP and SQL spans stay in the Aspire dashboard or your default OTLP backend.
 

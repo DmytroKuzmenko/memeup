@@ -50,6 +50,8 @@ public sealed class StructuredOutputTests
             ["AI:Providers:p:Endpoint"] = "https://p.example/v1",
             ["AI:Features:CardGeneration:Provider"] = "p",
             ["AI:Features:CardGeneration:Model"] = "m",
+            ["AI:Pricing:Models:m:InputPerMillion"] = "0",
+            ["AI:Pricing:Models:m:OutputPerMillion"] = "0",
             ["AI:Features:CardGeneration:NativeJsonSchema"] = nativeSchema.ToString(),
         });
         builder.AddMemeUpAI();

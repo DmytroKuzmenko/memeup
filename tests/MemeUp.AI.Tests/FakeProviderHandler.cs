@@ -17,6 +17,12 @@ public sealed class FakeProviderHandler(string reply = "Hallo") : HttpMessageHan
 
     public TimeSpan Delay { get; set; } = TimeSpan.Zero;
 
+    /// <summary>Model name in chat answers; null echoes the requested one. Providers often add a date to it.</summary>
+    public string? AnswerModel { get; set; }
+
+    /// <summary>False drops the token counts from chat answers.</summary>
+    public bool ReportUsage { get; set; } = true;
+
     /// <summary>What <c>/images/generations</c> returns: a valid 1×1 PNG.</summary>
     public static readonly byte[] TinyPng = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
@@ -27,8 +33,12 @@ public sealed class FakeProviderHandler(string reply = "Hallo") : HttpMessageHan
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(cancellationToken))!;
-        var index = Requests.Count;
-        Requests.Add((request.RequestUri!, request.Headers.Authorization?.ToString(), body));
+        int index;
+        lock (Requests) // parallel calls share the handler
+        {
+            index = Requests.Count;
+            Requests.Add((request.RequestUri!, request.Headers.Authorization?.ToString(), body));
+        }
 
         if (Delay > TimeSpan.Zero)
         {
@@ -76,7 +86,7 @@ public sealed class FakeProviderHandler(string reply = "Hallo") : HttpMessageHan
             ["id"] = "chatcmpl-1",
             ["object"] = "chat.completion",
             ["created"] = 1_700_000_000,
-            ["model"] = body["model"]!.GetValue<string>(),
+            ["model"] = AnswerModel ?? body["model"]!.GetValue<string>(),
             ["choices"] = new JsonArray(new JsonObject
             {
                 ["index"] = 0,
@@ -85,6 +95,11 @@ public sealed class FakeProviderHandler(string reply = "Hallo") : HttpMessageHan
             }),
             ["usage"] = new JsonObject { ["prompt_tokens"] = 12, ["completion_tokens"] = 3, ["total_tokens"] = 15 },
         };
+
+        if (!ReportUsage)
+        {
+            response.Remove("usage");
+        }
 
         return new HttpResponseMessage(HttpStatusCode.OK)
         {
