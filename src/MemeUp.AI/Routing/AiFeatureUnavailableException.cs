@@ -2,7 +2,7 @@ namespace MemeUp.AI.Routing;
 
 public enum AiUnavailableReason
 {
-    /// <summary>No model is configured for the feature.</summary>
+    /// <summary>No model is configured for the feature, or its model has no price.</summary>
     NotConfigured,
 
     /// <summary>The global kill switch (AI:Budget:Enabled) is off.</summary>
@@ -47,6 +47,6 @@ public sealed class AiFeatureUnavailableException : InvalidOperationException
     {
         AiUnavailableReason.Disabled => $"AI is switched off (AI:Budget:Enabled=false); '{feature}' is unavailable.",
         AiUnavailableReason.BudgetExhausted => $"Today's AI budget for '{feature}' is spent.",
-        _ => $"No model is configured for AI feature '{feature}'. Set AI:Features:{feature}:Provider and :Model.",
+        _ => $"No model is configured for AI feature '{feature}'. Set AI:Features:{feature}:Provider and :Model, and the model's price under AI:Pricing:Models.",
     };
 }

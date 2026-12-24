@@ -98,6 +98,8 @@ public sealed class PromptTests
             ["AI:Providers:p:Endpoint"] = "https://p.example/v1",
             ["AI:Features:Tutor:Provider"] = "p",
             ["AI:Features:Tutor:Model"] = "m",
+            ["AI:Pricing:Models:m:InputPerMillion"] = "0",
+            ["AI:Pricing:Models:m:OutputPerMillion"] = "0",
         });
         var usage = new InMemoryAiUsageStore();
         builder.Services.AddSingleton<IAiUsageStore>(usage);

@@ -15,10 +15,23 @@ public sealed class BudgetGuardImageGenerator(
     public override async Task<ImageGenerationResponse> GenerateAsync(
         ImageGenerationRequest request, ImageGenerationOptions? options = null, CancellationToken cancellationToken = default)
     {
-        await gate.EnsureAllowedAsync(feature, cancellationToken).ConfigureAwait(false);
-        var response = await base.GenerateAsync(request, options, cancellationToken).ConfigureAwait(false);
+        var target = options?.ModelId ?? model;
+        await using var reservation = await gate.ReserveAsync(
+            feature, target, pricing.CurrentValue.CostOfImages(target, options?.Count ?? 1), cancellationToken).ConfigureAwait(false);
+
+        ImageGenerationResponse response;
+        try
+        {
+            response = await base.GenerateAsync(request, options, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (!AiBilling.WasNotBilled(ex))
+        {
+            await gate.ChargeAsync(feature, target, 0, 0, reservation.Amount).ConfigureAwait(false);
+            throw;
+        }
+
         var images = Math.Max(1, response.Contents.Count);
-        await gate.ChargeAsync(feature, model, 0, 0, pricing.CurrentValue.CostOfImages(model, images), cancellationToken).ConfigureAwait(false);
+        await gate.ChargeAsync(feature, target, 0, 0, pricing.CurrentValue.CostOfImages(target, images) ?? reservation.Amount).ConfigureAwait(false);
         return response;
     }
 }

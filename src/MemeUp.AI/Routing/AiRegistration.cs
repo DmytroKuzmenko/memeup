@@ -23,8 +23,8 @@ public static class AiRegistration
     /// Registers one keyed <see cref="IChatClient"/> per <see cref="AiFeature"/>:
     /// <c>[FromKeyedServices(AiFeature.Tutor)] IChatClient tutor</c>. Per feature, outer to inner:
     /// <code>
-    /// logging → feature span → budget guard → failover(primary, fallback?)
-    ///   → per target: resilience (retry, breaker, timeout) → gen_ai span → OpenAI-compatible client
+    /// logging → feature span → failover(primary, fallback?)
+    ///   → per target: resilience (retry, breaker, timeout) → budget guard → gen_ai span → OpenAI-compatible client
     /// </code>
     /// Unconfigured features resolve to a client that fails on use, so the app runs without keys.
     /// </summary>
@@ -66,14 +66,13 @@ public static class AiRegistration
             services.AddKeyedChatClient(feature, sp => CreateClient(sp, feature))
                 .UseLogging()
                 .Use((inner, sp) => new FeatureActivityChatClient(
-                    inner, feature, sp.GetRequiredService<IOptions<AiOptions>>().Value.Features.GetValueOrDefault(feature)))
-                .Use((inner, sp) => ActivatorUtilities.CreateInstance<BudgetGuardChatClient>(sp, inner, feature));
+                    inner, feature, sp.GetRequiredService<IOptions<AiOptions>>().Value.Features.GetValueOrDefault(feature)));
         }
 
 #pragma warning disable MEAI001 // IImageGenerator is experimental in Microsoft.Extensions.AI 10.x
         foreach (var feature in ImageFeatures)
         {
-            // budget guard → per target: resilience + span → OpenAI-compatible images endpoint
+            // resilience + span → budget guard → OpenAI-compatible images endpoint
             services.AddKeyedSingleton<IImageGenerator>(feature, (sp, _) => CreateImageGenerator(sp, feature));
         }
 #pragma warning restore MEAI001
@@ -94,9 +93,9 @@ public static class AiRegistration
         }
 
         var generator = CreateOpenAIClient(sp, options, route).GetImageClient(route.Model).AsIImageGenerator();
-        var resilient = new ResilientImageGenerator(
-            generator, sp.GetRequiredService<AiResiliencePipelines>().For(route.Provider, route.Model), feature, route.Provider, route.Model);
-        return ActivatorUtilities.CreateInstance<BudgetGuardImageGenerator>(sp, resilient, feature, route.Model);
+        var guarded = ActivatorUtilities.CreateInstance<BudgetGuardImageGenerator>(sp, generator, feature, route.Model);
+        return new ResilientImageGenerator(
+            guarded, sp.GetRequiredService<AiResiliencePipelines>().For(route.Provider, route.Model), feature, route.Provider, route.Model);
     }
 #pragma warning restore MEAI001
 
@@ -123,11 +122,11 @@ public static class AiRegistration
         }
 
         AiTarget[] targets = route.Fallback is { } fallback ? [route, fallback] : [route];
-        var clients = targets.Select(t => CreateTargetClient(sp, options, t)).ToArray();
+        var clients = targets.Select(t => CreateTargetClient(sp, options, feature, t)).ToArray();
         return clients.Length == 1 ? clients[0] : new FeatureFailoverChatClient(clients);
     }
 
-    private static ResilientChatClient CreateTargetClient(IServiceProvider sp, AiOptions options, AiTarget target)
+    private static ResilientChatClient CreateTargetClient(IServiceProvider sp, AiOptions options, AiFeature feature, AiTarget target)
     {
         var client = CreateOpenAIClient(sp, options, target);
 
@@ -137,6 +136,9 @@ public static class AiRegistration
             .UseOpenTelemetry(sourceName: AiTelemetry.SourceName, configure: otel => otel.EnableSensitiveData = false)
             .Build(sp);
 
-        return new ResilientChatClient(traced, sp.GetRequiredService<AiResiliencePipelines>().For(target.Provider, target.Model));
+        // Inside the pipeline: every attempt is checked and charged.
+        var guarded = ActivatorUtilities.CreateInstance<BudgetGuardChatClient>(sp, traced, feature, target.Model);
+
+        return new ResilientChatClient(guarded, sp.GetRequiredService<AiResiliencePipelines>().For(target.Provider, target.Model));
     }
 }

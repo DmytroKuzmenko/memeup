@@ -16,7 +16,8 @@ scores the production prompts and models on reviewed cases for **quality, cost a
 ## Running
 
 ```bash
-# Live: uses AI__… settings from the environment (CardGeneration, TaskGeneration, Critic), at most $0.50
+# Live: uses AI__… settings from the environment (CardGeneration, TaskGeneration, Critic, and their
+# models' AI__Pricing__Models__… prices), at most $0.50
 dotnet run --project evals/MemeUp.Evals -- --mode live --max-cost 0.50
 
 # Scripted: canned answers; checks the harness without keys
@@ -26,4 +27,4 @@ dotnet run --project evals/MemeUp.Evals -- --mode scripted
 ```
 
 Reports go to `evals/out/eval-report.md` and `.json`. In CI (`.github/workflows/evals.yml`) the Markdown is posted on
-the PR. Add the repository secret `EVALS_ENV`, with `AI__…` lines, to switch CI from scripted to live runs.
+the PR. Add the repository secret `EVALS_ENV`, with `AI__…` lines (model prices included), to switch CI from scripted to live runs.

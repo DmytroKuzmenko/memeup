@@ -6,7 +6,7 @@ namespace MemeUp.AI.Resilience;
 
 /// <summary>
 /// Tries the feature's targets in order: primary, then fallback (ADR-0005). A target fails over only when it
-/// throws before producing output; caller cancellation is never treated as a failure. Each switch is recorded
+/// throws before producing output; caller cancellation and a budget refusal are never treated as failures. Each switch is recorded
 /// on the current span, so a trace shows when and why the fallback model answered.
 /// </summary>
 /// <remarks>
@@ -91,7 +91,8 @@ public sealed class FeatureFailoverChatClient : IChatClient
     }
 
     private bool CanFailOver(Exception ex, int index, CancellationToken cancellationToken) =>
-        index < _targets.Count - 1 && !(ex is OperationCanceledException && cancellationToken.IsCancellationRequested);
+        index < _targets.Count - 1 && ex is not Routing.AiFeatureUnavailableException
+        && !(ex is OperationCanceledException && cancellationToken.IsCancellationRequested);
 
     private static void RecordFailover(IChatClient failed, Exception error)
     {
