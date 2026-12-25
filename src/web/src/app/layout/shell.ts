@@ -48,9 +48,12 @@ import { Logo } from './logo';
                   {{ t('shell.saveProgress') }}
                 </a>
               }
-              <span class="hidden text-sm text-muted sm:inline" data-testid="account-name">{{
-                account.publicName
-              }}</span>
+              <a
+                routerLink="/account"
+                class="hidden text-sm text-muted hover:text-ink sm:inline"
+                data-testid="account-name"
+                >{{ account.publicName }}</a
+              >
               <button type="button" class="btn-ghost px-3 py-1.5 text-sm" (click)="signOut()">
                 {{ t('shell.signOut') }}
               </button>
@@ -64,6 +67,11 @@ import { Logo } from './logo';
       </main>
 
       <footer class="border-t border-line py-6 text-center text-sm text-muted">
+        @if (auth.isSignedIn()) {
+          <a routerLink="/account" class="mr-4 hover:text-ink" data-testid="account-link">{{
+            t('shell.account')
+          }}</a>
+        }
         <a href="https://github.com/DmytroKuzmenko/memeup" class="hover:text-ink">GitHub</a>
       </footer>
     </div>

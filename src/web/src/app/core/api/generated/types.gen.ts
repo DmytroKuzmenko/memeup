@@ -84,6 +84,11 @@ export type CriticProblem = {
   fix: string;
 };
 
+export type DeleteAccountRequest = {
+  confirm: boolean;
+  password: null | string;
+};
+
 export type DeliveryStatus = 'TaskReady' | 'LevelCompleted';
 
 export type EditDraftRequest = {
@@ -763,6 +768,31 @@ export type CompleteRegistrationResponses = {
 
 export type CompleteRegistrationResponse =
   CompleteRegistrationResponses[keyof CompleteRegistrationResponses];
+
+export type DeleteAccountData = {
+  body: DeleteAccountRequest;
+  path?: never;
+  query?: never;
+  url: '/api/auth/delete-account';
+};
+
+export type DeleteAccountErrors = {
+  /**
+   * Bad Request
+   */
+  400: HttpValidationProblemDetails;
+};
+
+export type DeleteAccountError = DeleteAccountErrors[keyof DeleteAccountErrors];
+
+export type DeleteAccountResponses = {
+  /**
+   * No Content
+   */
+  204: void;
+};
+
+export type DeleteAccountResponse = DeleteAccountResponses[keyof DeleteAccountResponses];
 
 export type GetPasswordRequirementsData = {
   body?: never;
