@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\MemeUp.Api\MemeUp.Api.csproj" />
+    <ProjectReference Include="..\..\src\MemeUp.Worker\MemeUp.Worker.csproj" Aliases="WorkerHost" />
   </ItemGroup>
 
 </Project>
