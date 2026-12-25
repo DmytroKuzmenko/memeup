@@ -58,7 +58,7 @@ Every chat model call in both parts goes through the same layers: failover, retr
 
 ## Limitations
 
-- **AI quality is not measured with live models.** Without provider keys the evals in CI use scripted answers. They check the harness, not the quality of the content.
+- **AI quality is not measured with live models.** The tests and, without provider keys, the evals in CI use scripted answers. They check the code around the models, not the quality of the content.
 - **Automatic installation is not running yet.** The workflow builds and publishes images; see [deploy](deploy/README.md).
 - The repository has only a small set of text-only demo tasks, written by hand. It contains no memes.
 - The grading guard recognises known phrases, not every injection attempt.
@@ -132,10 +132,10 @@ src/
   MemeUp.Api/              ASP.NET Core API (vertical slices)
   MemeUp.Worker/           Pipeline worker
   MemeUp.AI/               Model routing, budgets, prompts, guardrails
-  web/                     Angular
+  web/                     Angular app
 prompts/                   Versioned prompts
 evals/                     Golden Set and eval harness
-tests/                     .NET tests
+tests/                     .NET and Playwright tests
 deploy/                    Images, compose file, install script
 docs/                      PRD and ADRs
 ```
