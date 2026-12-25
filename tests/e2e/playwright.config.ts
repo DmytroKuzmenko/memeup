@@ -34,6 +34,8 @@ export default defineConfig({
         {
           command: `dotnet run --project ../../src/MemeUp.Api --no-build --no-launch-profile --urls ${apiUrl}`,
           url: `${apiUrl}/health`,
+          // All specs sign in from one address; the limit itself is covered by AuthTests.
+          env: { RateLimiting__AuthPermitPerMinute: '1000' },
           timeout: 120_000,
           reuseExistingServer: false,
         },
