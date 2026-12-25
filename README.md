@@ -54,7 +54,7 @@ Every chat model call in both parts goes through the same layers: failover, retr
 | **Budget guard:** reserves the estimated cost before a call and refuses it when the daily cap is spent or the model has no price | [`AiBudgetGate`](src/MemeUp.AI/Budget/AiBudgetGate.cs), [`BudgetGuardChatClient`](src/MemeUp.AI/Budget/BudgetGuardChatClient.cs) | [budget](tests/MemeUp.AI.Tests/BudgetTests.cs) |
 | **Pipeline queue:** PostgreSQL with `FOR UPDATE SKIP LOCKED`; runs of a crashed worker go back to the queue | [`PipelineDispatcher`](src/MemeUp.Core/Memes/Pipeline/PipelineDispatcher.cs), [`MemePipeline`](src/MemeUp.Core/Memes/Pipeline/MemePipeline.cs) | [pipeline](tests/MemeUp.Api.Tests/PipelineTests.cs) |
 | **Grading guard:** known injection phrases score 0 without a model call; then the cache, then the rate limit | [`AnswerGrader`](src/MemeUp.Core/Grading/AnswerGrader.cs), [`UntrustedText`](src/MemeUp.AI/Safety/UntrustedText.cs) | [free answers](tests/MemeUp.Api.Tests/FreeAnswerTests.cs), [safety](tests/MemeUp.AI.Tests/SafetyTests.cs) |
-| **Evals:** 20 written cases, rule checks and a model as judge, run with the prompts the pipeline uses | [`EvalRunner`](evals/MemeUp.Evals/EvalRunner.cs), [`EvalScorer`](evals/MemeUp.Evals/EvalScorer.cs), [golden set](evals/golden-set.jsonl) | [evals](tests/MemeUp.Evals.Tests/EvalTests.cs) |
+| **Evals:** 20 written cases, rule checks and a model as judge, run with the pipeline's own prompts for the explanation and the tasks | [`EvalRunner`](evals/MemeUp.Evals/EvalRunner.cs), [`EvalScorer`](evals/MemeUp.Evals/EvalScorer.cs), [golden set](evals/golden-set.jsonl) | [evals](tests/MemeUp.Evals.Tests/EvalTests.cs) |
 
 ## Limitations
 
@@ -66,7 +66,7 @@ Every chat model call in both parts goes through the same layers: failover, retr
 
 ## Planned
 
-None of this is built yet: a tutor chat about one meme, a semantic answer cache with pgvector (the database image includes pgvector, the application does not use it), a public page with AI cost and quality, a public page to try the pipeline, automatic collection of memes, an installable web app, legal pages.
+None of this is built yet: a tutor chat about one meme, a semantic answer cache with pgvector (the database image includes pgvector, the application does not use it), a public page with AI cost and quality, a public page to try the pipeline, automatic collection of memes, an installable web app.
 
 ## Run locally
 
@@ -82,32 +82,9 @@ This starts PostgreSQL, the API, the Pipeline Worker and the Angular app. The As
 
 No AI key is needed. You can play the demo levels as a guest, or sign in as the local curator (`curator@memeup.local`, password `development-only-password`). A submitted meme then stops at the analysis step with a message that no model is configured.
 
-## Repository layout
-
-```
-src/
-  MemeUp.AppHost/          Aspire orchestration
-  MemeUp.ServiceDefaults/  OpenTelemetry, health checks, resilience
-  MemeUp.Api/              ASP.NET Core API (vertical slices)
-  MemeUp.Worker/           Pipeline worker
-  MemeUp.AI/               Model routing, budgets, prompts, guardrails
-  web/                     Angular
-prompts/                   Versioned prompts
-evals/                     Golden Set and eval harness
-tests/                     .NET tests
-deploy/                    Images, compose file, install script
-docs/                      PRD and ADRs
-```
-
-## Docs
-
-- [Product requirements](docs/PRD.md): the goal for v1, not the current state
-- [Domain language](CONTEXT.md)
-- [Architecture decisions](docs/adr)
-
 ## AI configuration
 
-Not needed for the local start.
+Not needed for the local start. This section is the reference for connecting real models.
 
 Each AI feature (`MemeAnalysis`, `CardGeneration`, `TaskGeneration`, `Critic`, `AnswerGrading`, `Illustration`) is routed to its own provider and model ([ADR-0005](docs/adr/0005-provider-agnostic-model-routing.md)). OpenAI-compatible endpoints are supported; no model is preset. Without configuration the app still runs; an unconfigured feature only fails when it is used.
 
@@ -145,6 +122,29 @@ The cached feedback and correction come from the model and can repeat the Learne
 `Illustration` is the one image feature: it goes to an OpenAI-compatible `/images/generations` endpoint (OpenAI, Together, …) and is priced per image (`AI:Pricing:Models:<model>:PerImage`). It draws Fallback Illustrations; without it, Curators still get a plain typographic version.
 
 In production the same settings come from environment variables (`AI__Providers__deepseek__ApiKey`, …). Every model call emits an OpenTelemetry span with `gen_ai.*` attributes and no message content.
+
+## Repository layout
+
+```
+src/
+  MemeUp.AppHost/          Aspire orchestration
+  MemeUp.ServiceDefaults/  OpenTelemetry, health checks, resilience
+  MemeUp.Api/              ASP.NET Core API (vertical slices)
+  MemeUp.Worker/           Pipeline worker
+  MemeUp.AI/               Model routing, budgets, prompts, guardrails
+  web/                     Angular
+prompts/                   Versioned prompts
+evals/                     Golden Set and eval harness
+tests/                     .NET tests
+deploy/                    Images, compose file, install script
+docs/                      PRD and ADRs
+```
+
+## Docs
+
+- [Product requirements](docs/PRD.md): the goal for v1, not the current state
+- [Domain language](CONTEXT.md)
+- [Architecture decisions](docs/adr)
 
 ## Stack
 
