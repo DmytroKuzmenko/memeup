@@ -12,6 +12,7 @@ German memes are hard for learners: they are full of slang, wordplay and cultura
 - **AI pipeline:** a submitted image goes through text recognition, moderation, an explanation, draft tasks and a second model that criticises them.
 - **Review:** a curator edits, approves or rejects every draft. Nothing generated is published without that.
 - **Graded free answers:** the learner writes a caption or explains the joke in German; a model grades the text against a rubric and gives feedback.
+- **Account deletion:** a learner or guest can delete the account and all its data ([what remains](docs/ACCOUNT-DELETION.md)).
 - **Takedown:** anyone can report a meme. It is hidden at once, until a curator decides.
 
 ## How it works
