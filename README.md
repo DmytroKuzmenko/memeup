@@ -2,17 +2,72 @@
 
 **Learn German through real memes, and finally get the joke.**
 
-MemeUp takes real German memes, film and cartoon moments and everyday absurdities (Deutsche Bahn, Bürokratie, Pfand…). AI explains the local humour and turns each one into exercises.
+German memes are hard for learners: they are full of slang, wordplay and cultural references. MemeUp takes a meme, lets AI models explain the joke and draft exercises, and has a person approve the result before learners play it.
 
-> 🚧 **Status:** v1 in development. Live at [memeup.de](https://memeup.de) once launched.
+**Status:** in development, not launched. The game, the AI pipeline and the review area work. [What is planned](#planned) is listed separately.
 
-## What this project demonstrates
+## What works today
 
-- An offline, human-in-the-loop **AI Pipeline**: moderation → vision analysis → Meme Card → Task generation → critic → Curator review
-- **Provider-agnostic model routing** with cheap models, fallback providers, circuit breakers and enforced budget caps
-- A **tiered answer cache** (pre-generated → exact → semantic via pgvector → LLM)
-- **Prompts as code** with a Golden Set and **Eval Runs in CI**
-- **Observability** with OpenTelemetry `gen_ai.*` traces and a public AI Insights page
+- **Game:** themes, levels that unlock in order, seven task types, a timer, points and a leaderboard. Guests can play without an account. The interface and the explanations come in English, German and Ukrainian.
+- **AI pipeline:** a submitted image goes through text recognition, moderation, an explanation, draft tasks and a second model that criticises them.
+- **Review:** a curator edits, approves or rejects every draft. Nothing generated is published without that.
+- **Graded free answers:** the learner writes a caption or explains the joke in German; a model grades the text against a rubric and gives feedback.
+- **Account deletion:** a learner or guest can delete the account and all its data ([what remains](docs/ACCOUNT-DELETION.md)).
+- **Takedown:** anyone can report a meme. It is hidden at once, until a curator decides.
+
+## How it works
+
+```mermaid
+flowchart TB
+    subgraph offline["Offline pipeline (Worker)"]
+        submit["Curator submits a meme"] --> queue[("Job queue in PostgreSQL")]
+        queue --> image["Fetch and enhance the image"]
+        image --> analyse["Vision model: text, scene, safety"]
+        analyse --> moderate{"Unsafe?"}
+        moderate -- no --> card["Explanation (Meme Card)"]
+        card --> tasks["Draft tasks"]
+        tasks --> critic["Critic model, at most one revision"]
+    end
+    moderate -- yes --> rejected["Rejected"]
+    critic --> review{"Curator review"}
+    review -- reject --> rejected
+    review -- "edit, approve and publish" --> game["Game"]
+
+    subgraph runtime["While playing (API)"]
+        game --> answer["Learner writes a free answer"]
+        answer --> guard{"Tries to instruct the grader?"}
+        guard -- yes --> zero["Score 0, no model call"]
+        guard -- no --> cache{"Same answer graded before?"}
+        cache -- yes --> grade["Score and feedback"]
+        cache -- no --> limit["Rate limit per learner"]
+        limit --> grader["Grading model"]
+        grader --> grade
+    end
+```
+
+Every chat model call in both parts goes through the same layers: failover, retry and circuit breaker, budget check, trace span. Tasks with a fixed answer are checked without AI.
+
+## What to look at
+
+| Topic | Code | Tests |
+|---|---|---|
+| **Model routing:** a provider, model and fallback per feature, set in configuration | [`AiRegistration`](src/MemeUp.AI/Routing/AiRegistration.cs), [`FeatureFailoverChatClient`](src/MemeUp.AI/Resilience/FeatureFailoverChatClient.cs) | [routing](tests/MemeUp.AI.Tests/ModelRoutingTests.cs), [resilience](tests/MemeUp.AI.Tests/ResilienceTests.cs) |
+| **Budget guard:** reserves the estimated cost before a call and refuses it when the daily cap is spent or the model has no price | [`AiBudgetGate`](src/MemeUp.AI/Budget/AiBudgetGate.cs), [`BudgetGuardChatClient`](src/MemeUp.AI/Budget/BudgetGuardChatClient.cs) | [budget](tests/MemeUp.AI.Tests/BudgetTests.cs) |
+| **Pipeline queue:** PostgreSQL with `FOR UPDATE SKIP LOCKED`; runs of a crashed worker go back to the queue | [`PipelineDispatcher`](src/MemeUp.Core/Memes/Pipeline/PipelineDispatcher.cs), [`MemePipeline`](src/MemeUp.Core/Memes/Pipeline/MemePipeline.cs) | [pipeline](tests/MemeUp.Api.Tests/PipelineTests.cs) |
+| **Grading guard:** known injection phrases score 0 without a model call; then the cache, then the rate limit | [`AnswerGrader`](src/MemeUp.Core/Grading/AnswerGrader.cs), [`UntrustedText`](src/MemeUp.AI/Safety/UntrustedText.cs) | [free answers](tests/MemeUp.Api.Tests/FreeAnswerTests.cs), [safety](tests/MemeUp.AI.Tests/SafetyTests.cs) |
+| **Evals:** 20 written cases, rule checks and a model as judge, run with the pipeline's own prompts for the explanation and the tasks | [`EvalRunner`](evals/MemeUp.Evals/EvalRunner.cs), [`EvalScorer`](evals/MemeUp.Evals/EvalScorer.cs), [golden set](evals/golden-set.jsonl) | [evals](tests/MemeUp.Evals.Tests/EvalTests.cs) |
+
+## Limitations
+
+- **AI quality is not measured with live models.** The tests and, without provider keys, the evals in CI use scripted answers. They check the code around the models, not the quality of the content.
+- **Automatic installation is not running yet.** The workflow builds and publishes images; see [deploy](deploy/README.md).
+- The repository has only a small set of text-only demo tasks, written by hand. It contains no memes.
+- The grading guard recognises known phrases, not every injection attempt.
+- The API and the Worker do not see each other's running calls, so together they can pass a daily cap by the cost of those calls.
+
+## Planned
+
+None of this is built yet: a tutor chat about one meme, a semantic answer cache with pgvector (the database image includes pgvector, the application does not use it), a public page with AI cost and quality, a public page to try the pipeline, automatic collection of memes, an installable web app.
 
 ## Run locally
 
@@ -24,11 +79,15 @@ cd memeup
 aspire run
 ```
 
-This starts PostgreSQL (with pgvector), the API, the Pipeline Worker and the Angular app. The Aspire dashboard link shows logs, traces and metrics for all of them.
+This starts PostgreSQL, the API, the Pipeline Worker and the Angular app. The Aspire dashboard links to the web app and shows logs, traces and metrics.
 
-### AI models
+No AI key is needed. You can play the demo levels as a guest, or sign in as the local curator (`curator@memeup.local`, password `development-only-password`). A submitted meme then stops at the analysis step with a message that no model is configured.
 
-Each AI feature (`MemeAnalysis`, `CardGeneration`, `TaskGeneration`, `Critic`, `Tutor`, `AnswerGrading`) is routed to its own provider and model ([ADR-0005](docs/adr/0005-provider-agnostic-model-routing.md)). Any OpenAI-compatible endpoint works. Without configuration the app still runs; an unconfigured feature only fails when it is used.
+## AI configuration
+
+Not needed for the local start. This section is the reference for connecting real models.
+
+Each AI feature (`MemeAnalysis`, `CardGeneration`, `TaskGeneration`, `Critic`, `AnswerGrading`, `Illustration`) is routed to its own provider and model ([ADR-0005](docs/adr/0005-provider-agnostic-model-routing.md)). OpenAI-compatible endpoints are supported; no model is preset. Without configuration the app still runs; an unconfigured feature only fails when it is used.
 
 ```bash
 cd src/MemeUp.Api   # same keys for src/MemeUp.Worker
@@ -36,13 +95,14 @@ dotnet user-secrets set "AI:Providers:deepseek:Endpoint" "https://api.deepseek.c
 dotnet user-secrets set "AI:Providers:deepseek:ApiKey"   "<key>"
 dotnet user-secrets set "AI:Features:TaskGeneration:Provider" "deepseek"
 dotnet user-secrets set "AI:Features:TaskGeneration:Model"    "deepseek-chat"
+dotnet user-secrets set "AI:Features:TaskGeneration:NativeJsonSchema" "false"   # provider without json_schema support
 ```
 
 A feature can name a fallback (`AI:Features:TaskGeneration:Fallback:Provider` / `:Model`). Calls are retried on transient errors, protected by a circuit breaker per model, and fail over to the fallback when the primary is down ([ADR-0010](docs/adr/0010-ai-resilience-per-model-target.md)).
 
 Typed answers come from `GetObjectAsync<T>(prompt)`. The JSON schema is generated from `T`; the answer is parsed and validated (DataAnnotations plus the type's own `ISelfValidating` checks); and invalid output is sent back to the model with the list of problems, up to two repair rounds. For providers without `json_schema` support, set `AI:Features:<feature>:NativeJsonSchema=false` and the schema goes into the prompt instead.
 
-Spending is capped before any call is made: a kill switch (`AI:Budget:Enabled`), a daily cap per feature and a total daily cap (default $0.70, about $20 a month). Every call is recorded in the `AiUsage` table. When a cap is hit, the API answers with a 503 `ai-unavailable` problem instead of calling the provider.
+Spending is capped before any call is made: a kill switch (`AI:Budget:Enabled`), a daily cap per feature and a total daily cap (default $0.70, about $20 a month). Every call that may be billed is recorded in the `AiUsage` table. When a cap is hit, the API answers with a 503 `ai-unavailable` problem instead of calling the provider.
 
 **Every model needs a price** (`AI:Pricing:Models:<model>`), fallbacks included: a model without one is never called, and the feature answers 503 `ai-unavailable`. A free model, such as a local server, needs an explicit `0`. The numbers below are placeholders; take real ones from your provider's price list.
 
@@ -58,9 +118,11 @@ Each call reserves an upper estimate of its cost first, so parallel calls in one
 
 **Free-Answer grading** (`AnswerGrading`, *Caption It* and *Explain the Joke*): a cheap model grades the Learner's German answer against the Task's rubric (0–100, 60 passes) and gives feedback in their Explanation Language. Before any model call: answers that try to instruct the grader score 0 without a call, and the exact-match cache answers repeats (whitespace and Unicode normalised, case kept; the key is a hash of Task, rubric, prompt version, language and answer, so the Learner's text is not stored; a cached grade expires after 90 days). Only real model calls count against the per-Learner AI rate limit, and if AI is unavailable the attempt stays open ([ADR-0006](docs/adr/0006-tiered-cache-with-pgvector.md)).
 
+The cached feedback and correction come from the model and can repeat the Learner's words.
+
 `Illustration` is the one image feature: it goes to an OpenAI-compatible `/images/generations` endpoint (OpenAI, Together, …) and is priced per image (`AI:Pricing:Models:<model>:PerImage`). It draws Fallback Illustrations; without it, Curators still get a plain typographic version.
 
-In production the same settings come from environment variables (`AI__Providers__deepseek__ApiKey`, …). Every call emits an OpenTelemetry `gen_ai` span (model, tokens, latency, no message content).
+In production the same settings come from environment variables (`AI__Providers__deepseek__ApiKey`, …). Every model call emits an OpenTelemetry span with `gen_ai.*` attributes and no message content.
 
 ## Repository layout
 
@@ -70,25 +132,25 @@ src/
   MemeUp.ServiceDefaults/  OpenTelemetry, health checks, resilience
   MemeUp.Api/              ASP.NET Core API (vertical slices)
   MemeUp.Worker/           Pipeline worker
-  MemeUp.AI/               Model routing, caching, guardrails
-  web/                     Angular PWA
+  MemeUp.AI/               Model routing, budgets, prompts, guardrails
+  web/                     Angular app
 prompts/                   Versioned prompts
 evals/                     Golden Set and eval harness
-tests/                     .NET tests
-deploy/                    Production compose files
+tests/                     .NET and Playwright tests
+deploy/                    Images, compose file, install script
 docs/                      PRD and ADRs
 ```
 
 ## Docs
 
-- [Product requirements](docs/PRD.md)
+- [Product requirements](docs/PRD.md): the goal for v1, not the current state
 - [Domain language](CONTEXT.md)
 - [What account deletion removes](docs/ACCOUNT-DELETION.md)
 - [Architecture decisions](docs/adr)
 
 ## Stack
 
-.NET 10 · ASP.NET Core · EF Core · PostgreSQL + pgvector · .NET Aspire · Microsoft.Extensions.AI · Angular PWA · Tailwind · OpenTelemetry · Langfuse · GitHub Actions · Docker
+.NET 10 · ASP.NET Core · EF Core · PostgreSQL · .NET Aspire · Microsoft.Extensions.AI · Angular · Tailwind · OpenTelemetry · Langfuse · GitHub Actions · Docker
 
 ## License
 

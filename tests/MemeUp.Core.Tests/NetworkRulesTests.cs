@@ -27,7 +27,7 @@ public sealed class NetworkRulesTests
 
     [Theory]
     [InlineData("1.1.1.1")]
-    [InlineData("195.201.174.109")]
+    [InlineData("9.9.9.9")]
     [InlineData("172.32.0.1")] // just outside 172.16/12
     [InlineData("2606:4700:4700::1111")]
     public void Ordinary_internet_addresses_are_public(string address) =>

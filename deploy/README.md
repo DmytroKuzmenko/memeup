@@ -1,6 +1,8 @@
 # Deploy
 
-memeup.de runs on a single Hetzner VPS with Docker Compose behind Traefik, with Cloudflare in front.
+The production setup for memeup.de: one server with Docker Compose behind Traefik, with Cloudflare in front.
+
+> **Current state:** the Release workflow builds and publishes images. Automatic installation is not running yet.
 
 ```
 Cloudflare ──TLS──▶ Traefik (shared, network "web", static origin certificate for memeup.de)
@@ -9,18 +11,30 @@ Cloudflare ──TLS──▶ Traefik (shared, network "web", static origin cert
 api / worker / migrations ──▶ db (pgvector/pgvector:pg17, network "internal")
 ```
 
-## How a release happens
+## Building images
 
 1. A push to `main` runs **CI**.
-2. When CI is green, **Release** (`.github/workflows/release.yml`) builds four public images on GHCR, tagged `:<commit-sha>` and `:main`: `memeup-api`, `memeup-worker`, `memeup-migrations`, `memeup-web`. Each carries its commit in the `org.opencontainers.image.revision` label.
-3. On the server, cron runs `deploy.sh auto` every 2 minutes. It pulls `:main`, and if the revision is new, deploys that commit's images. Migrations run first, then the API and Worker; a smoke test goes through Traefik.
-4. If the smoke test fails, the previous revision is started again and the failed revision is not retried.
+2. When CI is green, **Release** (`.github/workflows/release.yml`) builds four images and pushes them to GHCR, tagged `:<commit-sha>` and `:main`: `memeup-api`, `memeup-worker`, `memeup-migrations`, `memeup-web`. Each carries its commit in the `org.opencontainers.image.revision` label.
 
-**CI never connects to the server.** The server's SSH port stays closed to the internet, and no credentials for the server exist outside it.
+CI does not connect to the server.
 
-## Server layout
+## Installing a release
 
-`~/apps/memeup` of a user in the `docker` group:
+`deploy.sh` runs on the server and pulls the images, so the server needs read access to them. `deploy.sh deploy <sha>` installs one commit:
+
+1. Migrations run first, then the API, the Worker and the web app start.
+2. A smoke test calls the API through Traefik.
+3. If the smoke test fails, the script starts the previous revision again. Database migrations are not undone.
+
+`deploy.sh auto` is written to be run by cron. It pulls `:main`, installs it if the revision is new, and does not retry a revision that failed. This is the part that is not running yet:
+
+```cron
+*/2 * * * * /path/to/memeup/deploy.sh auto >> /path/to/memeup/deploy.log 2>&1
+```
+
+## Files on the server
+
+One directory, owned by a user who may use Docker:
 
 | File | Purpose |
 |---|---|
@@ -29,15 +43,12 @@ api / worker / migrations ──▶ db (pgvector/pgvector:pg17, network "interna
 | `current-tag`, `previous-tag`, `failed-tag` | written by `deploy.sh` |
 | `deploy.log` | output of the cron runs |
 
-```cron
-*/2 * * * * $HOME/apps/memeup/deploy.sh auto >> $HOME/apps/memeup/deploy.log 2>&1
-```
-
 ## Operating
 
+Run in that directory:
+
 ```bash
-~/apps/memeup/deploy.sh status
-~/apps/memeup/deploy.sh rollback
-~/apps/memeup/deploy.sh deploy <sha>
-tail -f ~/apps/memeup/deploy.log
+./deploy.sh status
+./deploy.sh rollback
+./deploy.sh deploy <sha>
 ```
