@@ -24,7 +24,7 @@ Access tokens are checked against `Accounts` on every request, so they stop work
 
 ## What remains
 
-- **`GradeCache`**: grades of free answers, shared by all Learners. A row has no link to a Learner, so it cannot be found and deleted for one. The answer itself is stored only as a hash, but `Feedback` and `Correction` come from the model and can repeat the Learner's words. Rows have no expiry date.
+- **`GradeCache`**: grades of free answers, shared by all Learners. A row has no link to a Learner, so it cannot be found and deleted for one. The answer itself is stored only as a hash, but `Feedback` and `Correction` come from the model and can repeat the Learner's words. Rows are deleted 90 days after they are created.
 - **`AiUsage`**: model, tokens and cost of a call. No link to a Learner.
 - **API log** (container output): `Refresh token reuse detected` contains the account id. It is a random id that leads nowhere after the deletion. SQL is logged without parameter values.
 - **PostgreSQL log**: when two registrations with the same email collide, PostgreSQL can write the rejected email to its error log.
