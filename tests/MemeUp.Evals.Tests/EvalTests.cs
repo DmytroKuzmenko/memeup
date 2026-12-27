@@ -11,7 +11,7 @@ public sealed class EvalTests
 {
     private static readonly string GoldenPath = Path.Combine(RepoRoot(), "evals", "golden-set.jsonl");
 
-    private static string RepoRoot()
+    internal static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "MemeUp.slnx")))

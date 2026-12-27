@@ -1,7 +1,7 @@
 name: Release
 
 # Every green CI run for a push to main ships: images go to GHCR tagged with the commit SHA and :main.
-# The server pulls new :main images by itself (deploy/deploy.sh auto, every 2 minutes); CI never connects to it.
+# CI never connects to the server. Installing a release is a separate step there (deploy/deploy.sh, see deploy/README.md).
 on:
   workflow_run:
     workflows: [CI]

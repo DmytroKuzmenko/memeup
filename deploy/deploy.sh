@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Server-side release agent for memeup.de. The server pulls; CI never connects to it.
 #
-#   deploy.sh auto          pull :main; if it is a new revision, deploy it (run from cron every 2 minutes)
+#   deploy.sh auto          pull :main; if it is a new revision, deploy it (written to be run by cron)
 #   deploy.sh deploy <sha>  deploy a specific commit's images
 #   deploy.sh rollback      start the previously deployed revision again
 #   deploy.sh status        show the running revision and containers
 #
-# Images are public on GHCR and carry their commit in the org.opencontainers.image.revision label.
+# The server needs read access to the images on GHCR. They carry their commit in the
+# org.opencontainers.image.revision label.
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -43,25 +44,41 @@ up() {
   docker image prune --force --filter "until=168h" >/dev/null || true
 }
 
-# Ask the API through Traefik exactly as a browser reaches it (SNI memeup.de) without leaving the host.
+# Two halves, because Traefik refuses requests that do not come from Cloudflare, this host included:
+# the API answers on its own address, and Traefik has a working route for both the API and the web app.
+# Neither leaves the host. 403 is the expected answer; 200 means MEMEUP_ALLOWED_SOURCES opened the routes.
+# A missing route or an invalid middleware gives 404.
 smoke_test() {
-  for _ in $(seq 1 30); do
-    curl -fsS --resolve memeup.de:443:127.0.0.1 -k https://memeup.de/api/info >/dev/null 2>&1 && return 0
+  for _ in $(seq 1 "${SMOKE_ATTEMPTS:-30}"); do
+    api_answers && route_exists /api/info && route_exists / && return 0
     sleep 2
   done
   return 1
 }
 
+api_answers() {
+  local id ip
+  id="$(MEMEUP_TAG="${tag:-$(current)}" docker compose ps -q api)" && [[ -n "$id" ]] || return 1
+  ip="$(docker inspect --format '{{ .NetworkSettings.Networks.web.IPAddress }}' "$id")" && [[ -n "$ip" ]] || return 1
+  curl -fsS --max-time 5 "http://$ip:8080/api/info" >/dev/null 2>&1
+}
+
+route_exists() {
+  local code
+  code="$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' --resolve memeup.de:443:127.0.0.1 -k "https://memeup.de$1" 2>/dev/null)" || return 1
+  [[ "$code" == 403 || "$code" == 200 ]]
+}
+
 case "$ACTION" in
   auto)
-    # One run at a time; cron fires every 2 minutes.
+    # One run at a time; the next cron run may start before this one ends.
     exec 9>"$APP_DIR/.deploy.lock"
     flock -n 9 || exit 0
     pull_tag main
     revision="$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$REGISTRY/memeup-api:main")"
     [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { log "no revision label on :main"; exit 1; }
     [[ "$revision" == "$(current)" ]] && exit 0
-    [[ "$revision" == "$(cat failed-tag 2>/dev/null)" ]] && exit 0 # do not retry a known-bad release every 2 minutes
+    [[ "$revision" == "$(cat failed-tag 2>/dev/null)" ]] && exit 0 # do not retry a known-bad release on every run
     log "new revision $revision (running $(current))"
     pull_tag "$revision"
     if up "$revision"; then rm -f failed-tag; else echo "$revision" > failed-tag; exit 1; fi

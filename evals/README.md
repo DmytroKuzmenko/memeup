@@ -26,5 +26,17 @@ dotnet run --project evals/MemeUp.Evals -- --mode scripted
 # Options: --filter <id part>, --no-judge, --min-pass 0.8, --min-judge 3.5, --out evals/out
 ```
 
-Reports go to `evals/out/eval-report.md` and `.json`. In CI (`.github/workflows/evals.yml`) the Markdown is posted on
-the PR. Add the repository secret `EVALS_ENV`, with `AI__…` lines (model prices included), to switch CI from scripted to live runs.
+Reports go to `evals/out/eval-report.md` and `.json`.
+
+## In CI
+
+`.github/workflows/evals.yml` runs `evals/run-ci.sh`. It posts the Markdown on the pull request; for forks and Dependabot,
+whose token is read-only, the report is in the job summary only. Live runs need both of these, otherwise the run is scripted:
+
+- one repository **secret** per provider: `EVALS_DEEPSEEK_API_KEY`, `EVALS_OPENROUTER_API_KEY`. Only the step that runs
+  the evals sees them. Another provider needs one more line in the workflow;
+- the repository **variable** `EVALS_SETTINGS` with the `AI__…` lines that are not secret: endpoints, routes, model prices.
+  A key in it stops the run, because GitHub does not mask variables.
+
+A provider may repeat the key in an error message. The harness replaces configured keys with `[redacted]` in its output
+and reports. `KeyLeakTests` shows this with an invented key.
