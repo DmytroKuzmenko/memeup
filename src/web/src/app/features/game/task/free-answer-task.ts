@@ -7,6 +7,7 @@ import { AnswerDraft, FREE_ANSWER_MAX } from './answer';
 @Component({
   selector: 'app-free-answer-task',
   imports: [TranslocoDirective],
+  host: { class: 'block' }, // the page spaces its children with margins, which inline elements ignore
   template: `
     <label class="block" *transloco="let t">
       <span class="mb-1 block text-sm text-muted">{{ t('game.freeAnswer.' + task().type) }}</span>

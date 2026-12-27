@@ -5,6 +5,7 @@ import { AnswerDraft } from './answer';
 /** TextChoice and ImageChoice: select one or more options. */
 @Component({
   selector: 'app-choice-task',
+  host: { class: 'block' }, // the page spaces its children with margins, which inline elements ignore
   template: `
     <div class="grid gap-3" [class.sm:grid-cols-2]="isImage()" role="group">
       @for (option of task().options; track option.id) {

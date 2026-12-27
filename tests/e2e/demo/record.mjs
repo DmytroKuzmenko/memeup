@@ -63,7 +63,7 @@ async function prepareContent() {
 async function play(theme) {
   const context = await browser.newContext({
     baseURL: url,
-    viewport: { width: 860, height: 900 },
+    viewport: { width: 860, height: 960 },
     deviceScaleFactor: 2,
     locale: 'en-GB',
     colorScheme: 'light',
@@ -146,6 +146,7 @@ async function play(theme) {
   await click(id('submit-answer'), 700);
   await correct();
   await expect(id('grade-score')).toContainText('85');
+  await expect(id('grade')).toContainText('Corrected: Nächstes Mal');
   await show(5000);
   await click(id('continue'));
 
