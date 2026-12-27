@@ -6,6 +6,13 @@ German memes are hard for learners: they are full of slang, wordplay and cultura
 
 **Status:** in development, not launched. The game, the AI pipeline and the review area work. [What is planned](#planned) is listed separately.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/demo.png">
+  <img src="docs/images/demo.gif" width="600" alt="Recording of the game: a guest opens a level about a train that is slower than a snail, picks the reason why the meme is funny, fills a gap, writes a German caption and gets a grade with a correction.">
+</picture>
+
+*The real app on a local stack, with scripted model answers: the explanation, the tasks and the grade were written by hand for this recording, not by an AI model. The meme was [drawn for this project](tests/e2e/demo/meme.svg). [Record it again](#record-the-demo).*
+
 ## What works today
 
 - **Game:** themes, levels that unlock in order, seven task types, a timer, points and a leaderboard. Guests can play without an account. The interface and the explanations come in English, German and Ukrainian.
@@ -61,7 +68,7 @@ Every chat model call in both parts goes through the same layers: failover, retr
 
 - **AI quality is not measured with live models.** The tests and, without provider keys, the evals in CI use scripted answers. They check the code around the models, not the quality of the content.
 - **Automatic installation is not running yet.** The workflow builds and publishes images; see [deploy](deploy/README.md).
-- The repository has only a small set of text-only demo tasks, written by hand. It contains no memes.
+- The repository has only a small set of text-only demo tasks, written by hand, and one meme drawn for the recording above. It contains no memes by other people.
 - The grading guard recognises known phrases, not every injection attempt.
 - The API and the Worker do not see each other's running calls, so together they can pass a daily cap by the cost of those calls.
 
@@ -82,6 +89,14 @@ aspire run
 This starts PostgreSQL, the API, the Pipeline Worker and the Angular app. The Aspire dashboard links to the web app and shows logs, traces and metrics.
 
 No AI key is needed. You can play the demo levels as a guest, or sign in as the local curator (`curator@memeup.local`, password `development-only-password`). A submitted meme then stops at the analysis step with a message that no model is configured.
+
+### Record the demo
+
+```bash
+tests/e2e/demo/record.sh
+```
+
+This needs Linux, Docker, the .NET 10 SDK and Node.js 24, but no Aspire and no AI key. It starts a throwaway stack with invented accounts, sends the drawn meme through the pipeline and the curator's approval, plays it in a browser and writes `docs/images/demo.gif` and `demo.png`. A [small local server](tests/e2e/demo/model-server.mjs) gives the scripted model answers.
 
 ## AI configuration
 
