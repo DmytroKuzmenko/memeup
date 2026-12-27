@@ -2,8 +2,10 @@ using System.Globalization;
 using System.Threading.RateLimiting;
 using MemeUp.Api.Infrastructure;
 using MemeUp.Core.Accounts;
+using MemeUp.Core.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -48,6 +50,7 @@ public static class AuthRegistration
                             && (expires is null || expires.Value > now - ClockSkew);
                     },
                 };
+                bearer.Events = new JwtBearerEvents { OnTokenValidated = RejectDeletedAccountAsync };
             });
 
         services.AddAuthorizationBuilder()
@@ -81,5 +84,16 @@ public static class AuthRegistration
         });
 
         return services;
+    }
+
+    /// <summary>An access token outlives its Account by up to its lifetime; a deleted Account must stop working at once.</summary>
+    private static async Task RejectDeletedAccountAsync(TokenValidatedContext context)
+    {
+        var id = context.Principal!.GetLearnerId();
+        var db = context.HttpContext.RequestServices.GetRequiredService<MemeUpDbContext>();
+        if (!await db.Users.AnyAsync(a => a.Id == id, context.HttpContext.RequestAborted))
+        {
+            context.Fail("The account no longer exists.");
+        }
     }
 }

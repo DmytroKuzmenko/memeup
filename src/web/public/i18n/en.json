@@ -8,7 +8,8 @@
     "saveProgress": "Save progress",
     "signOut": "Sign out",
     "leaderboard": "Leaderboard",
-    "curator": "Curator"
+    "curator": "Curator",
+    "account": "Account"
   },
   "welcome": {
     "badge": "German humour, explained",
@@ -31,6 +32,18 @@
     "minLength": "At least {{ count }} characters",
     "submit": "Create account",
     "saveSubmit": "Save progress"
+  },
+  "account": {
+    "title": "Your account",
+    "guest": "Guest, without email and password",
+    "deleteTitle": "Delete account",
+    "deleteHint": "This deletes your account, your progress, your points and all sessions on every device. It cannot be undone.",
+    "deleteReports": "Reports you sent about memes stay, but without your name, your text and your contact.",
+    "deleteConfirm": "I want to delete my account and all my data for good.",
+    "deleteSubmit": "Delete account",
+    "deletedTitle": "Your account is deleted",
+    "deletedText": "Your data has been removed and you are signed out everywhere.",
+    "toStart": "Back to the start page"
   },
   "fields": {
     "email": "Email",
@@ -68,12 +81,15 @@
     "media-unsupported": "Only PNG, JPEG, WebP and GIF images.",
     "media-too-large": "The image is too large.",
     "ai-rate-limited": "Too many AI requests. Take a short break and try again in a minute.",
-    "ai-unavailable": "AI grading is taking a break. Your answer is not lost: try again later."
+    "ai-unavailable": "AI grading is taking a break. Your answer is not lost: try again later.",
+    "curator-account": "A curator's account cannot be deleted here."
   },
   "validation": {
     "InvalidEmail": "Enter a valid email address.",
     "PasswordTooShort": "The password is too short.",
-    "DisplayNameTooLong": "The display name is too long."
+    "DisplayNameTooLong": "The display name is too long.",
+    "PasswordMismatch": "The password is wrong.",
+    "ConfirmationRequired": "Please confirm the deletion."
   },
   "game": {
     "backToThemes": "All themes",

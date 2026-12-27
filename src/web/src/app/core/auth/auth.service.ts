@@ -69,6 +69,12 @@ export class AuthService {
     }
   }
 
+  /** Deletes the account with all its data. Guests have no password. The session ends only if it worked. */
+  async deleteAccount(password: string | null): Promise<void> {
+    await firstValueFrom(this.http.post('/api/auth/delete-account', { confirm: true, password }));
+    this.clear();
+  }
+
   /**
    * A valid access token, refreshing first if it is about to expire. Null when there is no session.
    */
