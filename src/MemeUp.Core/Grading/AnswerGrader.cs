@@ -60,7 +60,8 @@ public sealed class AnswerGrader(
     {
         ArgumentNullException.ThrowIfNull(task);
         var key = CacheKey(task, answer, language, Template().PromptVersion);
-        var entry = await db.GradeCache.AsNoTracking().FirstOrDefaultAsync(e => e.Key == key, ct);
+        var expiredAt = clock.GetUtcNow() - GradeCacheEntry.Lifetime;
+        var entry = await db.GradeCache.AsNoTracking().FirstOrDefaultAsync(e => e.Key == key && e.CreatedAt > expiredAt, ct);
         if (entry is null)
         {
             return null;
@@ -96,13 +97,18 @@ public sealed class AnswerGrader(
         var (feedback, correction) = (verdict.Feedback.Trim(), string.IsNullOrWhiteSpace(verdict.Correction) ? null : verdict.Correction.Trim());
         var key = CacheKey(task, answer, language, template.PromptVersion);
         var now = clock.GetUtcNow();
+        var expiredAt = now - GradeCacheEntry.Lifetime;
 
         // Two Learners may send the same answer at once: the first write wins, the grade is the same either way.
+        // Only an expired row that the cleanup has not reached yet is replaced.
         // Plain SQL rather than Add + SaveChanges, so the caller's unit of work (the open attempt) stays its own.
         await db.Database.ExecuteSqlInterpolatedAsync($"""
             INSERT INTO "GradeCache" ("Key", "TaskId", "Score", "Feedback", "Correction", "PromptVersion", "CreatedAt", "Hits")
             VALUES ({key}, {task.Id}, {verdict.Score}, {feedback}, {correction}, {template.PromptVersion}, {now}, 0)
-            ON CONFLICT ("Key") DO NOTHING
+            ON CONFLICT ("Key") DO UPDATE
+            SET "Score" = EXCLUDED."Score", "Feedback" = EXCLUDED."Feedback", "Correction" = EXCLUDED."Correction",
+                "CreatedAt" = EXCLUDED."CreatedAt", "Hits" = 0
+            WHERE "GradeCache"."CreatedAt" <= {expiredAt}
             """, ct);
 
         return new AnswerGrade(verdict.Score, feedback, correction, GradeSource.Model);

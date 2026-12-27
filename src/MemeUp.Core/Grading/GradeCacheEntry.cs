@@ -6,6 +6,12 @@ namespace MemeUp.Core.Grading;
 /// </summary>
 public sealed class GradeCacheEntry
 {
+    /// <summary>
+    /// Feedback and correction can repeat a Learner's words, and a row has no link to a Learner, so it cannot be deleted
+    /// with an Account. Instead every row expires this long after it was created, however often it is used.
+    /// </summary>
+    public static readonly TimeSpan Lifetime = TimeSpan.FromDays(90);
+
     /// <summary>SHA-256 hex of task, rubric, prompt version, language and the normalised answer.</summary>
     public required string Key { get; init; }
     public Guid TaskId { get; init; }
