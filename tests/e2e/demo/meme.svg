@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Anton, Impact, sans-serif">
+  <!-- Drawn for MemeUp; same licence as the repository. The font Anton is in src/MemeUp.Core/Assets/Fonts (OFL). -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd3f4" />
+      <stop offset="1" stop-color="#e8f7ee" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)" />
+  <circle cx="1040" cy="200" r="58" fill="#ffd84d" />
+  <path d="M0 470 Q170 350 360 450 T760 430 T1200 440 V800 H0Z" fill="#8cc98a" />
+  <path d="M0 540 Q300 480 620 530 T1200 510 V800 H0Z" fill="#6db26d" />
+
+  <!-- track -->
+  <rect y="640" width="1200" height="160" fill="#a08f7a" />
+  <g fill="#6d5a47">
+    <rect x="20" y="650" width="60" height="22" /><rect x="140" y="650" width="60" height="22" />
+    <rect x="260" y="650" width="60" height="22" /><rect x="380" y="650" width="60" height="22" />
+    <rect x="500" y="650" width="60" height="22" /><rect x="620" y="650" width="60" height="22" />
+    <rect x="740" y="650" width="60" height="22" /><rect x="860" y="650" width="60" height="22" />
+    <rect x="980" y="650" width="60" height="22" /><rect x="1100" y="650" width="60" height="22" />
+  </g>
+  <rect y="640" width="1200" height="12" fill="#4a4f57" />
+
+  <!-- a tired train -->
+  <g stroke="#24303d" stroke-width="7" stroke-linejoin="round">
+    <path d="M-20 350 H400 Q560 360 610 540 Q622 610 570 612 H-20Z" fill="#f7f3e8" />
+    <path d="M-20 520 H604 Q616 560 612 585 Q605 612 570 612 H-20Z" fill="#2f7f8f" />
+    <rect x="10" y="395" width="80" height="80" rx="12" fill="#bfe3ee" />
+    <rect x="120" y="395" width="80" height="80" rx="12" fill="#bfe3ee" />
+    <rect x="230" y="395" width="80" height="80" rx="12" fill="#bfe3ee" />
+    <circle cx="70" cy="622" r="24" fill="#59616b" /><circle cx="190" cy="622" r="24" fill="#59616b" />
+    <circle cx="370" cy="622" r="24" fill="#59616b" /><circle cx="490" cy="622" r="24" fill="#59616b" />
+    <circle cx="412" cy="442" r="33" fill="#fff" /><circle cx="506" cy="452" r="33" fill="#fff" />
+  </g>
+  <circle cx="424" cy="452" r="12" fill="#24303d" /><circle cx="518" cy="462" r="12" fill="#24303d" />
+  <path d="M374 428 H450 M470 438 H544" stroke="#24303d" stroke-width="12" stroke-linecap="round" />
+  <path d="M430 566 Q478 536 526 570" fill="none" stroke="#f7f3e8" stroke-width="9" stroke-linecap="round" />
+  <path d="M566 398 q22 34 0 46 q-22 -12 0 -46" fill="#5ab4e5" stroke="#24303d" stroke-width="5" />
+
+  <!-- a cheerful snail, already past the train -->
+  <g stroke="#24303d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M700 636 Q716 596 780 600 H930 Q968 596 974 540 Q978 500 1012 500 Q1052 502 1050 550 Q1044 636 960 636Z" fill="#f3c77b" />
+    <path d="M1000 505 L984 446 M1032 505 L1050 448" fill="none" />
+    <circle cx="982" cy="438" r="17" fill="#fff" /><circle cx="1052" cy="440" r="17" fill="#fff" />
+    <circle cx="840" cy="528" r="92" fill="#e2725b" />
+    <path d="M840 528 q26 -22 34 10 q2 42 -40 42 q-52 -6 -48 -58 q10 -58 70 -50 q48 12 52 62" fill="none" />
+    <path d="M1006 556 q18 20 36 0" fill="none" />
+  </g>
+  <circle cx="987" cy="438" r="7" fill="#24303d" /><circle cx="1057" cy="440" r="7" fill="#24303d" />
+  <path d="M600 500 H680 M620 548 H672 M604 594 H668" stroke="#fff" stroke-width="9" stroke-linecap="round" />
+
+  <g fill="#fff" stroke="#111" stroke-width="14" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">
+    <text x="600" y="112" font-size="84">BAHN: „NUR 5 MINUTEN VERSPÄTUNG“</text>
+    <text x="600" y="766" font-size="92">SCHNECKE: SCHON DA</text>
+  </g>
+</svg>
