@@ -83,6 +83,7 @@ docs/                      PRD and ADRs
 
 - [Product requirements](docs/PRD.md)
 - [Domain language](CONTEXT.md)
+- [What account deletion removes](docs/ACCOUNT-DELETION.md)
 - [Architecture decisions](docs/adr)
 
 ## Stack

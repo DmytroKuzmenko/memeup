@@ -30,6 +30,8 @@ public static class AuthEndpoints
         auth.MapGet("/me", Me).RequireAuthorization().WithName("GetMe");
         auth.MapPost("/complete-registration", CompleteRegistration)
             .RequireAuthorization().RequireRateLimiting(RateLimitPolicy).WithName("CompleteRegistration");
+        auth.MapPost("/delete-account", DeleteAccountEndpoint.Delete)
+            .RequireAuthorization().RequireRateLimiting(RateLimitPolicy).WithName("DeleteAccount");
         auth.MapGet("/password-requirements", GetPasswordRequirements).WithName("GetPasswordRequirements");
 
         return api;

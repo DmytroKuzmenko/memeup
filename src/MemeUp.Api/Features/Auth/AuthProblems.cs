@@ -21,6 +21,9 @@ internal static class AuthProblems
     public static ProblemHttpResult NotAGuest() =>
         Problems.Create(StatusCodes.Status409Conflict, "not-a-guest", "Already registered", "Only guest accounts can complete registration.");
 
+    public static ProblemHttpResult CuratorAccount() =>
+        Problems.Create(StatusCodes.Status409Conflict, "curator-account", "Curator account", "A Curator's account cannot be deleted here.");
+
     /// <summary>Validation errors keyed by field, with Identity's error codes so the client can translate them.</summary>
     public static ValidationProblem Validation(IEnumerable<IdentityError> errors) =>
         TypedResults.ValidationProblem(

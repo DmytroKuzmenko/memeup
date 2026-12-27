@@ -8,7 +8,8 @@
     "saveProgress": "Fortschritt speichern",
     "signOut": "Abmelden",
     "leaderboard": "Rangliste",
-    "curator": "Kuratierung"
+    "curator": "Kuratierung",
+    "account": "Konto"
   },
   "welcome": {
     "badge": "Deutscher Humor, erklärt",
@@ -31,6 +32,18 @@
     "minLength": "Mindestens {{ count }} Zeichen",
     "submit": "Konto erstellen",
     "saveSubmit": "Fortschritt speichern"
+  },
+  "account": {
+    "title": "Dein Konto",
+    "guest": "Gast, ohne E-Mail und Passwort",
+    "deleteTitle": "Konto löschen",
+    "deleteHint": "Damit löschst du dein Konto, deinen Fortschritt, deine Punkte und alle Sitzungen auf allen Geräten. Das lässt sich nicht rückgängig machen.",
+    "deleteReports": "Deine Meldungen zu Memes bleiben, aber ohne deinen Namen, deinen Text und deinen Kontakt.",
+    "deleteConfirm": "Ich möchte mein Konto und alle meine Daten endgültig löschen.",
+    "deleteSubmit": "Konto löschen",
+    "deletedTitle": "Dein Konto ist gelöscht",
+    "deletedText": "Deine Daten sind entfernt und du bist überall abgemeldet.",
+    "toStart": "Zur Startseite"
   },
   "fields": {
     "email": "E-Mail",
@@ -68,12 +81,15 @@
     "media-unsupported": "Nur PNG-, JPEG-, WebP- und GIF-Bilder.",
     "media-too-large": "Das Bild ist zu groß.",
     "ai-rate-limited": "Zu viele KI-Anfragen. Mach kurz Pause und versuch es in einer Minute noch einmal.",
-    "ai-unavailable": "Die KI-Bewertung macht gerade Pause. Deine Antwort ist nicht verloren: versuch es später noch einmal."
+    "ai-unavailable": "Die KI-Bewertung macht gerade Pause. Deine Antwort ist nicht verloren: versuch es später noch einmal.",
+    "curator-account": "Ein Kuratoren-Konto lässt sich hier nicht löschen."
   },
   "validation": {
     "InvalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
     "PasswordTooShort": "Das Passwort ist zu kurz.",
-    "DisplayNameTooLong": "Der Anzeigename ist zu lang."
+    "DisplayNameTooLong": "Der Anzeigename ist zu lang.",
+    "PasswordMismatch": "Das Passwort ist falsch.",
+    "ConfirmationRequired": "Bitte bestätige das Löschen."
   },
   "game": {
     "backToThemes": "Alle Themen",
