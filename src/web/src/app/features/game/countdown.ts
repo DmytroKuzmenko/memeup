@@ -13,6 +13,7 @@ import { formatSeconds } from './task/answer';
 /** Shows the time left until `deadline` (epoch ms) and emits `expired` once when it is reached. */
 @Component({
   selector: 'app-countdown',
+  host: { class: 'block' }, // the page spaces its children with margins, which inline elements ignore
   template: `
     <div class="flex items-center gap-3" role="timer" [attr.aria-label]="text()">
       <div class="h-2 flex-1 overflow-hidden rounded-full bg-line">

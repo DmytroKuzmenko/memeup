@@ -18,6 +18,7 @@ interface Word {
 @Component({
   selector: 'app-anagram-task',
   imports: [TranslocoDirective],
+  host: { class: 'block' }, // the page spaces its children with margins, which inline elements ignore
   template: `
     <div *transloco="let t" class="space-y-6">
       @for (word of words(); track word.optionId; let w = $index) {

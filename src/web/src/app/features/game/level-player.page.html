@@ -238,13 +238,13 @@
               <p data-testid="grade-feedback">{{ g.feedback }}</p>
               @if (g.correction) {
                 <p class="text-sm">
-                  <span class="font-semibold">{{ t('game.grade.correction') }}:</span>
+                  <span class="font-semibold">{{ t('game.grade.correction') }}:</span>&ngsp;
                   <span lang="de">{{ g.correction }}</span>
                 </p>
               }
               @if (g.referenceAnswer) {
                 <p class="text-sm">
-                  <span class="font-semibold">{{ t('game.grade.reference') }}:</span>
+                  <span class="font-semibold">{{ t('game.grade.reference') }}:</span>&ngsp;
                   <span lang="de">{{ g.referenceAnswer }}</span>
                 </p>
               }

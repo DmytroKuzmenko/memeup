@@ -7,6 +7,7 @@ import { AnswerDraft, gapSegments } from './answer';
 @Component({
   selector: 'app-gap-fill-task',
   imports: [TranslocoDirective],
+  host: { class: 'block' }, // the page spaces its children with margins, which inline elements ignore
   template: `
     <div *transloco="let t">
       @if (segments(); as parts) {

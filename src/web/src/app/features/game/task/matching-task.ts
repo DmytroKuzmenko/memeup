@@ -7,6 +7,7 @@ import { AnswerDraft } from './answer';
 @Component({
   selector: 'app-matching-task',
   imports: [TranslocoDirective],
+  host: { class: 'block' }, // the page spaces its children with margins, which inline elements ignore
   template: `
     <ul *transloco="let t" class="space-y-3">
       @for (option of task().options; track option.id) {

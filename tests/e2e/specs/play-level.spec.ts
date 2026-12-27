@@ -25,6 +25,9 @@ test('a guest plays the first seeded level through all task types and unlocks th
 
   // 1. TextChoice, then "Erklär's auf Deutsch" switches the explanation in place
   await expect(page.getByTestId('task')).toHaveAttribute('data-task-type', 'TextChoice');
+  const lastOption = (await page.getByTestId('choice-option').last().boundingBox())!;
+  const submit = (await page.getByTestId('submit-answer').boundingBox())!;
+  expect(submit.y - (lastOption.y + lastOption.height)).toBeGreaterThanOrEqual(16); // the button keeps its distance
   await page.getByTestId('choice-option').filter({ hasText: 'delay' }).click();
   await page.getByTestId('submit-answer').click();
   const explanation = page.getByTestId('explanation');
