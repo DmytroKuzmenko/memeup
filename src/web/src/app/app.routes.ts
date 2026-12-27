@@ -39,6 +39,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/game/leaderboard.page').then((m) => m.LeaderboardPage),
   },
   {
+    path: 'account',
+    canActivate: [sessionGuard],
+    loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),
+  },
+  {
     path: 'curator',
     canActivate: [curatorGuard],
     children: [

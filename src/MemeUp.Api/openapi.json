@@ -285,6 +285,39 @@
         }
       }
     },
+    "/api/auth/delete-account": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "DeleteAccount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/password-requirements": {
       "get": {
         "tags": [
@@ -1949,6 +1982,24 @@
           "fix": {
             "type": "string",
             "description": "How to fix it, one sentence."
+          }
+        }
+      },
+      "DeleteAccountRequest": {
+        "required": [
+          "confirm",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

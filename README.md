@@ -115,7 +115,7 @@ Each call reserves an upper estimate of its cost first, so parallel calls in one
 
 **Langfuse**: set `Langfuse:PublicKey` and `Langfuse:SecretKey` (optionally `Langfuse:BaseUrl`), and AI spans are also exported to Langfuse over OTLP/HTTP, with the model, tokens, prompt version, failovers and repairs ([ADR-0008](docs/adr/0008-observability-otel-langfuse.md)). Only `MemeUp.AI` spans go there; HTTP and SQL spans stay in the Aspire dashboard or your default OTLP backend.
 
-**Free-Answer grading** (`AnswerGrading`, *Caption It* and *Explain the Joke*): a cheap model grades the Learner's German answer against the Task's rubric (0–100, 60 passes) and gives feedback in their Explanation Language. Before any model call: answers that try to instruct the grader score 0 without a call, and the exact-match cache answers repeats (whitespace and Unicode normalised, case kept; the key is a hash of Task, rubric, prompt version, language and answer, so the Learner's text is not stored). Only real model calls count against the per-Learner AI rate limit, and if AI is unavailable the attempt stays open ([ADR-0006](docs/adr/0006-tiered-cache-with-pgvector.md)).
+**Free-Answer grading** (`AnswerGrading`, *Caption It* and *Explain the Joke*): a cheap model grades the Learner's German answer against the Task's rubric (0–100, 60 passes) and gives feedback in their Explanation Language. Before any model call: answers that try to instruct the grader score 0 without a call, and the exact-match cache answers repeats (whitespace and Unicode normalised, case kept; the key is a hash of Task, rubric, prompt version, language and answer, so the Learner's text is not stored; a cached grade expires after 90 days). Only real model calls count against the per-Learner AI rate limit, and if AI is unavailable the attempt stays open ([ADR-0006](docs/adr/0006-tiered-cache-with-pgvector.md)).
 
 The cached feedback and correction come from the model and can repeat the Learner's words.
 
@@ -144,6 +144,7 @@ docs/                      PRD and ADRs
 
 - [Product requirements](docs/PRD.md): the goal for v1, not the current state
 - [Domain language](CONTEXT.md)
+- [What account deletion removes](docs/ACCOUNT-DELETION.md)
 - [Architecture decisions](docs/adr)
 
 ## Stack
