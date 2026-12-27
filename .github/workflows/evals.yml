@@ -16,7 +16,6 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: write # the report is posted as a PR comment
 
 env:
   DOTNET_NOLOGO: true
@@ -26,36 +25,48 @@ jobs:
   eval:
     name: Eval Run
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # the report is posted as a PR comment
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false # the steps below run code from the pull request
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
           cache: true
           cache-dependency-path: '**/*.csproj'
 
-      # EVALS_ENV holds AI__… lines (providers, keys, routes for CardGeneration, TaskGeneration and Critic).
-      # Without it (e.g. PRs from forks) the run uses scripted models: it checks the plumbing, not quality.
-      - name: Choose mode
-        env:
-          EVALS_ENV: ${{ secrets.EVALS_ENV }}
-        run: |
-          if [ -n "$EVALS_ENV" ]; then
-            echo "$EVALS_ENV" >> "$GITHUB_ENV"
-            echo "EVAL_MODE=live" >> "$GITHUB_ENV"
-          else
-            echo "EVAL_MODE=scripted" >> "$GITHUB_ENV"
-          fi
+      # Built before any key is in reach: restore and build run third-party code.
+      - run: dotnet build evals/MemeUp.Evals -c Release
 
+      # One secret per provider, visible to this step only. Endpoints, routes and prices are not secret and come from the
+      # repository variable EVALS_SETTINGS. Without them (e.g. PRs from forks) the run uses scripted models.
+      # A new provider needs one more line here.
       - name: Run evals (spend-limited)
-        id: run
-        run: dotnet run --project evals/MemeUp.Evals -c Release -- --mode "$EVAL_MODE" --out evals/out --max-cost 0.50
+        env:
+          EVALS_SETTINGS: ${{ vars.EVALS_SETTINGS }}
+          AI__Providers__deepseek__ApiKey: ${{ secrets.EVALS_DEEPSEEK_API_KEY }}
+          AI__Providers__openrouter__ApiKey: ${{ secrets.EVALS_OPENROUTER_API_KEY }}
+        run: evals/run-ci.sh --out evals/out --max-cost 0.50
 
-      - name: Post report on the PR
+      - name: Show report in the job summary
         if: always() && hashFiles('evals/out/eval-report.md') != ''
+        run: cat evals/out/eval-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Forks and Dependabot get a read-only token, so commenting would fail; their report is in the job summary.
+      - name: Post report on the PR
+        if: >-
+          always() && hashFiles('evals/out/eval-report.md') != '' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login != 'dependabot[bot]' &&
+          github.actor != 'dependabot[bot]'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh pr comment "${{ github.event.pull_request.number }}" --body-file evals/out/eval-report.md --edit-last --create-if-none
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR_NUMBER" --body-file evals/out/eval-report.md --edit-last --create-if-none
 
       - uses: actions/upload-artifact@v7
         if: always()

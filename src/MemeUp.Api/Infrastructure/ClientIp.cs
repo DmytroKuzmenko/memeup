@@ -5,8 +5,8 @@ public static class ClientIp
     /// <summary>
     /// The visitor's IP for rate limiting. memeup.de is proxied by Cloudflare, which sends the original address
     /// in CF-Connecting-IP; Traefik and the container network only ever show the proxy.
-    /// Trade-off: a client that reaches the origin directly can set this header itself. That only lets it pick
-    /// its own rate-limit bucket. Restricting the origin to Cloudflare's IP ranges at the firewall closes this.
+    /// The header can be trusted only because Traefik refuses every request that does not come from Cloudflare
+    /// (the proxy-only middlewares in deploy/compose.yml). Without them a client could pick its own rate-limit bucket.
     /// </summary>
     public static string For(HttpContext http)
     {

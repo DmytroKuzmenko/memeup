@@ -13,6 +13,8 @@ using Microsoft.Extensions.Hosting;
 var options = EvalOptions.Parse(args);
 
 var builder = Host.CreateApplicationBuilder();
+var redactor = KeyRedactor.From(builder.Configuration);
+redactor.GuardConsole(); // before the host creates its console logger
 builder.Configuration["AI:Budget:DailyUsdTotal"] = options.MaxCost.ToString(System.Globalization.CultureInfo.InvariantCulture);
 builder.Configuration["AI:Budget:DefaultDailyUsdPerFeature"] = options.MaxCost.ToString(System.Globalization.CultureInfo.InvariantCulture);
 var usage = new InMemoryAiUsageStore();
@@ -32,7 +34,7 @@ Console.WriteLine($"Eval Run ({options.Mode}): {cases.Count} cases");
 var results = new List<CaseResult>();
 foreach (var golden in cases)
 {
-    var result = await runner.RunAsync(golden, judge: !options.NoJudge, CancellationToken.None);
+    var result = redactor.Redact(await runner.RunAsync(golden, judge: !options.NoJudge, CancellationToken.None));
     results.Add(result);
     Console.WriteLine($"  {(result.Passed ? "pass" : "FAIL")}  {golden.Id}  {result.Error ?? string.Join(", ", result.Checks.Where(c => !c.Passed).Select(c => c.Name))}");
 }
