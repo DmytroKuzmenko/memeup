@@ -72,6 +72,12 @@ import { Logo } from './logo';
             t('shell.account')
           }}</a>
         }
+        <a routerLink="/impressum" class="mr-4 hover:text-ink" data-testid="impressum-link">{{
+          t('shell.impressum')
+        }}</a>
+        <a routerLink="/datenschutz" class="mr-4 hover:text-ink" data-testid="privacy-link">{{
+          t('shell.privacy')
+        }}</a>
         <a href="https://github.com/DmytroKuzmenko/memeup" class="hover:text-ink">GitHub</a>
       </footer>
     </div>

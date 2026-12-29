@@ -25,6 +25,26 @@
         }
       }
     },
+    "/api/legal": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "GetLegalInfo",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/memes/{memeId}/takedown": {
       "post": {
         "tags": [
@@ -2344,6 +2364,55 @@
           "ThisWeek",
           "ThisMonth"
         ]
+      },
+      "LegalInfo": {
+        "required": [
+          "operatorName",
+          "email",
+          "address",
+          "hostingProvider",
+          "answerGradingHosts",
+          "tracingHost"
+        ],
+        "type": "object",
+        "properties": {
+          "operatorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hostingProvider": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "answerGradingHosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tracingHost": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "LevelDto": {
         "required": [

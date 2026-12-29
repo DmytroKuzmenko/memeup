@@ -12,6 +12,7 @@ export type {
   HttpValidationProblemDetails,
   LeaderboardEntry,
   LeaderboardPeriod,
+  LegalInfo,
   LevelIntro,
   LevelRunProgress,
   LevelStatus,

@@ -9,7 +9,9 @@
     "signOut": "Abmelden",
     "leaderboard": "Rangliste",
     "curator": "Kuratierung",
-    "account": "Konto"
+    "account": "Konto",
+    "impressum": "Impressum",
+    "privacy": "Datenschutz"
   },
   "welcome": {
     "badge": "Deutscher Humor, erklärt",
@@ -245,5 +247,14 @@
     "explanationIn": "Erklärung ({{lang}})",
     "rubric": "Bewertungskriterien für die KI",
     "referenceAnswer": "Musterantwort (Deutsch)"
+  },
+  "legal": {
+    "impressumTitle": "Impressum",
+    "operator": "Verantwortlich für diese Website",
+    "email": "E-Mail",
+    "noDetails": "Der Betreiber dieser Seite hat seine Angaben noch nicht eingetragen.",
+    "privacyTitle": "Datenschutzerklärung",
+    "translation": "Maßgeblich ist die deutsche Fassung.",
+    "loadFailed": "Die Angaben zum Betreiber und zu den genutzten Diensten konnten nicht geladen werden. Bitte lade die Seite neu."
   }
 }

@@ -9,7 +9,9 @@
     "signOut": "Sign out",
     "leaderboard": "Leaderboard",
     "curator": "Curator",
-    "account": "Account"
+    "account": "Account",
+    "impressum": "Legal notice",
+    "privacy": "Privacy"
   },
   "welcome": {
     "badge": "German humour, explained",
@@ -245,5 +247,14 @@
     "explanationIn": "Explanation ({{lang}})",
     "rubric": "Rubric for the AI grader",
     "referenceAnswer": "Reference answer (German)"
+  },
+  "legal": {
+    "impressumTitle": "Legal notice (Impressum)",
+    "operator": "Responsible for this website",
+    "email": "Email",
+    "noDetails": "The operator of this site has not entered their details yet.",
+    "privacyTitle": "Privacy policy",
+    "translation": "This is a translation. The German version is authoritative.",
+    "loadFailed": "The details of the operator and of the services in use could not be loaded. Please reload the page."
   }
 }

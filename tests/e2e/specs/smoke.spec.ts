@@ -37,3 +37,26 @@ test('the API rejects anonymous game requests', async ({ request }) => {
   const response = await request.get('/api/game/themes');
   expect(response.status()).toBe(401);
 });
+
+test('the legal pages open from the footer in every language, without signing in', async ({ page }) => {
+  await page.goto('/');
+  const pages = {
+    de: ['Impressum', 'Datenschutzerklärung', 'Deine Rechte'],
+    en: ['Legal notice (Impressum)', 'Privacy policy', 'Your rights'],
+    uk: ['Відомості про власника сайту (Impressum)', 'Політика конфіденційності', 'Твої права'],
+  };
+
+  for (const [language, [impressum, privacy, rights]] of Object.entries(pages)) {
+    await page.getByTestId('language-switcher').selectOption(language);
+
+    await page.getByTestId('impressum-link').click();
+    await expect(page).toHaveURL(/\/impressum$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(impressum);
+    await expect(page.getByTestId('operator-missing')).toBeVisible();
+
+    await page.getByTestId('privacy-link').click();
+    await expect(page).toHaveURL(/\/datenschutz$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(privacy);
+    await expect(page.getByTestId('privacy-rights')).toContainText(rights);
+  }
+});
