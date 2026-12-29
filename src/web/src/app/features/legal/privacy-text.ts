@@ -39,7 +39,7 @@ const TEXTS: Record<Language, (info: LegalInfo | null) => PrivacySection[]> = {
                 : 'Unser Server steht bei einem Hosting-Anbieter.',
             ]
           : []),
-        'Unser Webserver protokolliert Zeitpunkt, aufgerufene Adresse, Ergebnis und Browserkennung, aber keine IP-Adresse. Um Missbrauch zu begrenzen, zählt die App Anfragen je IP-Adresse oder Konto. Diese Zähler liegen nur kurz im Arbeitsspeicher. Technische Fehlerprotokolle können in seltenen Fällen eine E-Mail-Adresse oder eine interne Kontonummer enthalten.',
+        'Unser Webserver protokolliert Zeitpunkt, aufgerufene Adresse, Ergebnis und Browserkennung, aber keine IP-Adresse. Um Missbrauch zu begrenzen, zählt die App Anfragen je IP-Adresse oder Konto. Diese Zähler liegen nur kurz im Arbeitsspeicher. Technische Fehlerprotokolle können in seltenen Fällen eine E-Mail-Adresse oder eine interne Kontonummer enthalten. Wir löschen sie, sobald sie für die Fehlersuche nicht mehr nötig sind.',
         'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist ein sicherer und zuverlässiger Betrieb.',
       ],
     },
@@ -49,7 +49,7 @@ const TEXTS: Record<Language, (info: LegalInfo | null) => PrivacySection[]> = {
       paragraphs: [
         'Startest du als Gast, legen wir ein Konto mit einer zufälligen Nummer an, ohne Namen und E-Mail-Adresse. Bei der Registrierung speichern wir deine E-Mail-Adresse, dein Passwort als Hash (nie im Klartext) und, wenn du möchtest, einen Anzeigenamen.',
         'Die Rangliste zeigt anderen Spielenden deinen Anzeigenamen und deine Punkte. Ohne Anzeigenamen steht dort ein Pseudonym wie „Gast 4F2A“. Deine E-Mail-Adresse zeigen wir dort nie.',
-        'Eine Anmeldung bleibt bis zu 30 Tage nach der letzten Nutzung gültig. Dafür speichern wir einen Hash des Anmeldeschlüssels.',
+        'Eine Anmeldung bleibt bis zu 30 Tage nach der letzten Nutzung gültig. Dafür speichern wir einen Hash des Anmeldeschlüssels. Außerdem zählen wir falsche Passworteingaben, um dein Konto vor fremdem Zugriff zu schützen.',
         'Wir speichern diese Daten, bis du dein Konto löschst. Ein Gastkonto solltest du löschen, bevor du dich abmeldest, denn danach kommst du nicht mehr hinein.',
         'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Nutzung der App).',
       ],
@@ -77,10 +77,22 @@ const TEXTS: Record<Language, (info: LegalInfo | null) => PrivacySection[]> = {
       title: 'Meme melden',
       paragraphs: [
         'Meldest du ein Meme, wird es sofort ausgeblendet und von uns geprüft. Wir speichern den Grund, das Datum, deine Kontonummer, falls du angemeldet bist, und, wenn du sie angibst, deine Nachricht und deinen Kontakt.',
-        'Den Kontakt löschen wir, sobald über die Meldung entschieden ist. Löschst du dein Konto, entfernen wir auch Kontonummer, Nachricht und Kontakt aus deinen Meldungen. Die übrige Meldung bleibt, damit die Entscheidung nachvollziehbar ist.',
+        'Den Kontakt löschen wir, sobald über die Meldung entschieden ist. Grund, Datum und Nachricht bleiben gespeichert. Löschst du dein Konto, entfernen wir auch Kontonummer, Nachricht und Kontakt aus deinen Meldungen. Die übrige Meldung bleibt, damit die Entscheidung nachvollziehbar ist.',
         'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist es, Rechte anderer zu achten und unpassende Inhalte zu entfernen.',
       ],
     },
+    ...(info?.email
+      ? [
+          {
+            id: 'contact',
+            title: 'E-Mail an uns',
+            paragraphs: [
+              'Schreibst du uns eine E-Mail, verarbeiten wir deine Adresse und den Inhalt, um dir zu antworten. Die E-Mail läuft über Cloudflare und unseren E-Mail-Anbieter. Dabei können Daten in die USA gelangen.',
+              'Wir löschen den Schriftwechsel, sobald dein Anliegen erledigt ist und keine gesetzliche Pflicht zur Aufbewahrung besteht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist es, Anfragen zu beantworten.',
+            ],
+          },
+        ]
+      : []),
     {
       id: 'browser',
       title: 'Speicher in deinem Browser',
@@ -123,7 +135,7 @@ const TEXTS: Record<Language, (info: LegalInfo | null) => PrivacySection[]> = {
                 : 'Our server is run at a hosting provider.',
             ]
           : []),
-        'Our web server logs the time, the address opened, the result and the browser identification, but no IP address. To limit abuse, the app counts requests per IP address or account. These counters stay in memory for a short time only. In rare cases, technical error logs can contain an email address or an internal account number.',
+        'Our web server logs the time, the address opened, the result and the browser identification, but no IP address. To limit abuse, the app counts requests per IP address or account. These counters stay in memory for a short time only. In rare cases, technical error logs can contain an email address or an internal account number. We delete them as soon as they are no longer needed to find the fault.',
         'The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest is to run the site safely and reliably.',
       ],
     },
@@ -133,7 +145,7 @@ const TEXTS: Record<Language, (info: LegalInfo | null) => PrivacySection[]> = {
       paragraphs: [
         'If you start as a guest, we create an account with a random number, without a name or an email address. If you register, we store your email address, your password as a hash (never as plain text) and, if you like, a display name.',
         'The leaderboard shows your display name and your points to other players. Without a display name it shows a pseudonym such as “Gast 4F2A”. It never shows your email address.',
-        'A sign-in stays valid for up to 30 days after the last use. For this we store a hash of the sign-in key.',
+        'A sign-in stays valid for up to 30 days after the last use. For this we store a hash of the sign-in key. We also count wrong password entries to protect your account against access by others.',
         'We keep this data until you delete your account. Delete a guest account before you sign out, because you cannot get back into it afterwards.',
         'The legal basis is Art. 6(1)(b) GDPR (use of the app).',
       ],
@@ -161,10 +173,22 @@ const TEXTS: Record<Language, (info: LegalInfo | null) => PrivacySection[]> = {
       title: 'Reporting a meme',
       paragraphs: [
         'When you report a meme, it is hidden at once and we review it. We store the reason, the date, your account number if you are signed in and, if you provide them, your message and your contact.',
-        'We delete the contact as soon as the report is decided. If you delete your account, we also remove the account number, message and contact from your reports. The rest of the report stays, so that the decision can be understood later.',
+        'We delete the contact as soon as the report is decided. The reason, date and message stay stored. If you delete your account, we also remove the account number, message and contact from your reports. The rest of the report stays, so that the decision can be understood later.',
         'The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest is to respect the rights of others and to remove unsuitable content.',
       ],
     },
+    ...(info?.email
+      ? [
+          {
+            id: 'contact',
+            title: 'Emailing us',
+            paragraphs: [
+              'If you send us an email, we process your address and the content to answer you. The email passes through Cloudflare and our email provider. Data can reach the USA in the process.',
+              'We delete the correspondence once your request is settled and no law requires us to keep it. The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest is to answer requests.',
+            ],
+          },
+        ]
+      : []),
     {
       id: 'browser',
       title: 'Storage in your browser',
@@ -207,7 +231,7 @@ const TEXTS: Record<Language, (info: LegalInfo | null) => PrivacySection[]> = {
                 : 'Наш сервер розміщено в хостинг-провайдера.',
             ]
           : []),
-        'Наш вебсервер записує час, відкриту адресу, результат та ідентифікатор браузера, але не IP-адресу. Щоб обмежити зловживання, застосунок рахує запити за IP-адресою або обліковим записом. Ці лічильники лише недовго зберігаються в оперативній пам’яті. У рідкісних випадках технічні журнали помилок можуть містити електронну адресу або внутрішній номер облікового запису.',
+        'Наш вебсервер записує час, відкриту адресу, результат та ідентифікатор браузера, але не IP-адресу. Щоб обмежити зловживання, застосунок рахує запити за IP-адресою або обліковим записом. Ці лічильники лише недовго зберігаються в оперативній пам’яті. У рідкісних випадках технічні журнали помилок можуть містити електронну адресу або внутрішній номер облікового запису. Ми видаляємо їх, щойно вони більше не потрібні для пошуку помилки.',
         'Правова підстава: ст. 6(1)(f) GDPR. Наш законний інтерес полягає в безпечній і надійній роботі сайту.',
       ],
     },
@@ -217,7 +241,7 @@ const TEXTS: Record<Language, (info: LegalInfo | null) => PrivacySection[]> = {
       paragraphs: [
         'Якщо ти починаєш як гість, ми створюємо обліковий запис із випадковим номером, без імені та електронної адреси. Під час реєстрації ми зберігаємо твою електронну адресу, пароль у вигляді хешу (ніколи відкритим текстом) і, за бажанням, ім’я для показу.',
         'Таблиця лідерів показує іншим гравцям твоє ім’я для показу та бали. Без такого імені там буде псевдонім на зразок «Gast 4F2A». Електронну адресу ми там ніколи не показуємо.',
-        'Вхід залишається чинним до 30 днів після останнього використання. Для цього ми зберігаємо хеш ключа входу.',
+        'Вхід залишається чинним до 30 днів після останнього використання. Для цього ми зберігаємо хеш ключа входу. Ми також рахуємо неправильні введення пароля, щоб захистити твій обліковий запис від стороннього доступу.',
         'Ми зберігаємо ці дані, доки ти не видалиш обліковий запис. Гостьовий запис варто видалити до виходу, бо потім повернутися до нього не можна.',
         'Правова підстава: ст. 6(1)(b) GDPR (користування застосунком).',
       ],
@@ -245,10 +269,22 @@ const TEXTS: Record<Language, (info: LegalInfo | null) => PrivacySection[]> = {
       title: 'Скарга на мем',
       paragraphs: [
         'Коли ти скаржишся на мем, його одразу приховують, а ми його перевіряємо. Ми зберігаємо причину, дату, номер твого облікового запису, якщо вхід виконано, а також повідомлення й контакт, якщо ти їх залишиш.',
-        'Контакт ми видаляємо, щойно щодо скарги ухвалено рішення. Якщо ти видалиш обліковий запис, ми приберемо з твоїх скарг і номер запису, повідомлення та контакт. Решта скарги залишається, щоб рішення можна було зрозуміти згодом.',
+        'Контакт ми видаляємо, щойно щодо скарги ухвалено рішення. Причина, дата й повідомлення залишаються. Якщо ти видалиш обліковий запис, ми приберемо з твоїх скарг і номер запису, повідомлення та контакт. Решта скарги залишається, щоб рішення можна було зрозуміти згодом.',
         'Правова підстава: ст. 6(1)(f) GDPR. Наш законний інтерес полягає в тому, щоб поважати права інших і прибирати неприйнятний вміст.',
       ],
     },
+    ...(info?.email
+      ? [
+          {
+            id: 'contact',
+            title: 'Листи до нас',
+            paragraphs: [
+              'Якщо ти напишеш нам листа, ми обробимо твою адресу та зміст листа, щоб відповісти. Лист проходить через Cloudflare і нашого поштового провайдера. При цьому дані можуть потрапляти до США.',
+              'Ми видаляємо листування, щойно твоє звернення вирішено й закон не вимагає його зберігати. Правова підстава: ст. 6(1)(f) GDPR. Наш законний інтерес полягає в тому, щоб відповідати на звернення.',
+            ],
+          },
+        ]
+      : []),
     {
       id: 'browser',
       title: 'Сховище у твоєму браузері',

@@ -56,7 +56,8 @@ Legal__HostingProvider=…    # company and address
 
 Apply a change with `MEMEUP_TAG="$(cat current-tag)" docker compose up -d --no-deps api`.
 
-- **Without `Legal__Address` the Impressum is incomplete.** German law (§ 5 DDG) asks for a postal address where the operator can be reached. Set it before the site is promoted.
+- **Without `Legal__Address` the Impressum is incomplete.** German law (§ 5 DDG, § 18 MStV) asks for a postal address where the operator can be reached. Set it before the site is promoted.
+- The address in `Legal__Email` must really receive mail: Learners use it to exercise their rights.
 - The privacy page names the AI hosts that grade free answers and Langfuse by itself, from the `AI__…` and `Langfuse__…` settings. Before adding a provider, check its data processing terms and where it processes data.
 - The page states that the web server logs no IP addresses (`src/web/nginx.conf`). An access log in Traefik would make that untrue.
 

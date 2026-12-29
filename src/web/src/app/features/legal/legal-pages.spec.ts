@@ -56,6 +56,12 @@ describe('privacyText', () => {
     expect(text(language, nothing)).not.toContain('Langfuse');
   });
 
+  it('explains what happens to emails only when an address is shown', () => {
+    const ids = (info: LegalInfo) => privacyText('de', info).map((s) => s.id);
+    expect(ids(everything)).toContain('contact');
+    expect(ids(nothing)).not.toContain('contact');
+  });
+
   it('says that AI is off only when that is known', () => {
     expect(text('en', nothing)).toContain('currently switched off');
     expect(text('en', everything)).not.toContain('currently switched off');
