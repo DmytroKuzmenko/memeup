@@ -51,7 +51,7 @@ The API takes the visitor's address from `CF-Connecting-IP`, so a client that re
 - **Health checks** run inside the containers or use their own addresses. They do not pass through Traefik.
 - **What it does not stop.** Another Cloudflare customer can point their own zone at this server. Cloudflare still sets `CF-Connecting-IP` itself in that case.
 
-**First installation:** check the DNS record, copy `compose.yml` and `deploy.sh`, start the current revision again (the command below without the first line), then open https://memeup.de from outside. The smoke test cannot see whether Cloudflare gets through.
+**First installation:** check the DNS record, copy `compose.yml` and `deploy.sh`, start the current revision again (the command below without the first line), then open `memeup.de` from outside. The smoke test cannot see whether Cloudflare gets through.
 
 **Undo**, in the server directory. It takes a few seconds and needs no image pull:
 
