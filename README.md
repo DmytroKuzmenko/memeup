@@ -76,6 +76,23 @@ Every chat model call in both parts goes through the same layers: failover, retr
 
 None of this is built yet: a tutor chat about one meme, a semantic answer cache with pgvector (the database image includes pgvector, the application does not use it), a public page with AI cost and quality, a public page to try the pipeline, automatic collection of memes, an installable web app.
 
+## How it was built
+
+I started MemeUp in 2025 as a prototype in the Fast Track programme: an Angular app and an ASP.NET Core API with themes, levels, scoring, a leaderboard and guest play. I built it partly with AI tools and deployed it myself. This repository is the second version. It keeps the game rules and the sign-in from the prototype, adds the AI pipeline, and is my project for practising how to lead software development with AI agents.
+
+**What I did**
+
+- **Product:** the idea, the goal of this version, its scope and priorities.
+- **Technical direction:** for example, low-cost models behind [configurable routing](docs/adr/0005-provider-agnostic-model-routing.md), so that no feature depends on one AI vendor.
+- **Privacy:** I made [account deletion](docs/ACCOUNT-DELETION.md) a condition for launch and set the [90-day limit for cached grades](https://github.com/DmytroKuzmenko/memeup/issues/103).
+- **Operations:** I run the server and decide what is installed on it and what becomes public.
+
+**What the AI did:** [Claude Code](https://claude.com/claude-code) wrote most of the code, tests and documentation in this repository. The commits name it as co-author.
+
+**How the result is checked:** integration tests against a real PostgreSQL, browser tests, and pull requests that say what was tested and what was not. This is a solo project, so there is no second reviewer. That makes it important to go back and look for mistakes, such as [three ways around the daily AI budget](https://github.com/DmytroKuzmenko/memeup/pull/95) or [an API key that could end up in a public report](https://github.com/DmytroKuzmenko/memeup/pull/110). Both are fixed and covered by tests.
+
+Some pull requests from late December 2026 show a failed CI run. GitHub Actions could not start then for billing reasons, so the checks were run locally.
+
 ## Run locally
 
 Prerequisites: [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js 24](https://nodejs.org), Docker, and the Aspire CLI (`dotnet tool install -g Aspire.Cli`).
