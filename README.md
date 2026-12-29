@@ -76,6 +76,18 @@ Every chat model call in both parts goes through the same layers: failover, retr
 
 None of this is built yet: a tutor chat about one meme, a semantic answer cache with pgvector (the database image includes pgvector, the application does not use it), a public page with AI cost and quality, a public page to try the pipeline, automatic collection of memes, an installable web app.
 
+## How it was built
+
+MemeUp is also my practice project for building software with AI. I wrote it together with [Claude Code](https://claude.com/claude-code), and every commit made that way names it as co-author.
+
+- **My part:** what to build and in what order, and the decisions with consequences: what may be published, how long data is kept, what runs on the server. Examples are the rule that [a person approves all generated content](docs/adr/0004-human-in-the-loop-pipeline.md) and the [90-day limit for cached grades](https://github.com/DmytroKuzmenko/memeup/issues/103).
+- **The AI's part:** most of the code, tests and documentation, and the pull request descriptions.
+- **What checks the result:** integration tests against a real PostgreSQL, browser tests, and pull requests that say what was tested and what was not. No second developer has reviewed the code.
+
+Mistakes got through and were fixed later. Two worth reading: [the daily AI budget could be bypassed in three ways](https://github.com/DmytroKuzmenko/memeup/pull/95), and [a provider's error message could put an API key into a public report](https://github.com/DmytroKuzmenko/memeup/pull/110).
+
+Some pull requests from late December 2026 show a failed CI run. GitHub Actions could not start then for billing reasons, so the checks were run locally.
+
 ## Run locally
 
 Prerequisites: [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js 24](https://nodejs.org), Docker, and the Aspire CLI (`dotnet tool install -g Aspire.Cli`).
