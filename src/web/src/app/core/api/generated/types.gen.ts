@@ -195,6 +195,15 @@ export type LeaderboardEntry = {
 
 export type LeaderboardPeriod = 'AllTime' | 'ThisWeek' | 'ThisMonth';
 
+export type LegalInfo = {
+  operatorName: null | string;
+  email: null | string;
+  address: null | string;
+  hostingProvider: null | string;
+  answerGradingHosts: Array<string>;
+  tracingHost: null | string;
+};
+
 export type LevelDto = {
   id: string;
   themeId: string;
@@ -598,6 +607,22 @@ export type GetInfoResponses = {
 };
 
 export type GetInfoResponse = GetInfoResponses[keyof GetInfoResponses];
+
+export type GetLegalInfoData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/legal';
+};
+
+export type GetLegalInfoResponses = {
+  /**
+   * OK
+   */
+  200: LegalInfo;
+};
+
+export type GetLegalInfoResponse = GetLegalInfoResponses[keyof GetLegalInfoResponses];
 
 export type ReportMemeData = {
   body: ReportMemeRequest;

@@ -69,5 +69,13 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'impressum',
+    loadComponent: () => import('./features/legal/impressum.page').then((m) => m.ImpressumPage),
+  },
+  {
+    path: 'datenschutz',
+    loadComponent: () => import('./features/legal/privacy.page').then((m) => m.PrivacyPage),
+  },
   { path: '**', redirectTo: '' },
 ];

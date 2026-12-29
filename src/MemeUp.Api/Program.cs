@@ -26,6 +26,7 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 builder.Services.AddAuth(builder.Configuration);
 builder.Services.AddGame(builder.Configuration);
 builder.Services.AddCurator(builder.Configuration);
+builder.Services.AddLegal(builder.Configuration);
 
 var app = builder.Build();
 
@@ -44,6 +45,7 @@ app.UseRateLimiter();
 
 var api = app.MapGroup("/api");
 api.MapSystemEndpoints();
+api.MapLegalEndpoints();
 api.MapAuthEndpoints();
 api.MapGameEndpoints();
 api.MapCuratorEndpoints();

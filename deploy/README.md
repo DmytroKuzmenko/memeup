@@ -43,6 +43,23 @@ One directory, owned by a user who may use Docker:
 | `current-tag`, `previous-tag`, `failed-tag` | written by `deploy.sh` |
 | `deploy.log` | output of the cron runs |
 
+## Legal pages
+
+`/impressum` and `/datenschutz` show the operator's details from `.env`. They are not in the repository, and anything not set is left out of the pages:
+
+```bash
+Legal__OperatorName=…
+Legal__Email=…
+Legal__Address=…            # postal address in one line
+Legal__HostingProvider=…    # company and address
+```
+
+Apply a change with `MEMEUP_TAG="$(cat current-tag)" docker compose up -d --no-deps api`.
+
+- **Without `Legal__Address` the Impressum is incomplete.** German law (§ 5 DDG) asks for a postal address where the operator can be reached. Set it before the site is promoted.
+- The privacy page names the AI hosts that grade free answers and Langfuse by itself, from the `AI__…` and `Langfuse__…` settings. Before adding a provider, check its data processing terms and where it processes data.
+- The page states that the web server logs no IP addresses (`src/web/nginx.conf`). An access log in Traefik would make that untrue.
+
 ## Only Cloudflare reaches the site
 
 The API takes the visitor's address from `CF-Connecting-IP`, so a client that reached the server directly could invent one. Traefik therefore answers 403 to every request for memeup.de that does not come from [Cloudflare's published ranges](https://www.cloudflare.com/ips/). The list is in `compose.yml` and applies to MemeUp's routes only; other sites behind the same Traefik are not affected. `ProxyOnlyTests` checks it against a real Traefik.
