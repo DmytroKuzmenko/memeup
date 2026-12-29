@@ -78,13 +78,18 @@ None of this is built yet: a tutor chat about one meme, a semantic answer cache 
 
 ## How it was built
 
-MemeUp is also my practice project for building software with AI. I wrote it together with [Claude Code](https://claude.com/claude-code), and every commit made that way names it as co-author.
+I started MemeUp in 2025 as a prototype in the Fast Track programme: an Angular app and an ASP.NET Core API with themes, levels, scoring, a leaderboard and guest play. I built it partly with AI tools and deployed it myself. This repository is the second version. It keeps the game rules and the sign-in from the prototype, adds the AI pipeline, and is my project for practising how to lead software development with AI agents.
 
-- **My part:** what to build and in what order, and the decisions with consequences: what may be published, how long data is kept, what runs on the server. Examples are the rule that [a person approves generated explanations and tasks before learners see them](docs/adr/0004-human-in-the-loop-pipeline.md) and the [90-day limit for cached grades](https://github.com/DmytroKuzmenko/memeup/issues/103).
-- **The AI's part:** most of the code, tests and documentation, and the pull request descriptions.
-- **What checks the result:** integration tests against a real PostgreSQL, browser tests, and pull requests that say what was tested and what was not. No second developer has reviewed the code.
+**What I did**
 
-Mistakes got through and were fixed later. Two worth reading: [the daily AI budget could be bypassed in three ways](https://github.com/DmytroKuzmenko/memeup/pull/95), and [a provider's error message could put an API key into a public report](https://github.com/DmytroKuzmenko/memeup/pull/110).
+- **Product:** the idea, the goal of this version, its scope and priorities.
+- **Technical direction:** for example, low-cost models behind [configurable routing](docs/adr/0005-provider-agnostic-model-routing.md), so that no feature depends on one AI vendor.
+- **Privacy:** I made [account deletion](docs/ACCOUNT-DELETION.md) a condition for launch and set the [90-day limit for cached grades](https://github.com/DmytroKuzmenko/memeup/issues/103).
+- **Operations:** I run the server and decide what is installed on it and what becomes public.
+
+**What the AI did:** [Claude Code](https://claude.com/claude-code) wrote most of the code, tests and documentation in this repository. The commits name it as co-author.
+
+**How the result is checked:** integration tests against a real PostgreSQL, browser tests, and pull requests that say what was tested and what was not. This is a solo project, so there is no second reviewer. That makes it important to go back and look for mistakes, such as [three ways around the daily AI budget](https://github.com/DmytroKuzmenko/memeup/pull/95) or [an API key that could end up in a public report](https://github.com/DmytroKuzmenko/memeup/pull/110). Both are fixed and covered by tests.
 
 Some pull requests from late December 2026 show a failed CI run. GitHub Actions could not start then for billing reasons, so the checks were run locally.
 
