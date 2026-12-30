@@ -78,6 +78,8 @@ None of this is built yet: a tutor chat about one meme, a semantic answer cache 
 
 ## How it was built
 
+I am a [senior .NET and Angular engineer](https://github.com/DmytroKuzmenko). For ten years I worked on point-of-sale, loyalty and payment systems for a fuel-retail network. I am also learning German myself, so I know the problem MemeUp is about from the learner's side.
+
 I started MemeUp in 2025 as a prototype in the Fast Track programme: an Angular app and an ASP.NET Core API with themes, levels, scoring, a leaderboard and guest play. I built it partly with AI tools and deployed it myself. This repository is the second version. It keeps the game rules and the sign-in from the prototype, adds the AI pipeline, and is my project for practising how to lead software development with AI agents.
 
 **What I did**
