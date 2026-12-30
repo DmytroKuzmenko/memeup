@@ -93,8 +93,6 @@ I started MemeUp in 2025 as a prototype in the Fast Track programme: an Angular 
 
 **How the result is checked:** integration tests against a real PostgreSQL, browser tests, and pull requests that say what was tested and what was not. This is a solo project, so there is no second reviewer. That makes it important to go back and look for mistakes, such as [three ways around the daily AI budget](https://github.com/DmytroKuzmenko/memeup/pull/95) or [an API key that could end up in a public report](https://github.com/DmytroKuzmenko/memeup/pull/110). Both are fixed and covered by tests.
 
-Some pull requests from late December 2026 show a failed CI run. GitHub Actions could not start then for billing reasons, so the checks were run locally.
-
 ## Run locally
 
 Prerequisites: [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js 24](https://nodejs.org), Docker, and the Aspire CLI (`dotnet tool install -g Aspire.Cli`).
